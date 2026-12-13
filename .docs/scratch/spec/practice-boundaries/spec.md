@@ -10,7 +10,7 @@ At the same time, important rules are missing or too weak. In the session that l
 
 ## Solution
 
-Each practice covers one part of the work and says only what its skill would not do without it. The four files are replaced with the texts below, 74 rules in total. A rule disappears only if its meaning demonstrably lives elsewhere.
+Each practice covers one part of the work and says only what its skill would not do without it. The four files are replaced with the texts below, 75 rules in total. A rule disappears only if its meaning demonstrably lives elsewhere.
 
 | Practice | Responsible for | Where a gap goes |
 | --- | --- | --- |
@@ -229,7 +229,8 @@ An implementer and a reviewer independently derive the same in-scope behavior fr
 
 ### Maintain
 
-- Each gap the breakdown exposes is flagged, and the tickets it affects wait until it is resolved in the spec, or with the operator when there is no spec.
+- Each constraint that several tickets share appears in every ticket it affects, even if it is checked last.
+- Each gap the breakdown exposes, including behavior that users would notice and nobody defined, is flagged, and the tickets it affects wait until it is resolved in the spec, or with the operator when there is no spec.
 
 ### Avoid
 
@@ -267,7 +268,7 @@ These old rules have no line of their own in the new text of their practice. "In
 | `to-tickets` | Read the spec | Installed skill: gather context |
 | `to-tickets` | State the outcome, list blockers and checkboxes, one ticket per slice, blockers first | Installed skill: the ticket template and publishing order |
 | `to-tickets` | Independent tickets never block one another | New text: the blocked ticket names the result it waits for |
-| `to-tickets` | Repeat conditions, assumptions, exceptions, quality limits and shared constraints | New text: cite the requirements, assumptions and expectations, or state them in full without a spec |
+| `to-tickets` | Repeat conditions, assumptions, exceptions and quality limits | New text: cite the requirements, assumptions and expectations, or state them in full without a spec |
 | `to-tickets` | Failure signal: all tickets pass but a requirement is violated | New text: together the tickets satisfy every requirement |
 
 ### Why the file ban names the actor
@@ -339,7 +340,7 @@ It also relies on one expectation of the operator: reading the new texts of `way
 ## Further Notes
 
 - **Rules restored during implementation.** An independent review of every old rule found 20 that the first version of these texts had weakened. The operator left the decision to the implementer, who restored them here, so the texts differ from the version reviewed with the operator.
-- **Changes after the first sessions.** The file ban names its exception. The consumers of a change and their checks are part of the confirmed summary again, because a session with the earlier text left some checks out.
+- **Changes after the first sessions.** The file ban names its exception. The consumers of a change and their checks are part of the confirmed summary again, because a session with the earlier text left some checks out. `to-tickets` again has its own line for shared constraints and says what counts as a gap, because its session left two constraints out and settled one gap silently.
 - **Changes since the draft of `grilling` shown in the interview.** The duty to show trade-offs before a choice had been lost, so it is back. The summary also names what remains open. The agent returns to a calling skill only if that skill still has work to do, because `grill-with-docs` has none.
 - **Change in `wayfinder`.** The interview left the comparison of alternatives and the exceptional cases to `grilling`. A session on a research or prototype ticket may never call `grilling`, so `wayfinder` keeps one line for both.
 - **Uncommitted config:** the maintainer's checkout has an uncommitted edit that points `corrections` at the bundled practices. Leave it out of this change. A disposable copy needs its own config to deliver the texts.
