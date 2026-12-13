@@ -1,6 +1,6 @@
 # 04: To-tickets cites the spec and copies only its criteria
 
-**What to build:** the operator runs `/to-tickets` on a spec and gets tickets that cite its requirements by name, copy its acceptance criteria word for word and add no decisions of their own. A gap in the spec holds the tickets it affects. Without a spec, the tickets state their requirements in full.
+**What to build:** the operator runs `/to-tickets` on a spec and gets tickets that cite its requirements by name, copy its acceptance criteria word for word and add no decisions of their own. A gap in the spec holds the tickets it affects. Without a spec, the tickets state in full their requirements and the assumptions and expectations of people they rely on.
 
 **Serves:** Exact texts, No silent loss, Self-contained, No worse than before, Works without a spec and Nothing else changes in the [spec](../spec.md).
 
@@ -23,5 +23,5 @@
 - [ ] **No silent loss:** a reviewer takes each of the 34 rules in the old `to-tickets` file at commit `f6e8238` and finds its meaning in the new text or at the place named in the spec's table "Rules that moved out". No rule is left over.
 - [ ] **Self-contained:** `/usr/bin/python3 tests/verify.py` passes with the new file in place.
 - [ ] **No worse than before:** a report lists every old rule and says for both runs whether it was met, broken or not exercised. No rule that the old run met is broken in the new run, except that tickets may cite the spec where the old ones repeated it.
-- [ ] **Works without a spec:** a `/to-tickets` session that follows a conversation with no spec creates tickets that state in full the requirements they serve. No ticket cites a spec or sends the implementer back to the conversation.
+- [ ] **Works without a spec:** a `/to-tickets` session that follows a conversation with no spec creates tickets that state in full the requirements they serve and the assumptions and expectations of people they rely on. No ticket cites a spec or sends the implementer back to the conversation.
 - [ ] **Nothing else changes:** this ticket's diff changes no hook, setup, format or comparison file, and the only practice it changes is `to-tickets`.

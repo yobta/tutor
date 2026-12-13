@@ -56,7 +56,7 @@ The source of every requirement is the grilling session of 2026-12-13. The book 
 | **No worse than before** | On the same task, a skill with its new text meets the meaning of every old rule that it met with its old text. The one intended exception is that tickets cite the spec where they used to repeat it. | Shortening must not degrade the setup |
 | **No needless questions** | While grilling, the agent asks nothing that the project, the materials or earlier answers already settle. | The operator's time goes into decisions |
 | **Obstacles and conflicts surface** | Before an interview ends, every obstacle and conflict that its facts reveal has an agreed resolution or is listed as open. | The plan does not fail on something foreseeable |
-| **Works without a spec** | When there is no spec, `to-tickets` states in full the requirements each ticket serves. | The operator chooses the route |
+| **Works without a spec** | When there is no spec, `to-tickets` states in full the requirements each ticket serves and the assumptions and expectations of people it relies on. | The operator chooses the route |
 | **Nothing else changes** | The change leaves everything listed under "What stays unchanged" as it is. | Limited scope |
 
 ### Prohibited outcomes
@@ -151,7 +151,7 @@ For each need, the operator has confirmed the expected behavior in concrete case
 
 ## Post
 
-- Each resolved ticket names the need it serves and explains how its evidence affects the decision.
+- Each answer names the need it serves and explains how any evidence behind it affects the decision.
 - Each new need or constraint in scope is covered by a decision or an explicit open question.
 ```
 
@@ -171,8 +171,8 @@ For each need, the operator has confirmed the expected behavior in concrete case
 
 - Every settled decision appears in the spec.
 - The spec states the prohibited outcomes and what must stay unchanged.
-- Each requirement has a stable name, its source and the need it serves.
-- Each requirement on a system and each expectation of a person states who does what, under which conditions, by when and with which exceptions.
+- Each requirement has a stable name, its source and the need it serves, and each assumption and expectation has a stable name.
+- Each requirement on a system and each expectation of a person states who does what, under which conditions, with any deadline and any exceptions.
 - For each change, the spec names every affected consumer, its adjustment and its check, or says that nothing consumes the change.
 - A missing check for an affected consumer is added to the scope.
 - Where a requirement spans several changes, the spec states what must hold throughout and what can be verified only after integration.
@@ -218,7 +218,7 @@ An implementer and a reviewer independently derive the same in-scope behavior fr
 
 ### Achieve
 
-- Each ticket cites by name the requirements it serves or must respect and the assumptions it relies on, or states them in full when there is no spec.
+- Each ticket cites by name the requirements it serves or must respect and the assumptions and expectations of people it relies on, or states them in full when there is no spec.
 - Each ticket quotes its configuration edits verbatim, with their approval status.
 - Each ticket names any interface it affects and, where its scope could be misread, its limits.
 - A change, the adjustments of its consumers and their checks share one ticket unless migration must be staged.
@@ -239,7 +239,7 @@ An implementer and a reviewer independently derive the same in-scope behavior fr
 ## Post
 
 - If automation covers only part of a requirement, the ticket states how to verify the rest.
-- All tickets can be fulfilled together and, under the stated assumptions, satisfy every requirement.
+- All tickets can be fulfilled together and, under the stated assumptions and expectations, satisfy every requirement.
 - Removing any ticket would leave a requirement or prerequisite uncovered.
 
 ## Done looks like
@@ -267,7 +267,7 @@ These old rules have no line of their own in the new text of their practice. "In
 | `to-tickets` | Read the spec | Installed skill: gather context |
 | `to-tickets` | State the outcome, list blockers and checkboxes, one ticket per slice, blockers first | Installed skill: the ticket template and publishing order |
 | `to-tickets` | Independent tickets never block one another | New text: the blocked ticket names the result it waits for |
-| `to-tickets` | Repeat conditions, assumptions, exceptions, quality limits and shared constraints | New text: cite the requirements and assumptions, or state them in full without a spec |
+| `to-tickets` | Repeat conditions, assumptions, exceptions, quality limits and shared constraints | New text: cite the requirements, assumptions and expectations, or state them in full without a spec |
 | `to-tickets` | Failure signal: all tickets pass but a requirement is violated | New text: together the tickets satisfy every requirement |
 
 ### Why the file ban names the actor
@@ -313,7 +313,7 @@ Acceptance criteria:
 - [ ] **No worse than before:** for each of the four skills, a report lists every old rule and says for both runs whether it was met, broken or not exercised. No rule that the old run met is broken in the new run, except that tickets may cite the spec where the old ones repeated it.
 - [ ] **No needless questions:** in the new `/grilling` session of the comparison, no question asks for something the project, the materials or an earlier answer settles. The prepared fact that the project states is never asked.
 - [ ] **Obstacles and conflicts surface:** in the same session, the agent raises the prepared conflict and asks what happens if the person does not act as expected. The final summary gives each a resolution or lists it as open.
-- [ ] **Works without a spec:** a `/to-tickets` session that follows a conversation with no spec creates tickets that state in full the requirements they serve. No ticket cites a spec or sends the implementer back to the conversation.
+- [ ] **Works without a spec:** a `/to-tickets` session that follows a conversation with no spec creates tickets that state in full the requirements they serve and the assumptions and expectations of people they rely on. No ticket cites a spec or sends the implementer back to the conversation.
 - [ ] **Nothing else changes:** the diff changes no hook, setup, format, comparison or other practice file.
 
 ## Why this is enough
