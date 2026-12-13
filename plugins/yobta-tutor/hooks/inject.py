@@ -149,20 +149,44 @@ def session_file(root, session):
     return Path(data) / "sessions" / key
 
 
+def remember(state, name):
+    """Record a used skill for compaction. Return a warning if that is impossible."""
+    if state is None:
+        reason = "CLAUDE_PLUGIN_DATA is not set"
+    else:
+        try:
+            state.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            # One append per invocation so concurrent calls never replace each other's entries.
+            with state.open("ab") as stream:
+                stream.write((name + "\n").encode())
+            return ""
+        except OSError as error:
+            reason = f"{state} ({error.strerror})"
+    return ("the correction may not be restored after compaction: "
+            "session record could not be written: " + reason)
+
+
 def restore(root, state):
+    """Return every correction that can still be read, and one warning that names the others."""
     if state is None or not state.is_file():
-        return ""
-    texts = {}
+        return "", ""
+    texts, failures = {}, []
     directory = corrections_directory(root)
     for name in dict.fromkeys(state.read_text(encoding="utf-8").splitlines()):
         try:
             entry = correction(root, directory, name)
-        except Unreadable:
+        except Unreadable as failure:
+            failures.append(failure)
             continue
         if entry:
             path, text = entry
             texts[path] = text
-    return "\n\n".join(texts.values())
+    if len(failures) > 1:
+        warning = "corrections could not be read: " + "; ".join(
+            f"{failure.file} ({failure.reason})" for failure in failures)
+    else:
+        warning = "".join(map(str, failures))
+    return "\n\n".join(texts.values()), warning
 
 
 def required(fields, key):
@@ -173,6 +197,7 @@ def required(fields, key):
 
 
 def context(event):
+    """Return the corrections for this event and a warning. Either can be empty."""
     kind = required(event, "hook_event_name")
     if kind == "UserPromptExpansion":
         name = required(event, "command_name")
@@ -181,40 +206,34 @@ def context(event):
     elif kind == "SessionStart" and required(event, "source") == "compact":
         name = None
     else:
-        return ""
+        return "", ""
     root = project_root(required(event, "cwd"))
     if root is None:
-        return ""
+        return "", ""
     state = session_file(root, required(event, "session_id"))
     if kind == "SessionStart":
         return restore(root, state)
     if not SKILL.fullmatch(name) or ".." in name:
-        return ""
+        return "", ""
     entry = correction(root, corrections_directory(root), name)
     if not entry:
-        return ""
-    if state is not None:
-        try:
-            state.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-            # One append per invocation so concurrent calls never replace each other's entries.
-            with state.open("ab") as stream:
-                stream.write((name + "\n").encode())
-        except OSError:
-            pass
-    return entry[1]
+        return "", ""
+    return entry[1], remember(state, name)
 
 
 def main():
     """Any other error ends the run. The launcher turns that into a warning, so the skill is never blocked."""
     event = json.load(sys.stdin)
-    output = {}
     try:
-        text = context(event)
-        if text:
-            output["hookSpecificOutput"] = {
-                "hookEventName": event["hook_event_name"], "additionalContext": text}
+        text, warning = context(event)
     except Problem as problem:
-        line = "".join(char if char.isprintable() else "?" for char in str(problem))
+        text, warning = "", str(problem)
+    output = {}
+    if text:
+        output["hookSpecificOutput"] = {
+            "hookEventName": event["hook_event_name"], "additionalContext": text}
+    if warning:
+        line = "".join(char if char.isprintable() else "?" for char in warning)
         output["systemMessage"] = "yobta-tutor: " + line
     if output:
         print(json.dumps(output))

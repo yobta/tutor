@@ -89,9 +89,9 @@ The [Claude Code layout](https://code.claude.com/docs/en/plugins/create) and [ma
 | --- | --- | --- |
 | `UserPromptExpansion` | `command_name` | Current text of the corresponding project contract. |
 | `PreToolUse` for `Skill` | `tool_input.skill` | The same text, regardless of who invoked the skill. |
-| `SessionStart` for `compact` | Current session and checkout | Current text for each previously used file. Skip removed files and collapse aliases. |
+| `SessionStart` for `compact` | Current session and checkout | Current text for each previously used file that can be read, and one warning that names the others. Skip removed files and collapse aliases. |
 
-Each successful response includes `hookSpecificOutput.hookEventName` and `hookSpecificOutput.additionalContext`. A different tool, other session start, unrelated checkout or skill without a correction yields no output. A missing or broken config, a missing directory, an unreadable correction or malformed input yields no context and a one-line warning in `systemMessage`. A failed session write cannot suppress a valid current injection. No event grants permissions or executes a project instruction as code.
+Each successful response includes `hookSpecificOutput.hookEventName` and `hookSpecificOutput.additionalContext`. A different tool, other session start, unrelated checkout or skill without a correction yields no output. A missing or broken config, a missing directory, an unreadable correction or malformed input yields no context and a one-line warning in `systemMessage`. After compaction, a broken config gives one warning, however many skills were used. A failed session write cannot suppress a valid current injection. It adds a warning that the correction may not be restored after compaction, so one response can carry both. No event grants permissions or executes a project instruction as code.
 
 ## Acceptance criteria
 
