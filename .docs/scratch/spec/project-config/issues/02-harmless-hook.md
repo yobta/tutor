@@ -6,7 +6,7 @@
 
 **Blocked by:** 01 (the warning prefix and the registered paths use the new plugin name)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Interfaces:** the registered hook command and its JSON output.
 
@@ -22,15 +22,15 @@ Rules for every input and every state of the disk:
 
 **Limits:** corrections still come from the bindings, and a missing or broken binding stays silent until ticket 03 replaces it. Until then setup uses the launcher for `list` and `bind`, and those commands must still report their errors with a nonzero exit code. The exit-0 rule covers the registered hook command.
 
-- [ ] The real-session findings for all three events are recorded under `## Comments`. They cover a warning alone and a warning together with a correction.
-- [ ] The test helper that invokes the hook confirms on every call: exit code 0, empty or complete JSON output, no blocking or permission field, and no change to the project's files. Every test that invokes the hook uses it.
-- [ ] With the hook script removed, the registered command exits 0 with the generic warning and no correction. Before this change it exits 2.
-- [ ] The same holds when Python is absent, too old, or crashes, including a crash after partial output.
-- [ ] With the launcher removed, the registered command exits 0 with no output.
-- [ ] A malformed event or an unexpected error gives the generic warning and no correction.
-- [ ] Another tool, another kind of session start, an unrelated repository, and compaction in a session that used no corrections give no output.
-- [ ] All three hook events are registered with a timeout of 5 seconds.
-- [ ] All offline checks pass under `/usr/bin/python3`.
+- [x] The real-session findings for all three events are recorded under `## Comments`. They cover a warning alone and a warning together with a correction.
+- [x] The test helper that invokes the hook confirms on every call: exit code 0, empty or complete JSON output, no blocking or permission field, and no change to the project's files. Every test that invokes the hook uses it.
+- [x] With the hook script removed, the registered command exits 0 with the generic warning and no correction. Before this change it exits 2.
+- [x] The same holds when Python is absent, too old, or crashes, including a crash after partial output.
+- [x] With the launcher removed, the registered command exits 0 with no output.
+- [x] A malformed event or an unexpected error gives the generic warning and no correction.
+- [x] Another tool, another kind of session start, an unrelated repository, and compaction in a session that used no corrections give no output.
+- [x] All three hook events are registered with a timeout of 5 seconds.
+- [x] All offline checks pass under `/usr/bin/python3`.
 
 ## Comments
 

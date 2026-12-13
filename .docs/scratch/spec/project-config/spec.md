@@ -1,6 +1,6 @@
 # Project config and a hook that never gets in the way
 
-Status: ready-for-agent
+Status: ready-for-human
 
 ## Problem Statement
 
@@ -156,17 +156,17 @@ A good test here sees what Claude Code sees: it runs the registered hook command
 
 Acceptance criteria:
 
-- [ ] Every row of the outcomes table has a test that checks both the injected text and the warning.
-- [ ] Every test that invokes the hook confirms exit code 0, empty or complete JSON output, no blocking or permission field, and no change to the project's files.
-- [ ] With the hook script, the bundled parser or the launcher removed, or with Python failing to start, the registered command still exits 0. Before this change a missing script gives exit code 2.
-- [ ] A project copied to another path delivers its corrections with empty plugin data and no setup.
-- [ ] The config is parsed under the system Python 3.9 on macOS.
-- [ ] All three hook events are registered with a timeout of 5 seconds.
-- [ ] A config or symlink that points outside the project injects nothing and produces a warning.
-- [ ] Two worktrees with different configs each receive their own corrections.
-- [ ] Both manifests pass strict validation, and a clean install exposes exactly one skill, `yobta-tutor:setup-tutor-yobta`, version 0.0.2, and three hook events.
-- [ ] No shipped file or current document uses the old plugin or skill name. Specs, tickets and the knowledge base log keep it as history, except the Tutor spec, which is updated.
-- [ ] In a real Claude Code session, the warning is visible to the operator on all three events and the skill still runs. Also confirm that one response can carry both a warning and a correction. The documentation does not settle either point.
+- [x] Every row of the outcomes table has a test that checks both the injected text and the warning.
+- [x] Every test that invokes the hook confirms exit code 0, empty or complete JSON output, no blocking or permission field, and no change to the project's files.
+- [x] With the hook script, the bundled parser or the launcher removed, or with Python failing to start, the registered command still exits 0. Before this change a missing script gives exit code 2.
+- [x] A project copied to another path delivers its corrections with empty plugin data and no setup.
+- [x] The config is parsed under the system Python 3.9 on macOS.
+- [x] All three hook events are registered with a timeout of 5 seconds.
+- [x] A config or symlink that points outside the project injects nothing and produces a warning.
+- [x] Two worktrees with different configs each receive their own corrections.
+- [x] Both manifests pass strict validation, and a clean install exposes exactly one skill, `yobta-tutor:setup-tutor-yobta`, version 0.0.2, and three hook events.
+- [x] No shipped file or current document uses the old plugin or skill name. Specs, tickets and the knowledge base log keep it as history, except the Tutor spec, which is updated.
+- [x] In a real Claude Code session, the warning is visible to the operator on all three events and the skill still runs. Also confirm that one response can carry both a warning and a correction. The documentation does not settle either point.
 
 ## Out of Scope
 

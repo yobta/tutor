@@ -3,20 +3,20 @@ type: Data Store
 title: Session records
 description: List of corrected skills a session has used, kept so their corrections can be restored after compaction.
 tags: [runtime, storage]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-13T17:20:47Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-13T19:06:55Z" }
 sources:
   - id: inject
-    resource: https://github.com/yobta/tutor/blob/main/plugins/tutor/hooks/inject.py
+    resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/inject.py
     title: Hook implementation
-    last_modified: "2026-12-13T16:40:32Z"
+    last_modified: "2026-12-13T19:05:24Z"
   - id: spec
     resource: https://github.com/yobta/tutor/blob/main/.docs/scratch/spec/tutor/spec.md
     title: Tutor spec
-    last_modified: "2026-12-13T17:08:37Z"
+    last_modified: "2026-12-13T18:40:28Z"
   - id: checks
     resource: https://github.com/yobta/tutor/blob/main/tests/verify.py
     title: Offline checks
-    last_modified: "2026-12-13T17:08:37Z"
+    last_modified: "2026-12-13T19:05:24Z"
 ---
 
 # Overview
@@ -27,7 +27,16 @@ Compaction can drop corrections that were injected earlier in a conversation. Th
 
 Each record is a text file at `sessions/<key>` under the plugin data directory. The key is a SHA-256 of the checkout path and the session ID, so two worktrees keep separate records even within one session. Each line is one skill name.[^inject]
 
-A record holds names only, never correction text.[^spec] On restore, the hook looks up every name again through the [skill bindings](skill-bindings.md). The session therefore gets the current text, and deleted files are skipped. When several names lead to the same file, its text appears once.[^inject]
+A record holds names only, never correction text.[^spec] On restore, the hook looks up every name again through the current [project config](project-config.md), so the session gets the current text.
+
+| On restore | Result |
+| --- | --- |
+| Several names lead to the same file | Its text appears once. |
+| A file was deleted | Skipped without a warning. |
+| Some files cannot be read | The others are supplied, and one warning names those that failed. |
+| The config or the directory is wrong | Nothing is supplied, with one warning however many skills were used. |
+
+If the record cannot be written when a skill is used, the correction still arrives, with a warning that it may not be restored after compaction.[^inject]
 
 # Concurrency
 

@@ -6,7 +6,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 **Interfaces:** plugin name, setup command, plugin version.
 
@@ -18,9 +18,13 @@
 
 **Limits:** descriptions of bindings and file locations stay until ticket 03. The knowledge base changes when the spec is closed. The repository and the marketplace keep their names, and the bundled practices keep their text.
 
-- [ ] Both manifests pass strict validation.
-- [ ] A clean install in an isolated profile exposes exactly one skill, `yobta-tutor:setup-tutor-yobta`, version 0.0.2, and three hook events.
-- [ ] A search for the old plugin and skill names (`tutor` as a plugin name, `tutor@yobta-tutor`, `tutor-setup`, `/tutor:`) finds nothing in shipped files, tests, manifests or the Tutor spec. Other specs, tickets and the knowledge base are excluded from the search.
-- [ ] The Tutor spec states when its version policy takes effect.
-- [ ] All offline checks pass under `/usr/bin/python3`, including the link check on the Tutor spec.
+- [x] Both manifests pass strict validation.
+- [x] A clean install in an isolated profile exposes exactly one skill, `yobta-tutor:setup-tutor-yobta`, version 0.0.2, and three hook events.
+- [x] A search for the old plugin and skill names (`tutor` as a plugin name, `tutor@yobta-tutor`, `tutor-setup`, `/tutor:`) finds nothing in shipped files, tests, manifests or the Tutor spec. Other specs, tickets and the knowledge base are excluded from the search.
+- [x] The Tutor spec states when its version policy takes effect.
+- [x] All offline checks pass under `/usr/bin/python3`, including the link check on the Tutor spec.
 - [ ] In the maintainer's checkout, `claude plugin list` shows `yobta-tutor@yobta-tutor` enabled and no `tutor@yobta-tutor`.
+
+## Comments
+
+The last criterion is open. The installed plugin reads the main checkout, so the reinstall can only follow the merge to `main`. Uninstall `tutor@yobta-tutor` before that merge, then install `yobta-tutor@yobta-tutor` at local scope. After that, tick the criterion and set this ticket and the spec to `resolved`.

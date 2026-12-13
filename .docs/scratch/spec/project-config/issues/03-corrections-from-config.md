@@ -6,7 +6,7 @@
 
 **Blocked by:** 02 (needs the warning output, the launcher that always exits 0, and the shared test assertion)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Interfaces:** the config file, the correction layout, and the removal of `list` and `bind`.
 
@@ -37,7 +37,7 @@
 
 **Limits:** ticket 05 covers setup without a config, with a broken config, or with corrections elsewhere. Ticket 04 covers warnings about part of a restore and about session records. The harmlessness rules of ticket 02 apply to every new failure.
 
-- [ ] Each situation below has a test that checks both the injected text and the warning:
+- [x] Each situation below has a test that checks both the injected text and the warning:
 
   | Situation | Correction | Warning |
   | --- | --- | --- |
@@ -49,13 +49,13 @@
   | Configured directory missing or not a directory | None | Directory not found |
   | Correction empty, unreadable, not UTF-8, or outside the project | None | Correction could not be read |
 
-- [ ] A typed command, a call through the Skill tool and a compacted session all deliver the correction. An edit to the correction or the config takes effect on the next use.
-- [ ] Same-named skills from different plugins receive separate corrections. Skills called in parallel are all restored after compaction.
-- [ ] A project copied to another path delivers its corrections with empty plugin data and no setup.
-- [ ] Two worktrees with different configs each receive their own corrections. A nested or unrelated repository receives none.
-- [ ] A config or symlink that points outside the project injects nothing and produces a warning.
-- [ ] The config is parsed under the system Python 3.9 on macOS.
-- [ ] With the bundled parser removed, the registered command exits 0 with the generic warning and no correction.
-- [ ] The parser's license is part of the installed plugin.
-- [ ] No shipped file, test or passage of the Tutor spec describes bindings, `list` or `bind` as current.
-- [ ] All offline checks pass under `/usr/bin/python3`.
+- [x] A typed command, a call through the Skill tool and a compacted session all deliver the correction. An edit to the correction or the config takes effect on the next use.
+- [x] Same-named skills from different plugins receive separate corrections. Skills called in parallel are all restored after compaction.
+- [x] A project copied to another path delivers its corrections with empty plugin data and no setup.
+- [x] Two worktrees with different configs each receive their own corrections. A nested or unrelated repository receives none.
+- [x] A config or symlink that points outside the project injects nothing and produces a warning.
+- [x] The config is parsed under the system Python 3.9 on macOS.
+- [x] With the bundled parser removed, the registered command exits 0 with the generic warning and no correction.
+- [x] The parser's license is part of the installed plugin.
+- [x] No shipped file, test or passage of the Tutor spec describes bindings, `list` or `bind` as current.
+- [x] All offline checks pass under `/usr/bin/python3`.

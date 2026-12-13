@@ -6,7 +6,7 @@
 
 **Blocked by:** 03 (needs the config format, the correction layout and a hook that reads them)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Interfaces:** the setup skill's behavior.
 
@@ -19,13 +19,13 @@
 
 The offline checks cannot judge what the model does. Verify each scenario by running the setup skill in a real Claude Code session on a disposable project, and record the result under `## Comments`. Mark any scenario that was not run as unverified.
 
-- [ ] Without a config, setup creates one, reports the chosen directory and writes the correction. The next use of the skill receives that correction.
-- [ ] With conflicting signals about the directory, setup asks one focused question before it creates the config.
-- [ ] With a config that has a comment and an unknown key, setup uses the configured directory and the config file stays byte for byte the same.
-- [ ] With a broken config, setup names the problem and changes nothing until the operator agrees. Then it repairs only that problem.
-- [ ] With a correction outside the configured directory, setup proposes moving it. A file that also has another use stays in place.
-- [ ] Repeating the same request changes no file.
-- [ ] All offline checks pass under `/usr/bin/python3`.
+- [x] Without a config, setup creates one, reports the chosen directory and writes the correction. The next use of the skill receives that correction.
+- [x] With conflicting signals about the directory, setup asks one focused question before it creates the config.
+- [x] With a config that has a comment and an unknown key, setup uses the configured directory and the config file stays byte for byte the same.
+- [x] With a broken config, setup names the problem and changes nothing until the operator agrees. Then it repairs only that problem.
+- [x] With a correction outside the configured directory, setup proposes moving it. A file that also has another use stays in place.
+- [x] Repeating the same request changes no file.
+- [x] All offline checks pass under `/usr/bin/python3`.
 
 ## Comments
 
