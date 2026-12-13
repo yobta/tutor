@@ -5,8 +5,8 @@
   },
   "plugins": [
     {
-      "name": "tutor",
-      "source": "./plugins/tutor",
+      "name": "yobta-tutor",
+      "source": "./plugins/yobta-tutor",
       "description": "Adapt installed skills to a project's workflow with per-skill contracts."
     }
   ],

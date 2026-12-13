@@ -10,8 +10,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-PLUGIN = ROOT / "plugins/tutor"
-SETUP = PLUGIN / "skills/tutor-setup"
+PLUGIN = ROOT / "plugins/yobta-tutor"
+SETUP = PLUGIN / "skills/setup-tutor-yobta"
 TYPED = "UserPromptExpansion"
 CALLED = "PreToolUse"
 START = "SessionStart"
@@ -61,7 +61,7 @@ class Package(unittest.TestCase):
     def test_validate_install_and_load_in_isolated_profile(self):
         cli = shutil.which("claude")
         self.assertIsNotNone(cli, "Install the Claude Code CLI to check the package")
-        with tempfile.TemporaryDirectory(prefix="tutor-install-") as temp:
+        with tempfile.TemporaryDirectory(prefix="yobta-tutor-install-") as temp:
             env = dict(os.environ, HOME=temp, CLAUDE_CONFIG_DIR=str(Path(temp) / "profile"),
                        CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", DISABLE_AUTOUPDATER="1")
 
@@ -74,18 +74,21 @@ class Package(unittest.TestCase):
             for location in (ROOT, PLUGIN):
                 report = json.loads(plugin("validate", "--strict", "--json", location))
                 self.assertTrue(report["success"])
-            self.assertEqual(report["provides"]["skills"], ["tutor:tutor-setup"])
-            self.assertCountEqual([h["event"] for h in report["provides"]["hooks"]],
-                                  [TYPED, CALLED, START])
             plugin("marketplace", "add", ROOT)
-            plugin("install", "tutor@yobta-tutor", "--scope", "user")
+            plugin("install", "yobta-tutor@yobta-tutor", "--scope", "user")
             items = json.loads(plugin("list", "--json"))
-            installed = next(p for p in items if p["id"] == "tutor@yobta-tutor")
+            ours = [p for p in items if p["id"].endswith("@yobta-tutor")]
+            self.assertEqual([p["id"] for p in ours], ["yobta-tutor@yobta-tutor"])
+            installed = ours[0]
             self.assertTrue(installed["enabled"])
             manifest = read_json(PLUGIN / ".claude-plugin/plugin.json")
             self.assertEqual(installed["version"], manifest["version"])
             self.assertRegex(manifest["version"], r"^(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}$")
             cache = Path(installed["installPath"])
+            provides = json.loads(plugin("validate", "--strict", "--json", cache))["provides"]
+            self.assertEqual(provides["skills"], ["yobta-tutor:setup-tutor-yobta"])
+            self.assertCountEqual([h["event"] for h in provides["hooks"]],
+                                  [TYPED, CALLED, START])
             for entry in PLUGIN.rglob("*"):
                 if entry.is_file():
                     self.assertEqual((cache / entry.relative_to(PLUGIN)).read_bytes(),
@@ -95,7 +98,7 @@ class Package(unittest.TestCase):
 
 class Hook(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory(prefix="tutor hook ")
+        temp = tempfile.TemporaryDirectory(prefix="yobta-tutor hook ")
         self.addCleanup(temp.cleanup)
         self.tmp = Path(temp.name).resolve()
         self.project = self.tmp / "client project"

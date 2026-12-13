@@ -1,6 +1,6 @@
 {
-  "name": "tutor",
-  "version": "0.1.0",
+  "name": "yobta-tutor",
+  "version": "0.0.2",
   "description": "Set up and apply project-specific instructions for installed Claude Code skills.",
   "author": {
     "name": "yobta"

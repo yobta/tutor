@@ -1,12 +1,12 @@
 ---
-name: tutor-setup
+name: setup-tutor-yobta
 description: >-
   Create or revise project-specific rules for installed Claude Code skills.
   Use during initial setup or when a skill should behave differently in this project.
   Describe the outcome you want in plain language. Naming the skill is optional.
 ---
 
-# Tutor setup
+# Set up yobta-tutor
 
 ## Pre
 
