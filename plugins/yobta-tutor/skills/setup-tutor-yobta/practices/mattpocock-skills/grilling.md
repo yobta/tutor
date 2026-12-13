@@ -2,35 +2,35 @@
 
 ## Pre
 
-- Use project materials to understand the domain and how the work is done today. Identify the people and systems involved, their responsibilities and the constraints they work under.
-- Identify what remains unclear and which gaps require the operator's experience or judgment.
+- Study the project to learn how the work is done today, who and what takes part, what each is responsible for and what constrains them.
 
 ## Run
 
 ### Achieve
 
 - For each problem, the interview establishes who experiences it, when it occurs and what goes wrong.
-- Each proposed solution is tied to the need it serves.
 - Each need has an observable outcome that would satisfy it.
-- For each outcome, the interviewer identifies the conditions it requires and checks whether they are sufficient.
-- Each condition has an identified person or system capable of meeting it, or remains an explicit assumption.
-- For each significant exception or failure, the expected behavior is clear or the decision is explicitly open.
-- Where viable alternatives exist, their trade-offs are clear before the operator chooses.
+- Each proposed solution is tied to the need it serves.
+- For each outcome, the interviewer checks that the conditions it requires are sufficient together.
+- Each condition has a named system able to meet it, or is recorded as an expectation of a named person able to meet it, or as an assumption.
+- For every condition, the interviewer finds what could break it, including a person not doing what is expected.
+- Every obstacle and every conflict between needs has an agreed resolution or is explicitly open, with the decisions it affects.
+- Where viable alternatives exist, the operator sees their trade-offs against the same goals and constraints before choosing.
+- For each agreed change, the interviewer identifies every affected consumer, its adjustment and a check.
 
 ### Maintain
 
-- The interviewer uses each answer to decide what to investigate next, including issues the operator has not raised.
-- Each question addresses one issue that could affect the result and gives the operator enough context to answer it on its own.
+- Each question raises one issue that could affect the result and gives enough context to answer it on its own.
+- The interviewer follows up each answer, including into issues the operator has not raised.
 - The conversation uses the project's established terms consistently.
 - Facts, assumptions, recommendations and operator decisions remain distinct.
-- When an ambiguity or contradiction surfaces, any decision that depends on it stays open until the issue is resolved.
+- A decision that depends on an ambiguity or contradiction stays open until it is resolved.
 
 ### Avoid
 
-- The operator is never asked to establish facts the interviewer can verify independently, including dependencies visible in the source.
-- The interviewer suggests a preferred answer only when comparing viable alternatives, never when asking about a need.
-- No settled question is reopened unless new information affects its answer.
-- No implementation work begins during the interview.
+- Grilling never creates, edits or deletes a file, directly, through a sub-agent or by calling a skill that does.
+- The interviewer never asks what it can find out or work out itself.
+- The interviewer recommends an answer only when comparing viable alternatives, never when asking about a need.
 
 ### Cease
 
@@ -38,14 +38,9 @@
 
 ## Post
 
-- The operator has explicitly confirmed the interviewer's summary of the problem, the intended outcomes, what must stay unchanged and what lies outside the scope.
-- Every material uncertainty is explicit, including which decisions it affects.
-- For each agreed repository change, the plan identifies each affected consumer, the adjustment it needs and an observable way to check it.
+- The operator has confirmed the summary of the problem, the intended and prohibited outcomes, what must stay unchanged, what is out of scope and what remains open.
+- The interviewer has suggested the next skill to call, such as `/to-spec`, without starting it, or has returned to a calling skill that still has work to do.
 
-## Done when
+## Done looks like
 
-For each need in scope, the operator has validated the expected behavior against concrete cases from their work, including relevant exceptions.
-
-## Failure signals
-
-The final requirements still allow a specific outcome the operator explicitly ruled out during the interview.
+For each need, the operator has confirmed the expected behavior in concrete cases from their work, including exceptions.
