@@ -8,10 +8,10 @@
 
 ### Achieve
 
-- The standards review covers every change against the project's rules.
+- The standards review checks every change against the project standards.
 - The spec review flags every downstream obligation missing from the candidate.
-- Each potential bug found in the diff is verified against the revision under review.
+- Each potential bug found in the diff is verified against the candidate.
 
 ## Post
 
-- For the agent's own work, every confirmed finding goes back to implementation for correction.
+- For the agent's own work, every confirmed finding has been returned to implementation for correction.
