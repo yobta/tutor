@@ -1,0 +1,4 @@
+{
+  "name": "think-in-math",
+  "description": "Think in Math, with a hook that asks for a rethink after Claude writes Markdown."
+}
