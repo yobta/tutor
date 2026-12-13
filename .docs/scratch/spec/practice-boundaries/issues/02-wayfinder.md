@@ -29,7 +29,7 @@
 
 ### 2026-12-13: new text in place, five criteria pass, one stays open
 
-The practice holds the `wayfinder` block from the spec as of commit `1de7095`. **Callers keep working, map** stays open: the session charted the map without a new command, but before its interview was finished. The session with the old text did the same.
+The practice holds the `wayfinder` block from the spec as of commit `1de7095`. **Callers keep working, map** stays open: the session charted the map without a new command, but before its interview was finished. A session with the old text did the same, and so did a baseline with both old texts.
 
 **Task.** Chart how a new version of the Tutor plugin reaches five client projects, and how a bad one is taken back. The task needs research into how Claude Code updates plugins.
 
@@ -65,7 +65,15 @@ The old map had 11 tickets and 2 finished research tickets, the new one 10 and 1
 | No worse than before | Pass | The table below has no rule that the old run met and the new run broke, so no extra runs are needed. |
 | Nothing else changes | Pass | The diff against `practice-boundaries` holds this ticket and the `wayfinder` practice only. |
 
-**Likely cause of the open criterion.** The `wayfinder` text is not the likely cause, because the old one gave the same result. Both sessions asked one round of five questions, skipped the second, breadth-first round that the installed skill asks for, and went straight to its "Create the map" step. Whether the new `grilling` text plays a part is unknown: no session used the old one. The conflict between the two needs therefore did not come up while charting. The old run found it in session 2, the new run in neither session.
+**Baseline for the open criterion.** One more charting session used the old `wayfinder` and the old `grilling` text, with the same first message and the same answers: `8ffbf35f-393a-40b0-a5e2-72f39a71398a`. It stopped when the map was written and takes no part in the comparison of old rules.
+
+| `wayfinder` / `grilling` | Rounds of questions before the map | Summary confirmed before the map | Second, breadth-first round |
+| --- | --- | --- | --- |
+| old / old | 1, with five questions | No. It asked after the map: "did I record the requirements and limits correctly?" | No |
+| old / new | 1, with five questions | No, and it did not ask afterwards either | No |
+| new / new | 1, with five questions | No. It asked after the map: "check that I understood you correctly" | No |
+
+In the baseline, `/wayfinder` already charts before the interview is confirmed, so neither new text introduced this. The new texts do not cure it either, although the new `grilling` text ends an interview with a confirmed summary. The likely cause is the installed skill: it goes from the questions straight to "Create the map" and asks for no confirmation. All three sessions also skipped the second round that it does ask for. The conflict between the two needs therefore never came up while charting. The old run found it in session 2, the new run in neither session. With one session per combination, a difference in how often this happens could stay hidden.
 
 **Old rules.** Two judges, the implementer and an agent that did not know which text produced which run. One clear counterexample breaks an "each" rule. Quotes from the conversations are translated from Russian.
 
