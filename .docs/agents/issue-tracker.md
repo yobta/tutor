@@ -27,4 +27,4 @@ Read the file at the referenced path. The user will normally pass the path or th
 - **Frontier**: scan `.docs/scratch/wayfinder/<problem-slug>/problems/` for unblocked tickets that are neither `claimed` nor `resolved`; first by number wins.
 - **Claim**: set `Status: claimed` and save before any work.
 - **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the "Decisions so far" section of `map.md`.
-- **Rule out of scope**: set `Status: resolved`, then add the gist, the reason and a link to the "Out of scope" section of `map.md`, not to "Decisions so far".
+- **Rule out of scope**: set `Status: resolved`, then add a line to the "Out of scope" section of `map.md` with the gist, the reason and a link to the ticket. Leave it out of "Decisions so far".
