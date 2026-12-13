@@ -2,7 +2,7 @@
 
 Tutor gives installed Claude Code skills project-specific behavior. An operator can describe a goal once, revise it later, and keep the vendor's original skills intact. Tutor works in one repository without an orchestration service.
 
-The first release covers the [setup skill](../../../plugins/tutor/skills/tutor-setup/SKILL.md), vendor practices, runtime injection and delivery from a single-plugin marketplace. A client keeps its own rules. Wider orchestration is outside this release.
+The first release covers the [setup skill](../../../../plugins/tutor/skills/tutor-setup/SKILL.md), vendor practices, runtime injection and delivery from a single-plugin marketplace. A client keeps its own rules. Wider orchestration is outside this release.
 
 ## What ships
 
@@ -12,8 +12,8 @@ The first release covers the [setup skill](../../../plugins/tutor/skills/tutor-s
 
 | Included module | Practice contracts |
 | --- | --- |
-| Matt Pocock Skills | [Research](../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/wayfinder.md), [planning](../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/grilling.md), [specification](../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/to-spec.md), [tickets](../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/to-tickets.md), [implementation](../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/implement.md), [spec delivery](../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/implement-spec.md), [review](../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/code-review.md) |
-| OKF Skills | [Knowledge maintenance](../../../plugins/tutor/skills/tutor-setup/practices/okf-skills/okf.md) |
+| Matt Pocock Skills | [Research](../../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/wayfinder.md), [planning](../../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/grilling.md), [specification](../../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/to-spec.md), [tickets](../../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/to-tickets.md), [implementation](../../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/implement.md), [spec delivery](../../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/implement-spec.md), [review](../../../../plugins/tutor/skills/tutor-setup/practices/mattpocock-skills/code-review.md) |
+| OKF Skills | [Knowledge maintenance](../../../../plugins/tutor/skills/tutor-setup/practices/okf-skills/okf.md) |
 
 ## Setup skill and project corrections
 
@@ -29,7 +29,7 @@ Each vendor module contains only the transferable parts of its source practices.
 ## Project behavior
 
 1. The operator describes an outcome in plain language. Tutor finds the relevant skills and any existing corrections, then asks only about unresolved choices that affect the outcome.
-2. Setup adapts the [contract format](../../../plugins/tutor/skills/tutor-setup/contract.md) to the project's conventions. It preserves unrelated edits and leaves a repeated request with no new intent unchanged. Project rules stay in the project across plugin updates.
+2. Setup adapts the [contract format](../../../../plugins/tutor/skills/tutor-setup/contract.md) to the project's conventions. It preserves unrelated edits and leaves a repeated request with no new intent unchanged. Project rules stay in the project across plugin updates.
 3. The model discovers the client’s existing corrections by inspecting project instructions, hook configuration, previous bindings and file contents. Each exact skill name maps to its own project-relative Markdown path. The hook rereads that file on every invocation, regardless of who invoked the skill. No directory or filename convention is mandatory.
 4. After compaction, the hook rereads the current contracts used by that session, once per path. Calls in parallel must survive compaction. No other session or repository contributes instructions. A missing contract or a hook error leaves the underlying skill available.
 5. Verify that the intended contract reaches the skill separately from evaluating what the skill does. Injection supplies context. It cannot guarantee compliance.
@@ -63,10 +63,10 @@ The version in `plugins/tutor/.claude-plugin/plugin.json` is authoritative. [Cla
 
 | Path | Owner and purpose |
 | --- | --- |
-| [Marketplace](../../../.claude-plugin/marketplace.json) | `yobta-tutor` lists one relative source, `./plugins/tutor`. |
-| [Plugin](../../../plugins/tutor/.claude-plugin/plugin.json) | `tutor` owns the release version. One public skill, `/tutor:tutor-setup`, is sufficient for creation and revision. |
-| [Plugin hooks](../../../plugins/tutor/hooks/hooks.json) | Claude Code discovers the default hook file once. The launcher resolves from `CLAUDE_PLUGIN_ROOT`. No client hook configuration is needed. |
-| [Skill library](../../../plugins/tutor/skills/tutor-setup/contract.md) | The format, comparison procedure and vendor practices travel with the installed skill. |
+| [Marketplace](../../../../.claude-plugin/marketplace.json) | `yobta-tutor` lists one relative source, `./plugins/tutor`. |
+| [Plugin](../../../../plugins/tutor/.claude-plugin/plugin.json) | `tutor` owns the release version. One public skill, `/tutor:tutor-setup`, is sufficient for creation and revision. |
+| [Plugin hooks](../../../../plugins/tutor/hooks/hooks.json) | Claude Code discovers the default hook file once. The launcher resolves from `CLAUDE_PLUGIN_ROOT`. No client hook configuration is needed. |
+| [Skill library](../../../../plugins/tutor/skills/tutor-setup/contract.md) | The format, comparison procedure and vendor practices travel with the installed skill. |
 | Client checkout | Each correction stays at its project-defined location. Vendor files, project instructions and existing hook settings remain intact. |
 | Plugin data | The per-project mapping holds names and relative paths. A per-checkout and per-session record contains used names only. Restoration resolves each name again in the active checkout. |
 
@@ -86,19 +86,19 @@ Each successful response includes `hookSpecificOutput.hookEventName` and `hookSp
 
 - [ ] The two manifests validate in strict mode. Installation into an empty local profile exposes exactly one public skill and the three documented event handlers. The user’s normal profile stays unchanged.
 - [ ] Installation alone creates no client contract. In a project with only one supported vendor, setup can complete without installing another vendor or referencing its commands.
-- [ ] A first setup produces an applicable [project correction](../../../plugins/tutor/skills/tutor-setup/contract.md) per affected skill. Each Run goal has a precise subject, condition, modality and scope, expressed in natural language with first-order and linear temporal semantics.
+- [ ] A first setup produces an applicable [project correction](../../../../plugins/tutor/skills/tutor-setup/contract.md) per affected skill. Each Run goal has a precise subject, condition, modality and scope, expressed in natural language with first-order and linear temporal semantics.
 - [ ] A correction fully expressed by Pre, Run and Post needs no additional section or file. The hook delivers the complete, link-free text.
 - [ ] Repeating the same intent produces no additional changes. An amended request leaves unrelated hand edits intact. An ambiguity that only the operator can settle results in a focused question.
 - [ ] Existing files with arbitrary names and locations are reused in place. Two projects can bind the same skill to different files. The runtime creates no folder in either checkout.
 - [ ] Replacing a contract's contents affects the next invocation and compaction. Same-named skills in different namespaces, unrelated sessions and separate projects cannot exchange rules.
 - [ ] Concurrent calls remain available after compaction. An alias to a Markdown correction within the project works. A symlink escaping the project does not inject text.
-- [ ] The [paired comparison](../../../plugins/tutor/skills/tutor-setup/evaluation.md) records observed behavior, unintended changes and practical value for an actual vendor command. A missing run is explicit.
+- [ ] The [paired comparison](../../../../plugins/tutor/skills/tutor-setup/evaluation.md) records observed behavior, unintended changes and practical value for an actual vendor command. A missing run is explicit.
 - [ ] A new vendor module can be added as files alone. An upgrade retains edited contracts, and the preceding version is reproducible from its release revision.
 
 ## Release procedure
 
 1. Classify each change against the public behavior above. A repair to concurrent restore is a patch. Adding compatible support for another vendor is a minor change. Renaming a command without retaining the previous one or invalidating existing client rules is a major change.
-2. Change the single plugin version, record the user-visible changes and any migration, then run the [local checks](../../../tests/verify.py) from the repository root with `python3 tests/verify.py`. Validate both the catalog and the packaged plugin. Reject broken skill references, links inside corrections and unintended public skills.
+2. Change the single plugin version, record the user-visible changes and any migration, then run the [local checks](../../../../tests/verify.py) from the repository root with `python3 tests/verify.py`. Validate both the catalog and the packaged plugin. Reject broken skill references, links inside corrections and unintended public skills.
 3. Test the candidate via a disposable Claude Code profile. Compare a client contract before and after the upgrade. Verify the effective version and command inventory. For the first release, a fresh install is the baseline.
 4. Publish the reviewed revision of the marketplace repository, tag the same revision with `v<version>` and provide the release notes. A hosted install uses `claude plugin marketplace add yobta/tutor` followed by `claude plugin install tutor@yobta-tutor --scope project` in the client repository.
 5. Confirm [the installed update](https://code.claude.com/docs/en/plugins/install#keep-plugins-updated) after reload or the next launch with background updates enabled. A local directory installation reads the working tree directly and cannot establish hosted auto-update behavior. For a rollback, release a corrected higher version that restores the prior compatible behavior.
