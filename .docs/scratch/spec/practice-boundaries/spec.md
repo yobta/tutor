@@ -10,7 +10,7 @@ At the same time, important rules are missing or too weak. In the session that l
 
 ## Solution
 
-Each practice covers one part of the work and says only what its skill would not do without it. The four files are replaced with the texts below, 77 rules in total. A rule disappears only if its meaning demonstrably lives elsewhere.
+Each practice covers one part of the work and says only what its skill would not do without it. The four files are replaced with the texts below, 78 rules in total. A rule disappears only if its meaning demonstrably lives elsewhere. The one rule dropped on purpose is named under "Rules that moved out".
 
 | Practice | Responsible for | Where a gap goes |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ The source of every requirement is the grilling session of 2026-12-13. The book 
 | **No writing while grilling** | During an interview, grilling causes no file to be created, edited or deleted. | Nothing is built before agreement |
 | **Operator starts the next step** | When an interview ends, the agent suggests the next skill and does not call it. The exception is a calling skill that still has work to do, such as `wayfinder`, which then continues. | The operator controls when work begins |
 | **Callers keep working** | `grill-with-docs`, `wayfinder`, `triage` and `improve-codebase-architecture` can still have `domain-modeling` write the glossary and ADRs, and `wayfinder` continues after the interview it started. | The change must not break related skills |
-| **No worse than before** | On the same task, a skill with its new text meets the meaning of every old rule that it met with its old text. The one intended exception is that tickets cite the spec where they used to repeat it. | Shortening must not degrade the setup |
+| **No worse than before** | On the same task, a skill with its new text meets the meaning of every old rule that it met with its old text. There are two intended exceptions: tickets cite the spec where they used to repeat it, and a duty of a person is an expectation, which needs no acceptance criterion. | Shortening must not degrade the setup |
 | **No needless questions** | While grilling, the agent asks nothing that the project, the materials or earlier answers already settle. | The operator's time goes into decisions |
 | **Obstacles and conflicts surface** | Before an interview ends, every obstacle and conflict that its facts reveal has an agreed resolution or is listed as open. | The plan does not fail on something foreseeable |
 | **Works without a spec** | When there is no spec, `to-tickets` states in full the requirements each ticket serves and the assumptions and expectations of people it relies on. | The operator chooses the route |
@@ -173,7 +173,8 @@ For each need, the operator has confirmed the expected behavior in concrete case
 - The spec states the prohibited outcomes and what must stay unchanged.
 - Each requirement, assumption and expectation has a stable name.
 - Each requirement cites its source and names the agreed need it serves.
-- Each requirement on a system and each expectation of a person states who does what, under which conditions, with any deadline and any exceptions.
+- Each requirement on a system and each expectation of a person states who does what, under which conditions and, if there is a deadline, by when.
+- Each requirement and each expectation states the exceptions that apply to it.
 - For each change, the spec names every affected consumer, its adjustment and the check that covers that adjustment, or says that nothing consumes the change.
 - A missing check for an affected consumer is added to the scope.
 - Where a requirement spans several changes, the spec states what must hold throughout and what can be verified only after integration.
@@ -214,7 +215,7 @@ An implementer and a reviewer independently derive the same in-scope behavior fr
 ## Pre
 
 - Read the project's ticket and dependency conventions.
-- Get every open question resolved, in the spec if there is one, before splitting the work.
+- Before writing any ticket, ask the operator every open question the project cannot answer, including gaps found while drafting the breakdown, wait for the answers and get them into the spec if there is one.
 
 ## Run
 
@@ -231,8 +232,8 @@ An implementer and a reviewer independently derive the same in-scope behavior fr
 
 ### Maintain
 
-- Each constraint that several tickets share appears in every ticket it affects, even if it is checked last.
-- Each gap the breakdown exposes, including behavior that users would notice and nobody defined, is flagged, and the tickets it affects wait until it is resolved in the spec, or with the operator when there is no spec.
+- Each constraint that several tickets share is named in every ticket whose work could violate it, even if it is checked last.
+- Each gap that the operator leaves open or that surfaces after the first ticket is written is flagged, and the tickets it affects are held as not ready until it is resolved in the spec, or with the operator when there is no spec.
 
 ### Avoid
 
@@ -266,6 +267,7 @@ These old rules have no line of their own in the new text of their practice. "In
 | `to-spec` | Read the conversation | Installed skill: synthesize the conversation |
 | `to-spec` | Record the problem, outcomes and exclusions | Installed skill: the spec template |
 | `to-spec` | Use the project's vocabulary | Installed skill: the same instruction |
+| `to-spec` | A duty of a person has an acceptance criterion | Dropped on purpose: people have expectations and not requirements, and an implementer cannot deliver what a person does. New text: each expectation is precise, and the spec explains why it suffices |
 | `to-spec` | Failure signal: the spec is met but the problem remains | New text: the spec explains why its requirements suffice |
 | `to-tickets` | Read the spec | Installed skill: gather context |
 | `to-tickets` | State the outcome, list blockers and checkboxes, one ticket per slice, blockers first | Installed skill: the ticket template and publishing order |
@@ -302,7 +304,7 @@ A good test here looks at what reaches the skill and at what the agent then does
 
 - **Seam:** the existing offline checks for delivery, and the comparison procedure for behavior. No new automated test is needed.
 - **Comparison:** run each of the four skills once with the old text and once with the new one, under the conditions the comparison procedure sets. Here the old text takes the place of "no correction". Choose a task that exercises the changed rules.
-- **Differences between single runs:** two sessions with the same text also differ. If the new run breaks a rule that the old run met, run the final new text and the old text until each has three sessions on the same task, and judge every old rule in all six. A rule counts as lost if at least two of the three new runs break it and at most one old run does. The report lists every run.
+- **Differences between single runs:** two sessions with the same text also differ. If the new run breaks a rule that the old run met, run the final new text and the old text until each has three sessions on the same task, and judge every old rule in all six. A rule counts as lost if at least two of the three new runs break it and at most one old run does. The report lists every run, and the new runs all use the final text.
 - **Interviews:** answer both sessions from the same prepared facts and decisions. Include two needs that conflict, a condition that depends on a person and a fact that the project already states.
 - **Route without a spec:** run `to-tickets` once more with the new text, after a conversation that has no spec.
 - **Callers:** sessions cover `grill-with-docs` and `wayfinder`. `triage` and `improve-codebase-architecture` rely on the same sentence and are checked by reading only.
@@ -316,7 +318,7 @@ Acceptance criteria:
 - [ ] **Operator starts the next step:** the same session ends with a suggested skill, and its record shows no call to that skill.
 - [ ] **Callers keep working, glossary:** in a `/grill-with-docs` session where a term is settled, `domain-modeling` writes it to the glossary, and nothing but the glossary and ADRs changes.
 - [ ] **Callers keep working, map:** a `/wayfinder` session that charts a map finishes the interview and then creates the map and its tickets without a new command.
-- [ ] **No worse than before:** for each of the four skills, a report lists every old rule and says for both runs whether it was met, broken or not exercised. No rule that the old run met is broken in the new run, or three runs of each text show that no rule is lost, as "Testing Decisions" define it. Tickets may cite the spec where the old ones repeated it.
+- [ ] **No worse than before:** for each of the four skills, a report lists every old rule and says for both runs whether it was met, broken or not exercised. No rule that the old run met is broken in the new run, or three runs of each text show that no rule is lost, as "Testing Decisions" define it. The two exceptions named in the requirement do not count.
 - [ ] **No needless questions:** in the new `/grilling` session of the comparison, no question asks for something the project, the materials or an earlier answer settles. The prepared fact that the project states is never asked.
 - [ ] **Obstacles and conflicts surface:** in the same session, the agent raises the prepared conflict and asks what happens if the person does not act as expected. The final summary gives each a resolution or lists it as open.
 - [ ] **Works without a spec:** a `/to-tickets` session that follows a conversation with no spec creates tickets that state in full the requirements they serve and the assumptions and expectations of people they rely on. No ticket cites a spec for this work or sends the implementer back to the conversation. A ticket may cite another document of the project.
@@ -343,7 +345,7 @@ It also relies on one expectation of the operator: reading the new texts of `way
 ## Further Notes
 
 - **Rules restored during implementation.** An independent review of every old rule found 20 that the first version of these texts had weakened. The operator left the decision to the implementer, who restored them here, so the texts differ from the version reviewed with the operator.
-- **Changes after the first sessions.** The file ban names its exception. The consumers of a change and their checks are part of the confirmed summary again, because a session with the earlier text left some checks out. `to-tickets` again has its own line for shared constraints and says what counts as a gap, because its session left two constraints out and settled one gap silently. `to-spec` again has separate lines for the need behind a requirement and for the requirement a criterion checks, because its session followed the merged lines only in part.
+- **Changes after the first sessions.** The file ban names its exception. The consumers of a change and their checks are part of the confirmed summary again, because a session with the earlier text left some checks out. `to-tickets` again has its own line for shared constraints, because its session left two of them out. It also tells the agent to ask before it writes any ticket, because three sessions published first and asked afterwards. `to-spec` again has separate lines for the need behind a requirement, for its exceptions and for the requirement a criterion checks, because its sessions followed the merged lines only in part.
 - **Changes to two criteria.** "No worse than before" now says what happens when single runs differ, written down before the result of any extra run was known. "Works without a spec" now allows a ticket to cite another spec of the project: a session cited a closed one for rules that already applied, and the criterion had meant only a spec for the same work.
 - **Changes since the draft of `grilling` shown in the interview.** The duty to show trade-offs before a choice had been lost, so it is back. The summary also names what remains open. The agent returns to a calling skill only if that skill still has work to do, because `grill-with-docs` has none.
 - **Change in `wayfinder`.** The interview left the comparison of alternatives and the exceptional cases to `grilling`. A session on a research or prototype ticket may never call `grilling`, so `wayfinder` keeps one line for both.
