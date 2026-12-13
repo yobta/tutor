@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "capsule=\"${CLAUDE_PLUGIN_ROOT}/skills/think-in-math\"; [ -d \"$capsule\" ] || capsule=\"${CLAUDE_PLUGIN_ROOT}\"; sh \"$capsule/../../provision/with-runtimes.sh\" \"$capsule/rethink/rethink-written-md.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "capsule=\"${CLAUDE_PLUGIN_ROOT}/skills/think-in-math\"; [ -d \"$capsule\" ] || capsule=\"${CLAUDE_PLUGIN_ROOT}\"; sh \"$capsule/../../provision/with-runtimes.sh\" \"$capsule/rethink/rethink-written-md.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}

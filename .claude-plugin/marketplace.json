@@ -1,0 +1,14 @@
+{
+  "name": "yobta-tutor",
+  "owner": {
+    "name": "yobta"
+  },
+  "plugins": [
+    {
+      "name": "tutor",
+      "source": "./plugins/tutor",
+      "description": "Adapt installed skills to a project's workflow with per-skill contracts."
+    }
+  ],
+  "description": "Project-specific practices for Claude Code skills."
+}
