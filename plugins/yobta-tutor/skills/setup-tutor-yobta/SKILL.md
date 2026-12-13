@@ -11,8 +11,16 @@ description: >-
 ## Pre
 
 - Read the request, project instructions and installed skills. Identify which skill controls each requested behavior. If the operator supplied no goal, propose practices that fit the project.
-- Read `yobta-tutor.toml` in the root of the active checkout, or without Git in the directory the session was started in. Its `corrections` setting is the path, relative to that root, of the directory that holds the corrections.
-- Inspect existing hooks and correction files. Verify each match by reading the file. Check for shared files and flag duplicate injection. Ask only if an unresolved choice affects the result.
+- Read the config, `yobta-tutor.toml` in the root of the active checkout, or without Git in the directory the session was started in. Its `corrections` setting is the path, relative to that root, of the directory that holds the corrections. Settle the config before writing any other file:
+
+  | Config | What to do |
+  | --- | --- |
+  | Missing | Pick a directory for corrections alone: the one that already holds them at the paths below, else `tutor` inside the place where the project keeps its instructions for agents, else `.docs/tutor`. Stay outside `.claude/`, where Claude Code guards writes and loads some files by itself. Create the config with this one setting and report the choice. If the project's signals conflict, first ask which directory to use. |
+  | Usable | Keep the file as it is. A directory that does not exist yet is created with its first correction. |
+  | Broken: invalid TOML, or `corrections` is absent or is not the path of a directory inside the project | Name the problem and the smallest edit that repairs it. Leave every file untouched until the operator agrees. Then make only that edit and continue with the request. |
+
+- Inspect existing hooks, and search the whole project for correction files. Verify each match by reading the file. Check for shared files and flag duplicate injection. Ask only if an unresolved choice affects the result.
+- For each correction outside the configured directory, propose moving it to the path that follows from its skill name, and move it once the operator agrees. A file that is also linked, loaded or meant for people stays in place: propose copying only its rules for the skill. Until the operator answers, write no correction for that skill.
 - Read the matching practice under `${CLAUDE_SKILL_DIR}/practices/<plugin>/<skill>.md` if available. Keep only rules that address the request and change the installed behavior. Take paths, checks, tools and delivery rules from this project. With no matching practice, derive the correction from the request.
 
 Write each correction inside the configured directory at the path that follows from the exact skill name. The hook looks nowhere else, so this path overrides the project's naming conventions.
@@ -47,6 +55,7 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 
 ## Post
 
+- The project has a usable config, and the operator knows which directory it names.
 - Each affected skill has a self-contained, link-free correction at the path that follows from its name.
 - Setup changes only what the operator requested. Repeating the same request leaves the project unchanged.
 - The [comparison](evaluation.md) reports the observed effect, side effects and practical benefit. Unverified outcomes are explicit.

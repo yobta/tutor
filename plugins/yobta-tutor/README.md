@@ -22,7 +22,7 @@ Restart Claude Code or run `/reload-plugins` after installing. The hook runs loc
 
 ## Configure the project
 
-Commit `yobta-tutor.toml` to the project root. It names the directory that holds the corrections, as a path relative to the root. The setting is required. Use `"."` for the root itself.
+Commit `yobta-tutor.toml` to the project root. The setup skill creates it if there is none, or you can write it yourself. It names the directory that holds the corrections, as a path relative to the root. The setting is required. Use `"."` for the root itself.
 
 ```toml
 corrections = ".docs/tutor"
@@ -43,7 +43,15 @@ The directory and the corrections must be inside the checkout, outside `.git` an
 
 Run `/yobta-tutor:setup-tutor-yobta` and describe the behavior to change. For example, ask for ticket breakdown to preserve every dependency from the spec without asking you to approve ticket sizes. Repeat the command with a narrower request to revise an existing correction.
 
-Setup reads the config and writes each correction where the hook looks for it. Each correction works on its own as a single Markdown file. Practices for one vendor can be used without installing another.
+Setup starts with the config.
+
+| `yobta-tutor.toml` | What setup does |
+| --- | --- |
+| Missing | Picks a directory from the project's conventions, creates the config and reports the choice. It asks first only if the project gives conflicting signals. |
+| Usable | Keeps the file as it is and uses its directory. |
+| Broken | Names the problem and proposes the smallest repair. It changes no file until you agree, and then repairs only that problem. |
+
+It then writes each correction where the hook looks for it. If it finds a correction elsewhere in the project, it proposes moving it and waits for your answer. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. Repeating a request changes nothing. Each correction works on its own as a single Markdown file. Practices for one vendor can be used without installing another.
 
 The hook supplies current instructions on a typed command or a call through the Skill tool. A compacted session reloads previously used rules from the active checkout. `yobta-tutor` stores the names of used skills in its Claude plugin data directory. It never runs a project-provided command. Ordinary skill permissions still apply. If the config, the directory or a correction is missing or wrong, the skill still runs and Claude Code shows a one-line warning that starts with `yobta-tutor:` and says what to fix. With a working config, a skill without a correction gives no warning.
 

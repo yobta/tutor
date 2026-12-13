@@ -45,12 +45,17 @@ The operator commits `yobta-tutor.toml` to the root of the checkout. Without Git
 
 The name must match exactly, including case, and the runtime never searches for near matches. A name in any other form has no correction. Only the `.md` extension counts. The directory and the correction must both resolve to a place inside the checkout, outside `.git` and outside any nested repository.
 
-Nothing about a project's corrections is stored outside the project. A fresh clone, a moved checkout and a new machine deliver them without setup, and each linked worktree reads its own config and files. Setup writes each correction at the path derived from the skill name. It never treats a vendor’s own skill file as a correction.
+Nothing about a project's corrections is stored outside the project. A fresh clone, a moved checkout and a new machine deliver them without setup, and each linked worktree reads its own config and files. Setup writes each correction at the path derived from the skill name. If it finds a correction elsewhere in the project, it proposes moving it, and it writes nothing for that skill until the operator answers. A file with another use stays in place, and setup proposes copying only its rules for the skill. It never treats a vendor’s own skill file as a correction.
 
 The hook reads the config with a [bundled copy of `tomli`](../../../../plugins/yobta-tutor/hooks/vendor/README.md) on every Python version, so every machine parses it the same way.
 
 ## Setup scenarios
 
+Setup settles the config before it writes anything else.
+
+- Without a config, setup picks a directory for corrections alone, creates the config with that one setting and reports the choice. A directory that already holds corrections in the layout above comes first, then `tutor` inside the place where the project keeps its instructions for agents, then `.docs/tutor`. Setup stays outside `.claude/`, because Claude Code guards writes there and loads some of its files by itself. It asks one question before creating the config only if the project gives conflicting signals.
+- A usable config stays byte for byte the same, comments and unknown keys included. Setup creates the configured directory if it does not exist yet.
+- With a broken config, setup names the problem and the smallest repair, and changes no file until the operator agrees. Then it repairs only that problem and continues with the request.
 - A request spanning several skills assigns each stage only its own obligations. A request about one skill leaves the others unchanged.
 - When aliases share a file, a change requested for one alias preserves the behavior of the others.
 - If the project already injects a correction, setup identifies overlapping events and leaves existing settings intact unless migration was requested.
