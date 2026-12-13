@@ -1,17 +1,15 @@
-## Agent skills
+## Project Index
 
-The locations below replace any default path written in an installed skill.
+| Path                          | Description                 |
+| ----------------------------- | --------------------------- |
+| GLOSSARY.md                   | System language             |
+| .docs/agents/issue-tracker.md | Issue tracking instructions |
+| .docs/agents/triage-labels.md | Triage labels               |
+| .docs/adr/                    | Design decisions            |
+| .docs/agents/domain.md        | Domain overview             |
+| .docs/okf/index.md            | Knowledge base              |
 
-### Issue tracker
+### Language
 
-Issues and specs live as local markdown files under `.docs/scratch/`. See `.docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`, recorded in each issue's `Status:` line. See `.docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: `GLOSSARY.md` and `.docs/adr/` at the repo root. See `.docs/agents/domain.md`.
-
-Knowledge bundle: `.docs/okf/`. Start at `.docs/okf/index.md`.
+- LLM speaks to operator: ru
+- LLM writes artifacts: en
