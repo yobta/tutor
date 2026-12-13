@@ -5,11 +5,11 @@ hooks:
   UserPromptSubmit:
     - hooks:
         - type: command
-          command: 'capsule="${CLAUDE_PLUGIN_ROOT}/skills/think-in-math"; [ -d "$capsule" ] || capsule="${CLAUDE_PLUGIN_ROOT}"; sh "$capsule/../../provision/with-runtimes.sh" "$capsule/rethink/rethink-written-md.mjs"'
+          command: 'capsule="${CLAUDE_PLUGIN_ROOT}/skills/think-in-math"; [ -d "$capsule" ] || capsule="${CLAUDE_PLUGIN_ROOT}"; sh "$capsule/rethink/with-runtimes.sh" "$capsule/rethink/rethink-written-md.mjs"'
   Stop:
     - hooks:
         - type: command
-          command: 'capsule="${CLAUDE_PLUGIN_ROOT}/skills/think-in-math"; [ -d "$capsule" ] || capsule="${CLAUDE_PLUGIN_ROOT}"; sh "$capsule/../../provision/with-runtimes.sh" "$capsule/rethink/rethink-written-md.mjs"'
+          command: 'capsule="${CLAUDE_PLUGIN_ROOT}/skills/think-in-math"; [ -d "$capsule" ] || capsule="${CLAUDE_PLUGIN_ROOT}"; sh "$capsule/rethink/with-runtimes.sh" "$capsule/rethink/rethink-written-md.mjs"'
 ---
 
 A **model** `F(x)` of a problem `P` has three parts written in one **dialect**: the **definitions** (one per symbol), the **frame** (the problem's entities and the constraints over them) and the **solution** (the formula that settles the unknown). The text `x` a reader receives — a reply, an ADR, a spec, an issue, a skill — is the **translation** of its model: `x = τ(F(x) \ Meta)`, where `τ` is a bijection «formula ↔ sentence» and `Meta` is the model's bookkeeping (step 7). Build the model first; write `x` from it. Every check is your own judgement, written in your reasoning.

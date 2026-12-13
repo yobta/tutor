@@ -23,21 +23,29 @@
 - Each question addresses one issue that could affect the result and gives the operator enough context to answer it on its own.
 - The conversation uses the project's established terms consistently.
 - Facts, assumptions, recommendations and operator decisions remain distinct.
+- When an ambiguity or contradiction surfaces, any decision that depends on it stays open until the issue is resolved.
 
 ### Avoid
 
 - The operator is never asked to establish facts the interviewer can verify independently, including dependencies visible in the source.
-- Questions about needs never suggest a preferred answer. Recommendations belong in the comparison of alternatives.
-- Settled questions stay closed unless new information affects the answer.
+- The interviewer suggests a preferred answer only when comparing viable alternatives, never when asking about a need.
+- No settled question is reopened unless new information affects its answer.
 - No implementation work begins during the interview.
 
 ### Cease
 
-- When evidence disproves an assumption, the interviewer explains the error and revisits every conclusion that relied on it.
-- When an ambiguity or contradiction surfaces, any decision that depends on it stays open until the issue is resolved.
+- When evidence disproves an assumption, the interviewer explains the error and revisits every conclusion that relied on it before the interview ends.
 
 ## Post
 
 - The operator has explicitly confirmed the interviewer's summary of the problem, the intended outcomes, what must stay unchanged and what lies outside the scope.
 - Every material uncertainty is explicit, including which decisions it affects.
 - For each agreed repository change, the plan identifies each affected consumer, the adjustment it needs and an observable way to check it.
+
+## Done when
+
+For each need in scope, the operator has validated the expected behavior against concrete cases from their work, including relevant exceptions.
+
+## Failure signals
+
+The final requirements still allow a specific outcome the operator explicitly ruled out during the interview.

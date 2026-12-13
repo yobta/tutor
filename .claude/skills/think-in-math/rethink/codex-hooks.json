@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "capsule=\"${CLAUDE_PLUGIN_ROOT}/skills/think-in-math\"; [ -d \"$capsule\" ] || capsule=\"${CLAUDE_PLUGIN_ROOT}\"; sh \"$capsule/../../provision/with-runtimes.sh\" \"$capsule/rethink/rethink-written-md.mjs\""
+            "command": "capsule=\"${CLAUDE_PLUGIN_ROOT}/skills/think-in-math\"; [ -d \"$capsule\" ] || capsule=\"${CLAUDE_PLUGIN_ROOT}\"; sh \"$capsule/rethink/with-runtimes.sh\" \"$capsule/rethink/rethink-written-md.mjs\""
           }
         ]
       }
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "capsule=\"${CLAUDE_PLUGIN_ROOT}/skills/think-in-math\"; [ -d \"$capsule\" ] || capsule=\"${CLAUDE_PLUGIN_ROOT}\"; sh \"$capsule/../../provision/with-runtimes.sh\" \"$capsule/rethink/rethink-written-md.mjs\""
+            "command": "capsule=\"${CLAUDE_PLUGIN_ROOT}/skills/think-in-math\"; [ -d \"$capsule\" ] || capsule=\"${CLAUDE_PLUGIN_ROOT}\"; sh \"$capsule/rethink/with-runtimes.sh\" \"$capsule/rethink/rethink-written-md.mjs\""
           }
         ]
       }
