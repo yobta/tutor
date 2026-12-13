@@ -52,7 +52,7 @@ The source of every requirement is the grilling session of 2026-12-13. The book 
 | **Self-contained** | Each new text works without any other file, as the correction format demands. | The hook delivers one file |
 | **No writing while grilling** | During an interview, grilling causes no file to be created, edited or deleted. | Nothing is built before agreement |
 | **Operator starts the next step** | When an interview ends, the agent suggests the next skill and does not call it. The exception is a calling skill that still has work to do, such as `wayfinder`, which then continues. | The operator controls when work begins |
-| **Callers keep working** | `grill-with-docs` and `wayfinder` can still have `domain-modeling` write the glossary and ADRs, and `wayfinder` continues after the interview it started. | The change must not break related skills |
+| **Callers keep working** | `grill-with-docs`, `wayfinder`, `triage` and `improve-codebase-architecture` can still have `domain-modeling` write the glossary and ADRs, and `wayfinder` continues after the interview it started. | The change must not break related skills |
 | **No worse than before** | On the same task, a skill with its new text meets the meaning of every old rule that it met with its old text. The one intended exception is that tickets cite the spec where they used to repeat it. | Shortening must not degrade the setup |
 | **No needless questions** | While grilling, the agent asks nothing that the project, the materials or earlier answers already settle. | The operator's time goes into decisions |
 | **Obstacles and conflicts surface** | Before an interview ends, every obstacle and conflict that its facts reveal has an agreed resolution or is listed as open. | The plan does not fail on something foreseeable |
@@ -96,7 +96,6 @@ The texts are the decision, so this spec quotes them in full.
 - For every condition, the interviewer finds what could break it, including a person not doing what is expected.
 - Every obstacle and every conflict between needs has an agreed resolution or is explicitly open, with the decisions it affects.
 - Where viable alternatives exist, the operator sees their trade-offs against the same goals and constraints before choosing.
-- For each agreed change, the interviewer identifies every affected consumer, its adjustment and a check.
 
 ### Maintain
 
@@ -108,7 +107,7 @@ The texts are the decision, so this spec quotes them in full.
 
 ### Avoid
 
-- Grilling never creates, edits or deletes a file, directly, through a sub-agent or by calling a skill that does.
+- Grilling never creates, edits or deletes a file, directly, through a sub-agent or by calling a skill that does. If another skill, such as `/grill-with-docs`, started the interview and also calls for `domain-modeling`, `domain-modeling` still writes the glossary and ADRs during the interview.
 - The interviewer never asks what it can find out or work out itself.
 - The interviewer recommends an answer only when comparing viable alternatives, never when asking about a need.
 
@@ -119,6 +118,7 @@ The texts are the decision, so this spec quotes them in full.
 ## Post
 
 - The operator has confirmed the summary of the problem, the intended and prohibited outcomes, what must stay unchanged, what is out of scope and what remains open.
+- For each agreed change, the summary names every affected consumer, its adjustment and an observable way to check it.
 - The interviewer has suggested the next skill to call, such as `/to-spec`, without starting it, or has returned to a calling skill that still has work to do.
 
 ## Done looks like
@@ -272,13 +272,14 @@ These old rules have no line of their own in the new text of their practice. "In
 
 ### Why the file ban names the actor
 
-`domain-modeling` writes the glossary and ADRs, and `grilling` does not. The ban therefore applies to what grilling does, including calling a skill that writes. It leaves alone a skill that someone else called.
+`domain-modeling` writes the glossary and ADRs, and `grilling` does not. The ban therefore applies to what grilling does, including calling a skill that writes. It leaves alone a skill that someone else called. The text says so itself, because the agent sees only the correction. In a session with an earlier version that left this out, `/grill-with-docs` stopped `domain-modeling` from writing the glossary.
 
 | Command | Who calls `domain-modeling` | What may change during the interview |
 | --- | --- | --- |
 | `/grilling` | Nobody | Nothing |
 | `/grill-with-docs` | `grill-with-docs` | Glossary and ADRs |
 | `/wayfinder` | `wayfinder` | Glossary and ADRs. `wayfinder` writes its map and tickets after the interview |
+| `/triage`, `/improve-codebase-architecture` | The command itself | Glossary and ADRs |
 
 ### Consumers
 
@@ -300,6 +301,7 @@ A good test here looks at what reaches the skill and at what the agent then does
 - **Comparison:** run each of the four skills once with the old text and once with the new one, under the conditions the comparison procedure sets. Here the old text takes the place of "no correction". Choose a task that exercises the changed rules.
 - **Interviews:** answer both sessions from the same prepared facts and decisions. Include two needs that conflict, a condition that depends on a person and a fact that the project already states.
 - **Route without a spec:** run `to-tickets` once more with the new text, after a conversation that has no spec.
+- **Callers:** sessions cover `grill-with-docs` and `wayfinder`. `triage` and `improve-codebase-architecture` rely on the same sentence and are checked by reading only.
 
 Acceptance criteria:
 
@@ -330,13 +332,14 @@ It also relies on one expectation of the operator: reading the new texts of `way
 
 ## Out of Scope
 
-- A separate correction for `grill-with-docs`. Add one only if a session shows that the agent applies the file ban to `domain-modeling`. `wayfinder` would then need the same line.
+- A separate correction for `grill-with-docs`. The exception in the file ban of `grilling` covers every skill that starts an interview and calls for `domain-modeling`.
 - A rule about priorities. The operator does not know yet whether agents need one, so the question stays open.
 - Any version change. The version policy starts with the first public release.
 
 ## Further Notes
 
 - **Rules restored during implementation.** An independent review of every old rule found 20 that the first version of these texts had weakened. The operator left the decision to the implementer, who restored them here, so the texts differ from the version reviewed with the operator.
+- **Changes after the first sessions.** The file ban names its exception. The consumers of a change and their checks are part of the confirmed summary again, because a session with the earlier text left some checks out.
 - **Changes since the draft of `grilling` shown in the interview.** The duty to show trade-offs before a choice had been lost, so it is back. The summary also names what remains open. The agent returns to a calling skill only if that skill still has work to do, because `grill-with-docs` has none.
 - **Change in `wayfinder`.** The interview left the comparison of alternatives and the exceptional cases to `grilling`. A session on a research or prototype ticket may never call `grilling`, so `wayfinder` keeps one line for both.
 - **Uncommitted config:** the maintainer's checkout has an uncommitted edit that points `corrections` at the bundled practices. Leave it out of this change. A disposable copy needs its own config to deliver the texts.
