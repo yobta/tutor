@@ -130,7 +130,7 @@ class Hook(unittest.TestCase):
 
     def files(self):
         """Everything the hook can reach except plugin data, which is its only place to write."""
-        data = Path(self.env["CLAUDE_PLUGIN_DATA"])
+        data = Path(self.env.get("CLAUDE_PLUGIN_DATA", self.tmp / "data"))
         states = {p: p.lstat() for p in self.tmp.rglob("*") if p != data and data not in p.parents}
         return {p: (s.st_mode, s.st_ino, s.st_size, s.st_mtime_ns) for p, s in states.items()}
 
@@ -462,8 +462,48 @@ runpy.run_path(sys.argv[0], run_name="__main__")' "$@"
             with self.subTest(case=case):
                 file.rmdir() if file.is_dir() else file.unlink()
                 create()
-                self.warns(f"correction could not be read: {file} ({reason})", kinds=(TYPED, CALLED))
-                self.assertEqual(self.respond(START)[0], "")
+                self.warns(f"correction could not be read: {file} ({reason})")
+
+    def test_compaction_restores_what_it_can_and_names_the_rest(self):
+        names = ("one:test", "two:test", "three", "four:test", "five")
+        one, two, three, four, five = [self.put(name, name) for name in names]
+        for name in names:
+            self.assertEqual(self.invoke(CALLED, name), name)
+        two.write_text("")
+        self.assertEqual(self.respond(START), (
+            "one:test\n\nthree\n\nfour:test\n\nfive",
+            f"yobta-tutor: correction could not be read: {two} (it is empty)"))
+        four.write_bytes(b"secret \xff")
+        five.unlink()
+        self.assertEqual(self.respond(START), (
+            "one:test\n\nthree",
+            f"yobta-tutor: corrections could not be read: {two} (it is empty); {four} (it is not UTF-8)"))
+        one.unlink()
+        three.unlink()
+        self.assertEqual(self.respond(START), (
+            "",
+            f"yobta-tutor: corrections could not be read: {two} (it is empty); {four} (it is not UTF-8)"))
+        two.unlink()
+        four.unlink()
+        self.assertEqual(self.invoke(START), "")
+
+    def test_compaction_without_used_corrections_is_silent(self):
+        self.put("one:test", "rules")
+        self.assertEqual(self.invoke(skill="two:test"), "")
+        self.assertEqual(self.invoke(START), "")
+        config = self.project / "yobta-tutor.toml"
+        for prepare in (lambda: config.write_text("broken"), config.unlink):
+            prepare()
+            self.assertEqual(self.invoke(START), "")
+
+    def test_compaction_warns_once_about_the_config(self):
+        for name in ("one:test", "two:test", "three"):
+            self.put(name, name)
+            self.assertEqual(self.invoke(skill=name), name)
+        config = self.config("broken")
+        self.warns(f"config could not be parsed: {config}", kinds=[START])
+        config.unlink()
+        self.warns(f"config not found: {config}", kinds=[START])
 
     def test_linked_namespace_cannot_leave_the_project(self):
         self.put("one:test", "rules")
@@ -554,14 +594,33 @@ runpy.run_path(sys.argv[0], run_name="__main__")' "$@"
         self.assertEqual(self.invoke(cwd=str(tree)), "worktree")
         self.assertEqual(self.invoke(START), "client")
 
-    def test_plain_directory_and_unavailable_state(self):
+    def test_plain_directory(self):
         (self.project / ".git").rmdir()
         self.put("one:test", "client")
-        data = Path(self.env["CLAUDE_PLUGIN_DATA"])
-        data.mkdir()
-        (data / "sessions").touch()
-        self.assertEqual(self.invoke(), "client")
-        self.assertEqual(self.invoke(START), "")
+        for kind in self.hooks:
+            self.assertEqual(self.invoke(kind), "client")
+
+    def test_unwritable_session_record_still_delivers_and_warns(self):
+        self.put("one:test", "client")
+        sessions = Path(self.env["CLAUDE_PLUGIN_DATA"]) / "sessions"
+        record = re.escape(str(sessions)) + r"/\w+"
+        sessions.parent.mkdir()
+
+        def delivers(reason):
+            for kind in (TYPED, CALLED):
+                correction, warning = self.respond(kind)
+                self.assertEqual(correction, "client", kind)
+                self.assertRegex(warning, r"\Ayobta-tutor: the correction may not be restored after "
+                                 rf"compaction: session record could not be written: {reason}\Z")
+            self.assertEqual(self.invoke(START), "")
+
+        sessions.touch()
+        delivers(rf"{record} \(File exists\)")
+        sessions.unlink()
+        sessions.mkdir(mode=0o500)
+        delivers(rf"{record} \(Permission denied\)")
+        del self.env["CLAUDE_PLUGIN_DATA"]
+        delivers("CLAUDE_PLUGIN_DATA is not set")
 
 
 if __name__ == "__main__":
