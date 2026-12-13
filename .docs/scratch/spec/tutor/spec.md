@@ -30,15 +30,24 @@ Each vendor module contains only the transferable parts of its source practices.
 
 1. The operator describes an outcome in plain language. Tutor finds the relevant skills and any existing corrections, then asks only about unresolved choices that affect the outcome.
 2. Setup adapts the [contract format](../../../../plugins/yobta-tutor/skills/setup-tutor-yobta/contract.md) to the project's conventions. It preserves unrelated edits and leaves a repeated request with no new intent unchanged. Project rules stay in the project across plugin updates.
-3. The model discovers the client’s existing corrections by inspecting project instructions, hook configuration, previous bindings and file contents. Each exact skill name maps to its own project-relative Markdown path. The hook rereads that file on every invocation, regardless of who invoked the skill. No directory or filename convention is mandatory.
+3. `yobta-tutor.toml` in the project root names the directory that holds the corrections. Each exact skill name determines one Markdown path inside it. The hook rereads the config and that file on every invocation, regardless of who invoked the skill.
 4. After compaction, the hook rereads the current contracts used by that session, once per path. Calls in parallel must survive compaction. No other session or repository contributes instructions. A missing contract or a hook error leaves the underlying skill available.
 5. Verify that the intended contract reaches the skill separately from evaluating what the skill does. Injection supplies context. It cannot guarantee compliance.
 
 ## Locating corrections
 
-Setup preserves existing locations and uses the project's conventions for new files. A new correction can live at the root or in a directory chosen from project evidence. When evidence conflicts, ask a focused question before editing an ambiguous file. Avoid guessing from a basename or treating a vendor’s own skill file as a correction.
+The operator commits `yobta-tutor.toml` to the root of the checkout. Without Git, the root is the directory the session was started in. Its one setting, `corrections`, is required and has no default. It is a string with a directory path relative to the root, and it may name the root itself. Unknown keys are ignored.
 
-The wizard registers each chosen path by exact skill name in Claude's plugin data. The runtime reads that mapping and never scans for candidates. Missing, invalid or unregistered paths yield no context. Rebinding a moved file takes effect on the next call and compaction. Linked worktrees resolve paths relative to their own roots. Separate repositories and plain directories have separate mappings. A fresh clone or a new machine needs setup to discover the files again.
+| Skill name | File inside the configured directory |
+| --- | --- |
+| `okf-skills:okf` | `okf-skills/okf.md` |
+| `okf` | `okf.md` |
+
+The name must match exactly, including case, and the runtime never searches for near matches. A name in any other form has no correction. Only the `.md` extension counts. The directory and the correction must both resolve to a place inside the checkout, outside `.git` and outside any nested repository.
+
+Nothing about a project's corrections is stored outside the project. A fresh clone, a moved checkout and a new machine deliver them without setup, and each linked worktree reads its own config and files. Setup writes each correction at the path derived from the skill name. It never treats a vendor’s own skill file as a correction.
+
+The hook reads the config with a [bundled copy of `tomli`](../../../../plugins/yobta-tutor/hooks/vendor/README.md) on every Python version, so every machine parses it the same way.
 
 ## Setup scenarios
 
@@ -69,8 +78,8 @@ The version in `plugins/yobta-tutor/.claude-plugin/plugin.json` is authoritative
 | [Plugin](../../../../plugins/yobta-tutor/.claude-plugin/plugin.json) | `yobta-tutor` owns the release version. One public skill, `/yobta-tutor:setup-tutor-yobta`, is sufficient for creation and revision. |
 | [Plugin hooks](../../../../plugins/yobta-tutor/hooks/hooks.json) | Claude Code discovers the default hook file once. The launcher resolves from `CLAUDE_PLUGIN_ROOT`. No client hook configuration is needed. |
 | [Skill library](../../../../plugins/yobta-tutor/skills/setup-tutor-yobta/contract.md) | The format, comparison procedure and vendor practices travel with the installed skill. |
-| Client checkout | Each correction stays at its project-defined location. Vendor files, project instructions and existing hook settings remain intact. |
-| Plugin data | The per-project mapping holds names and relative paths. A per-checkout and per-session record contains used names only. Restoration resolves each name again in the active checkout. |
+| Client checkout | `yobta-tutor.toml` names the corrections directory, and each correction sits in it at the path derived from the skill name. Vendor files, project instructions and existing hook settings remain intact. |
+| Plugin data | A per-checkout and per-session record contains used names only. Restoration looks up each name again through the current config of the active checkout. |
 
 The [Claude Code layout](https://code.claude.com/docs/en/plugins/create) and [marketplace layout](https://code.claude.com/docs/en/plugins/create-marketplace) allow a self-contained plugin under `plugins/`. Matt Pocock’s [packaging decision](https://github.com/mattpocock/skills/blob/main/.agents/adr/0002-ship-as-a-claude-code-plugin.md) uses an explicit list to select public skills from a mixed tree. Tutor achieves the same isolation with one discoverable skill and plain Markdown resources. The [upstream setup skill](https://github.com/mattpocock/skills/blob/main/skills/engineering/setup-matt-pocock-skills/SKILL.md) supplies the precedent for inspecting existing repository conventions before asking questions.
 
@@ -82,7 +91,7 @@ The [Claude Code layout](https://code.claude.com/docs/en/plugins/create) and [ma
 | `PreToolUse` for `Skill` | `tool_input.skill` | The same text, regardless of who invoked the skill. |
 | `SessionStart` for `compact` | Current session and checkout | Current text for each previously used file. Skip removed files and collapse aliases. |
 
-Each successful response includes `hookSpecificOutput.hookEventName` and `hookSpecificOutput.additionalContext`. A different tool, other session start, malformed input, unavailable file or unrelated checkout yields no context. A failed session write cannot suppress a valid current injection. No event grants permissions or executes a project instruction as code.
+Each successful response includes `hookSpecificOutput.hookEventName` and `hookSpecificOutput.additionalContext`. A different tool, other session start, unrelated checkout or skill without a correction yields no output. A missing or broken config, a missing directory, an unreadable correction or malformed input yields no context and a one-line warning in `systemMessage`. A failed session write cannot suppress a valid current injection. No event grants permissions or executes a project instruction as code.
 
 ## Acceptance criteria
 
@@ -91,7 +100,7 @@ Each successful response includes `hookSpecificOutput.hookEventName` and `hookSp
 - [ ] A first setup produces an applicable [project correction](../../../../plugins/yobta-tutor/skills/setup-tutor-yobta/contract.md) per affected skill. Each Run goal has a precise subject, condition, modality and scope, expressed in natural language with first-order and linear temporal semantics.
 - [ ] A correction fully expressed by Pre, Run and Post needs no additional section or file. The hook delivers the complete, link-free text.
 - [ ] Repeating the same intent produces no additional changes. An amended request leaves unrelated hand edits intact. An ambiguity that only the operator can settle results in a focused question.
-- [ ] Existing files with arbitrary names and locations are reused in place. Two projects can bind the same skill to different files. The runtime creates no folder in either checkout.
+- [ ] A correction at the path derived from the skill name is delivered from the directory the config names, with empty plugin data and no setup. Two projects can configure different directories. The runtime creates no folder in either checkout.
 - [ ] Replacing a contract's contents affects the next invocation and compaction. Same-named skills in different namespaces, unrelated sessions and separate projects cannot exchange rules.
 - [ ] Concurrent calls remain available after compaction. An alias to a Markdown correction within the project works. A symlink escaping the project does not inject text.
 - [ ] The [paired comparison](../../../../plugins/yobta-tutor/skills/setup-tutor-yobta/evaluation.md) records observed behavior, unintended changes and practical value for an actual vendor command. A missing run is explicit.

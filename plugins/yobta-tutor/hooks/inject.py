@@ -1,11 +1,28 @@
 """Supply project contracts as Claude Code context, without changing tool permissions."""
+import errno
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
 import re
 import sys
-import tempfile
+
+CONFIG = "yobta-tutor.toml"
+SKILL = re.compile(r"[\w-][\w.-]*(?::[\w-][\w.-]*)?")
+
+
+class Problem(Exception):
+    """Something the operator can fix. Its text becomes the warning."""
+
+
+class Unreadable(Problem):
+    """One correction exists but cannot be used."""
+
+    def __init__(self, file, reason):
+        super().__init__(f"correction could not be read: {file} ({reason})")
+        self.file = file
+        self.reason = reason
 
 
 def checkout(path):
@@ -42,70 +59,86 @@ def project_root(cwd):
     return None
 
 
-def binding_dir(data, root):
-    # Linked worktrees share project conventions, but each reads its own files.
-    project = common_git_dir(root) if (root / ".git").exists() else root
-    return Path(data) / "bindings" / hashlib.sha256(os.fsencode(project)).hexdigest()
+def inside(root, target):
+    """Whether a resolved path belongs to this checkout and to no repository nested in it."""
+    if root not in (target, *target.parents) or checkout(target) != checkout(root):
+        return False
+    # A case-insensitive disk opens the same directory as .GIT.
+    return ".git" not in (part.lower() for part in target.relative_to(root).parts)
 
 
-def binding_path(directory, name):
-    if not isinstance(name, str) or not re.fullmatch(r"[\w-][\w.-]*(?::[\w-][\w.-]*)?", name) or ".." in name:
-        raise ValueError("Expected a skill name or plugin:skill")
-    return directory / (name + ".json")
+def load_parser():
+    """Load the bundled copy only: isolated mode hides it, and another version may be installed."""
+    spec = importlib.util.spec_from_file_location(
+        "tomli", Path(__file__).resolve().parent / "vendor/tomli/__init__.py")
+    parser = importlib.util.module_from_spec(spec)
+    sys.modules["tomli"] = parser
+    spec.loader.exec_module(parser)
+    return parser
 
 
-def resolve_file(root, relative):
-    if not isinstance(relative, str) or not relative:
-        raise ValueError("Expected a project-relative path")
-    path = Path(relative)
-    if path.is_absolute() or ".." in path.parts:
-        raise ValueError("The correction must stay in this project")
-    target = (root / path).resolve(strict=True)
-    if (root not in target.parents or ".git" in target.relative_to(root).parts
-            or checkout(target.parent) != checkout(root) or not target.is_file()
-            or target.suffix.lower() not in {".md", ".markdown"}):
-        raise ValueError("Expected a Markdown file in this project")
-    return target
-
-
-def configure(data, project, action, *args):
-    root = project_root(project)
-    if not data or not root:
-        raise ValueError("Missing plugin data or project root")
-    directory = binding_dir(data, root)
-    if action == "list" and not args:
-        paths = {p.stem: json.loads(p.read_text(encoding="utf-8"))
-                 for p in directory.glob("*.json")}
-        print(json.dumps({"root": str(root), "files": paths}, ensure_ascii=False))
-        return
-    if action != "bind" or len(args) != 2:
-        raise ValueError("Expected list or bind SKILL RELATIVE_PATH")
-    name, relative = args
-    dest = binding_path(directory, name)
-    target = resolve_file(root, relative)
-    if not target.read_text(encoding="utf-8").strip():
-        raise ValueError("Empty correction")
-    content = json.dumps(relative, ensure_ascii=False)
-    if not dest.exists() or dest.read_text(encoding="utf-8") != content:
-        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(dir=directory, mode="w", encoding="utf-8",
-                                         delete=False) as out:
-            out.write(content)
-        os.replace(out.name, dest)
-    print(json.dumps({name: relative}, ensure_ascii=False))
-
-
-def contract(root, name):
-    data = os.environ.get("CLAUDE_PLUGIN_DATA")
-    if not data:
-        return None
+def read_config(root):
+    file = root / CONFIG
+    if not os.path.lexists(file):
+        raise Problem(f"config not found: {file}")
+    parser = load_parser()
     try:
-        binding = binding_path(binding_dir(data, root), name)
-        relative = json.loads(binding.read_text(encoding="utf-8"))
-        target = resolve_file(root, relative)
-        return target, target.read_text(encoding="utf-8")
-    except (OSError, ValueError, RuntimeError):
-        return None
+        target = file.resolve(strict=True)
+        if inside(root, target) and target.is_file():
+            with target.open("rb") as stream:
+                return parser.load(stream)
+    except (OSError, ValueError, RuntimeError):  # RuntimeError: a symlink loop or extreme nesting
+        pass
+    raise Problem(f"config could not be parsed: {file}")
+
+
+def corrections_directory(root):
+    """Return the configured directory as the operator wrote it."""
+    relative = read_config(root).get("corrections")
+    invalid = Problem(f"the `corrections` setting is invalid in {root / CONFIG}: expected the path "
+                      "of a directory inside the project, relative to its root")
+    if (not isinstance(relative, str) or not relative or "\0" in relative
+            or Path(relative).is_absolute() or ".." in Path(relative).parts):
+        raise invalid
+    directory = root / relative
+    try:
+        target = directory.resolve()
+        if not inside(root, target):
+            raise invalid
+        if target.is_dir():
+            return directory
+    except (OSError, RuntimeError):  # RuntimeError: a symlink loop
+        pass
+    raise Problem(f"corrections directory not found: {directory}")
+
+
+def correction(root, directory, name):
+    """Return the resolved file and its text, None without one, or raise Unreadable."""
+    steps = (name + ".md").split(":")
+    file = directory.joinpath(*steps)
+    target = directory
+    try:
+        for step in steps:
+            # Opening the path directly would accept another case on a case-insensitive disk.
+            if not target.is_dir() or step not in os.listdir(target):
+                return None
+            target = (target / step).resolve(strict=True)
+            if not inside(root, target):
+                raise Unreadable(file, "it is outside the project")
+        if not target.is_file():
+            raise Unreadable(file, "it is not a file")
+        if target.suffix != ".md":
+            raise Unreadable(file, "it is not a .md file")
+        text = target.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise Unreadable(file, "it is not UTF-8")
+    except OSError as error:
+        raise Unreadable(file, error.strerror)
+    except RuntimeError:  # how Python before 3.13 reports a symlink loop
+        raise Unreadable(file, os.strerror(errno.ELOOP))
+    if not text.strip():
+        raise Unreadable(file, "it is empty")
+    return target, text
 
 
 def session_file(root, session):
@@ -120,8 +153,12 @@ def restore(root, state):
     if state is None or not state.is_file():
         return ""
     texts = {}
+    directory = corrections_directory(root)
     for name in dict.fromkeys(state.read_text(encoding="utf-8").splitlines()):
-        entry = contract(root, name)
+        try:
+            entry = correction(root, directory, name)
+        except Unreadable:
+            continue
         if entry:
             path, text = entry
             texts[path] = text
@@ -151,7 +188,9 @@ def context(event):
     state = session_file(root, required(event, "session_id"))
     if kind == "SessionStart":
         return restore(root, state)
-    entry = contract(root, name)
+    if not SKILL.fullmatch(name) or ".." in name:
+        return ""
+    entry = correction(root, corrections_directory(root), name)
     if not entry:
         return ""
     if state is not None:
@@ -166,22 +205,22 @@ def context(event):
 
 
 def main():
-    """Any error ends the run. The launcher turns that into a warning, so the skill is never blocked."""
+    """Any other error ends the run. The launcher turns that into a warning, so the skill is never blocked."""
     event = json.load(sys.stdin)
-    text = context(event)
-    if text:
-        print(json.dumps({"hookSpecificOutput": {
-            "hookEventName": event["hook_event_name"], "additionalContext": text
-        }}))
+    output = {}
+    try:
+        text = context(event)
+        if text:
+            output["hookSpecificOutput"] = {
+                "hookEventName": event["hook_event_name"], "additionalContext": text}
+    except Problem as problem:
+        line = "".join(char if char.isprintable() else "?" for char in str(problem))
+        output["systemMessage"] = "yobta-tutor: " + line
+    if output:
+        print(json.dumps(output))
 
 
 if __name__ == "__main__":
     if sys.version_info < (3, 9):
         sys.exit("Python 3.9 or newer is required")
-    if len(sys.argv) == 1:
-        main()
-    else:
-        try:
-            configure(*sys.argv[1:])
-        except (OSError, ValueError, TypeError, RuntimeError) as error:
-            sys.exit(str(error))
+    main()

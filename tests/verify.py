@@ -91,6 +91,8 @@ class Package(unittest.TestCase):
             self.assertEqual(provides["skills"], ["yobta-tutor:setup-tutor-yobta"])
             self.assertCountEqual([h["event"] for h in provides["hooks"]],
                                   [TYPED, CALLED, START])
+            self.assertIn("Permission is hereby granted",
+                          (cache / "hooks/vendor/tomli/LICENSE").read_text())
             for entry in PLUGIN.rglob("*"):
                 if entry.is_file():
                     self.assertEqual((cache / entry.relative_to(PLUGIN)).read_bytes(),
@@ -112,24 +114,18 @@ class Hook(unittest.TestCase):
                         CLAUDE_PROJECT_DIR=str(self.project), CLAUDE_PLUGIN_DATA=str(self.tmp / "data"))
         self.hooks = read_json(self.plugin / "hooks/hooks.json")["hooks"]
 
-    def configure(self, *args, success=True):
-        command = ["sh", self.plugin / "hooks/run.sh", self.env["CLAUDE_PLUGIN_DATA"],
-                   str(self.project), *args]
-        result = subprocess.run(command, cwd=self.project, env=self.env,
-                                capture_output=True, text=True, timeout=10)
-        if success:
-            self.assertEqual(result.returncode, 0, result.stderr)
-            return json.loads(result.stdout)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertNotEqual(result.stderr, "")
+    def config(self, text='corrections = "rules"', root=None):
+        file = (root or self.project) / "yobta-tutor.toml"
+        file.write_text(text)
+        return file
 
-    def put(self, name, text, root=None, relative=None):
-        relative = relative or ("rules/" + name.replace(":", "-") + ".md")
-        file = (root or self.project) / relative
+    def put(self, name, text, root=None):
+        """Write a correction where the hook looks for it, in a project configured to use `rules`."""
+        root = root or self.project
+        file = root / "rules" / (name.replace(":", "/") + ".md")
         file.parent.mkdir(exist_ok=True, parents=True)
         file.write_text(text)
-        if root is None:
-            self.configure("bind", name, relative)
+        self.config(root=root)
         return file
 
     def files(self):
@@ -241,13 +237,6 @@ runpy.run_path(sys.argv[0], run_name="__main__")' "$@"
         self.env["CLAUDE_PLUGIN_ROOT"] = str(inside)
         self.put("one:test", "rules")
         self.assertEqual(self.invoke(), "rules")
-        # Stand in for a hook that loads a module shipped next to it.
-        (inside / "hooks/module.py").write_text("text = 'loaded'")
-        (inside / "hooks/inject.py").write_text("""import json, os, sys
-sys.path.insert(0, os.path.dirname(__file__))
-import module
-print(json.dumps({"systemMessage": "yobta-tutor: " + module.text}))""")
-        self.assertEqual(self.respond(), ("", "yobta-tutor: loaded"))
 
     def test_registered_timeout(self):
         self.assertCountEqual(self.hooks, [TYPED, CALLED, START])
@@ -263,12 +252,11 @@ print(json.dumps({"systemMessage": "yobta-tutor: " + module.text}))""")
                 self.assertEqual(self.invoke(TYPED, name), text)
                 self.assertEqual(self.invoke(CALLED, name), text)
                 self.assertEqual(self.invoke(START), text)
-                self.assertEqual([p for p in self.project.rglob("*") if p.is_file()], [file])
+                self.assertCountEqual([p for p in self.project.rglob("*") if p.is_file()],
+                                      [file, self.project / "yobta-tutor.toml"])
                 file.unlink()
 
     def test_delivery_rereads_project_files(self):
-        self.assertEqual(self.invoke(), "")
-        self.assertEqual(list(self.project.iterdir()), [self.project / ".git"])
         file = self.put("one:test", "first")
         self.assertEqual(self.invoke(), "first")
         file.write_text("новый текст")
@@ -276,8 +264,15 @@ print(json.dumps({"systemMessage": "yobta-tutor: " + module.text}))""")
         self.assertEqual(self.invoke(), "новый текст")
         file.write_text("after")
         self.assertEqual(self.invoke(START), "after")
-        file.unlink()
-        self.assertEqual(self.invoke(START), "")
+        other = self.project / "team notes/one/test.md"
+        other.parent.mkdir(parents=True)
+        other.write_text("moved")
+        self.config('corrections = "team notes"')
+        for kind in self.hooks:
+            self.assertEqual(self.invoke(kind), "moved")
+        other.unlink()
+        for kind in self.hooks:
+            self.assertEqual(self.invoke(kind), "")
 
     def test_namespace_and_parallel_restore(self):
         names = ["one:test", "two:test", "test", "mattpocock-skills:to-spec",
@@ -329,67 +324,210 @@ print(json.dumps({"systemMessage": "yobta-tutor: " + module.text}))""")
         for source in ("startup", "resume", "clear"):
             self.assertEqual(self.invoke(START, source=source), "")
         self.assertEqual(self.invoke(START, session_id="other"), "")
-        for name in ["../test", "..:test", "one:test:other", "/one:test", "one:../test"]:
-            self.assertEqual(self.invoke(skill=name), "")
         unrelated = self.tmp / "unrelated"
         (unrelated / ".git").mkdir(parents=True)
         for kind in self.hooks:
             self.assertEqual(self.invoke(kind, cwd=str(unrelated)), "")
 
-    def test_setup_can_choose_and_revise_each_location(self):
-        self.assertEqual(self.configure("list")["files"], {})
-        existing = "team notes/проверка.markdown"
-        self.put("one:test", "from existing folder", root=self.project, relative=existing)
-        self.assertEqual(self.invoke(), "")
-        self.configure("bind", "one:test", existing)
-        self.put("two:test", "flat", relative="review.md")
-        self.put("test", "local", relative=".project/preferences.md")
-        self.assertEqual(self.invoke(), "from existing folder")
-        self.assertEqual(self.invoke(skill="two:test"), "flat")
-        self.assertEqual(self.invoke(skill="test"), "local")
-        self.put("one:test", "updated", relative="elsewhere/a.md")
-        files = self.configure("list")["files"]
-        self.assertEqual(files, {"one:test": "elsewhere/a.md", "two:test": "review.md",
-                                 "test": ".project/preferences.md"})
-        self.assertEqual(self.invoke(START), "updated\n\nflat\n\nlocal")
+    def test_file_follows_from_the_skill_name(self):
+        self.config()
+        for relative in ("okf-skills/okf.md", "okf.md", "okf-skills/other.markdown"):
+            file = self.project / "rules" / relative
+            file.parent.mkdir(exist_ok=True, parents=True)
+            file.write_text("from " + relative)
+        self.assertEqual(self.invoke(skill="okf-skills:okf"), "from okf-skills/okf.md")
+        self.assertEqual(self.invoke(skill="okf"), "from okf.md")
+        self.assertEqual(self.invoke(skill="okf-skills:other"), "")
 
-    def test_setup_commands_still_report_errors(self):
-        self.configure("unknown", success=False)
-        self.configure("bind", "one:test", "missing.md", success=False)
-        (self.plugin / "hooks/inject.py").unlink()
-        self.configure("list", success=False)
+    def warns(self, warning, skill="one:test", kinds=(TYPED, CALLED, START)):
+        for kind in kinds:
+            self.assertEqual(self.respond(kind, skill), ("", "yobta-tutor: " + warning), kind)
 
-    def test_unrelated_projects_do_not_share_bindings(self):
-        self.put("one:test", "client")
-        self.assertEqual(self.invoke(), "client")
-        self.project = self.tmp / "second"
-        self.project.mkdir()
-        self.env["CLAUDE_PROJECT_DIR"] = str(self.project)
-        self.put("one:test", "same filename", root=self.project)
-        self.assertEqual(self.configure("list")["files"], {})
-        self.assertEqual(self.invoke(), "")
-        self.assertEqual(self.invoke(START), "")
-        self.put("one:test", "second project", relative="custom file.md")
-        self.assertEqual(self.invoke(), "second project")
+    def used(self):
+        """A project whose correction was delivered once, so compaction has something to restore."""
+        file = self.put("one:test", "rules")
+        self.assertEqual(self.invoke(), "rules")
+        return file
 
-    def test_aliases_stay_within_the_project(self):
-        file = self.put("one:test", "real")
-        file.with_name("also.md").symlink_to(file.name)
-        alias = file.with_name("also.md")
-        self.configure("bind", "one:also", str(alias.relative_to(self.project)))
+    def test_missing_config_warns(self):
+        self.used()
+        config = self.project / "yobta-tutor.toml"
+        config.unlink()
+        self.warns(f"config not found: {config}")
+        subdir = self.project / "sub"
+        subdir.mkdir()
+        self.config(root=subdir)
+        for kind in self.hooks:
+            self.assertEqual(self.respond(kind, cwd=str(subdir)),
+                             ("", f"yobta-tutor: config not found: {config}"))
+
+    def test_broken_config_warns(self):
+        self.used()
+        outside = self.tmp / "outside.toml"
+        outside.write_text('corrections = "rules"')
+        config = self.project / "yobta-tutor.toml"
+        broken = {
+            "not TOML": lambda: config.write_text("corrections = rules\nsecret"),
+            "not UTF-8": lambda: config.write_bytes(b'corrections = "\xff"'),
+            "nested too deeply": lambda: config.write_text("a = " + "[" * 100000),
+            "unreadable": lambda: (self.config(), config.chmod(0)),
+            "directory": config.mkdir,
+            "pipe": lambda: os.mkfifo(config),
+            "link to nothing": lambda: config.symlink_to("missing.toml"),
+            "link to itself": lambda: config.symlink_to(config.name),
+            "link out of the project": lambda: config.symlink_to(outside),
+        }
+        for case, create in broken.items():
+            with self.subTest(case=case):
+                config.rmdir() if config.is_dir() else config.unlink()
+                create()
+                self.warns(f"config could not be parsed: {config}")
+
+    def test_invalid_setting_warns(self):
+        self.used()
+        outside = self.tmp / "outside"
+        (outside / "one").mkdir(parents=True)
+        (outside / "one/test.md").write_text("unrelated")
+        (self.project / "escape").symlink_to(outside)
+        (self.project / "gone").symlink_to(self.tmp / "gone")
+        (self.project / "metadata").symlink_to(".git")
+        (self.project / ".git/one").mkdir()
+        (self.project / ".git/one/test.md").write_text("metadata")
+        nested = self.project / "nested"
+        (nested / ".git").mkdir(parents=True)
+        (nested / "rules").mkdir()
+        for setting in ["", "other = 1", "Corrections = 'rules'", "[table]\ncorrections = 'rules'",
+                        "corrections = 1", "corrections = ['rules']", "corrections = ''",
+                        f"corrections = '{self.project}/rules'", "corrections = '/'",
+                        f"corrections = '{outside}'", "corrections = '../outside'",
+                        "corrections = '../missing'", "corrections = 'escape'",
+                        "corrections = 'escape/one'", "corrections = 'gone'",
+                        "corrections = '.git'", "corrections = '.GIT'", "corrections = 'metadata'",
+                        "corrections = 'nested'", "corrections = 'nested/rules'",
+                        'corrections = "rules\\u0000"']:
+            with self.subTest(setting=setting):
+                config = self.config(setting)
+                self.warns(f"the `corrections` setting is invalid in {config}: expected the path "
+                           "of a directory inside the project, relative to its root")
+
+    def test_missing_directory_warns(self):
+        self.used()
+        (self.project / "file").write_text("text")
+        (self.project / "loop").symlink_to("loop")
+        for setting, shown in [("missing", "missing"), ("rules/missing", "rules/missing"),
+                               ("file", "file"), ("file/rules", "file/rules"), ("loop", "loop"),
+                               ("x" * 300, "x" * 300), ("два\\nслова\\u001b[31m", "два?слова?[31m")]:
+            with self.subTest(setting=setting):
+                self.config(f'corrections = "{setting}"')
+                self.warns(f"corrections directory not found: {self.project}/{shown}")
+
+    def test_config_accepts_other_settings_and_the_root(self):
+        self.used()
+        self.config('# ours\nfuture = 1\ncorrections = "./rules/"\n[later]\ncorrections = 2\n')
+        self.assertEqual(self.invoke(), "rules")
+        config = self.config('corrections = "."')
+        (self.project / "one").mkdir()
+        (self.project / "one/test.md").write_text("at the root")
+        self.assertEqual(self.invoke(), "at the root")
+        config.rename(self.project / "shared.toml")
+        config.symlink_to("shared.toml")
+        self.assertEqual(self.invoke(), "at the root")
+
+    def test_unreadable_correction_warns(self):
+        file = self.used()
         secret = self.tmp / "outside.md"
         secret.write_text("unrelated")
-        outside = file.with_name("outside.md")
-        outside.symlink_to(secret)
-        for bad in (str(secret), "../outside.md", str(outside.relative_to(self.project))):
-            self.configure("bind", "one:outside", bad, success=False)
-        self.assertEqual(self.invoke(), "real")
-        self.assertEqual(self.invoke(skill="one:also"), "real")
-        self.assertEqual(self.invoke(skill="one:outside"), "")
+        nested = self.project / "nested/test.md"
+        (nested.parent / ".git").mkdir(parents=True)
+        nested.write_text("nested")
+        (self.project / ".git/test.md").write_text("metadata")
+        (self.project / "notes.txt").write_text("not Markdown")
+        broken = {
+            "empty": (lambda: file.write_text(""), "it is empty"),
+            "blank": (lambda: file.write_text(" \n\t\n"), "it is empty"),
+            "not UTF-8": (lambda: file.write_bytes(b"secret \xff"), "it is not UTF-8"),
+            "unreadable": (lambda: (file.write_text("rules"), file.chmod(0)), "Permission denied"),
+            "directory": (file.mkdir, "it is not a file"),
+            "pipe": (lambda: os.mkfifo(file), "it is not a file"),
+            "link to nothing": (lambda: file.symlink_to("missing.md"), "No such file or directory"),
+            "link to itself": (lambda: file.symlink_to(file.name),
+                               "Too many levels of symbolic links"),
+            "link to another type": (lambda: file.symlink_to("../../notes.txt"), "it is not a .md file"),
+            "link out of the project": (lambda: file.symlink_to(secret), "it is outside the project"),
+            "link to a nested repository": (lambda: file.symlink_to(nested), "it is outside the project"),
+            "link to Git metadata": (lambda: file.symlink_to("../../.git/test.md"),
+                                     "it is outside the project"),
+        }
+        for case, (create, reason) in broken.items():
+            with self.subTest(case=case):
+                file.rmdir() if file.is_dir() else file.unlink()
+                create()
+                self.warns(f"correction could not be read: {file} ({reason})", kinds=(TYPED, CALLED))
+                self.assertEqual(self.respond(START)[0], "")
+
+    def test_linked_namespace_cannot_leave_the_project(self):
+        self.put("one:test", "rules")
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        (outside / "test.md").write_text("unrelated")
+        (self.project / "rules/two").symlink_to(outside)
+        self.warns(f"correction could not be read: {self.project}/rules/two/test.md "
+                   "(it is outside the project)", skill="two:test", kinds=(TYPED, CALLED))
+
+    def test_skill_without_a_correction_is_silent(self):
+        self.put("one:test", "rules")
+        (self.project / "rules/file").write_text("text")
+        (self.project / "rules/one/more.MD").write_text("another extension")
+        (self.project / "rules/UPPER").mkdir()
+        (self.project / "rules/UPPER/test.md").write_text("another name")
+        for kind in (TYPED, CALLED):
+            # Only case differs in some names. The default macOS disk would open the file anyway.
+            for name in ("test", "two:test", "one:tes", "one:test2", "one:Test", "One:test",
+                         "upper:test", "one:more", "file:test", "x" * 300):
+                with self.subTest(kind=kind, name=name):
+                    self.assertEqual(self.invoke(kind, name), "")
+
+    def test_other_name_forms_are_silent_even_without_a_config(self):
+        self.put("one:test", "rules")
+        for prepare in (lambda: None, (self.project / "yobta-tutor.toml").unlink):
+            prepare()
+            for kind in (TYPED, CALLED):
+                for name in ("../test", "..:test", "one:test:other", "/one:test", "one:../test",
+                             "apps/web:test", "rules/one:test", "one/test", "one:", ":test",
+                             "one:te..st", "one:test\n", "one:te\0st", ".git:test"):
+                    with self.subTest(kind=kind, name=name):
+                        self.assertEqual(self.invoke(kind, name), "")
+
+    def test_missing_parser_only_warns(self):
+        self.used()
+        parser = self.plugin / "hooks/vendor/tomli"
+        for remove in ((parser / "_parser.py").unlink, lambda: shutil.rmtree(parser)):
+            remove()
+            for kind in self.hooks:
+                with self.subTest(kind=kind):
+                    self.assertEqual(self.respond(kind), ("", FAILED))
+
+    def test_copied_project_needs_no_setup(self):
+        self.put("one:test", "client")
+        self.assertEqual(self.invoke(), "client")
+        copy = self.tmp / "elsewhere/copy"
+        shutil.copytree(self.project, copy)
+        self.env.update(CLAUDE_PROJECT_DIR=str(copy), CLAUDE_PLUGIN_DATA=str(self.tmp / "data 2"))
+        self.project = copy
+        self.assertEqual(self.invoke(START), "")
+        for kind in self.hooks:
+            self.assertEqual(self.invoke(kind), "client")
+
+    def test_aliases_within_the_project(self):
+        file = self.put("one:test", "real")
+        file.with_name("also.md").symlink_to(file.name)
+        (self.project / "rules/two").symlink_to("one")
+        for skill in ("one:test", "one:also", "two:test"):
+            self.assertEqual(self.invoke(skill=skill), "real")
         self.assertEqual(self.invoke(START), "real")
-        alias.unlink()
-        alias.symlink_to(secret)
-        self.assertEqual(self.invoke(skill="one:also"), "")
+        (self.project / "linked").symlink_to("rules")
+        self.config('corrections = "linked"')
+        self.assertEqual(self.invoke(), "real")
 
     def test_project_and_worktree_boundaries(self):
         self.put("one:test", "client")
@@ -410,6 +548,8 @@ print(json.dumps({"systemMessage": "yobta-tutor: " + module.text}))""")
         metadata.mkdir(parents=True)
         (metadata / "commondir").write_text("../..\n")
         (tree / ".git").write_text(f"gitdir: {metadata}\n")
+        (tree / "rules").rename(tree / "branch rules")
+        self.config('corrections = "branch rules"', root=tree)
         self.assertEqual(self.invoke(START, cwd=str(tree)), "")
         self.assertEqual(self.invoke(cwd=str(tree)), "worktree")
         self.assertEqual(self.invoke(START), "client")
@@ -417,7 +557,9 @@ print(json.dumps({"systemMessage": "yobta-tutor: " + module.text}))""")
     def test_plain_directory_and_unavailable_state(self):
         (self.project / ".git").rmdir()
         self.put("one:test", "client")
-        (Path(self.env["CLAUDE_PLUGIN_DATA"]) / "sessions").touch()
+        data = Path(self.env["CLAUDE_PLUGIN_DATA"])
+        data.mkdir()
+        (data / "sessions").touch()
         self.assertEqual(self.invoke(), "client")
         self.assertEqual(self.invoke(START), "")
 

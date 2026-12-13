@@ -11,16 +11,18 @@ description: >-
 ## Pre
 
 - Read the request, project instructions and installed skills. Identify which skill controls each requested behavior. If the operator supplied no goal, propose practices that fit the project.
-- Inspect existing bindings, hooks and correction files. Verify each match by reading the file. Check for shared files and flag duplicate injection.
-- Reuse existing corrections in place. For a new file, follow the project's layout and naming. Ask only if an unresolved choice affects the result.
+- Read `yobta-tutor.toml` in the root of the active checkout, or without Git in the directory the session was started in. Its `corrections` setting is the path, relative to that root, of the directory that holds the corrections.
+- Inspect existing hooks and correction files. Verify each match by reading the file. Check for shared files and flag duplicate injection. Ask only if an unresolved choice affects the result.
 - Read the matching practice under `${CLAUDE_SKILL_DIR}/practices/<plugin>/<skill>.md` if available. Keep only rules that address the request and change the installed behavior. Take paths, checks, tools and delivery rules from this project. With no matching practice, derive the correction from the request.
 
-Use `list` before editing. After saving or locating a correction, use `bind` with the exact skill name and the path relative to the project root reported by `list`. Rebind moved files and files discovered in a fresh clone.
+Write each correction inside the configured directory at the path that follows from the exact skill name. The hook looks nowhere else, so this path overrides the project's naming conventions.
 
-```sh
-sh "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" "${CLAUDE_PLUGIN_DATA}" "${CLAUDE_PROJECT_DIR}" list
-sh "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" "${CLAUDE_PLUGIN_DATA}" "${CLAUDE_PROJECT_DIR}" bind '<skill-name>' '<project-relative-file>'
-```
+| Skill name | File |
+| --- | --- |
+| `okf-skills:okf` | `okf-skills/okf.md` |
+| `okf` | `okf.md` |
+
+The hook delivers nothing for a name in another form, such as `apps/web:deploy`. Tell the operator instead of writing a file for it.
 
 ## Run
 
@@ -30,7 +32,7 @@ sh "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" "${CLAUDE_PLUGIN_DATA}" "${CLAUDE_PROJEC
 
 ### Maintain
 
-- Unrelated rules, hand edits, bindings and the behavior of untargeted aliases stay intact. Vendor files stay unchanged.
+- Unrelated rules, hand edits and the behavior of untargeted aliases stay intact. Vendor files stay unchanged.
 
 ### Cease
 
@@ -45,6 +47,6 @@ sh "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" "${CLAUDE_PLUGIN_DATA}" "${CLAUDE_PROJEC
 
 ## Post
 
-- Each affected skill is bound to its self-contained, link-free project file.
+- Each affected skill has a self-contained, link-free correction at the path that follows from its name.
 - Setup changes only what the operator requested. Repeating the same request leaves the project unchanged.
 - The [comparison](evaluation.md) reports the observed effect, side effects and practical benefit. Unverified outcomes are explicit.

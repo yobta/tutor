@@ -20,18 +20,35 @@ claude plugin install yobta-tutor@yobta-tutor --scope project
 
 Restart Claude Code or run `/reload-plugins` after installing. The hook runs locally with a POSIX shell and Python 3.9 or newer, with no Python packages to install.
 
+## Configure the project
+
+Commit `yobta-tutor.toml` to the project root. It names the directory that holds the corrections, as a path relative to the root. The setting is required. Use `"."` for the root itself.
+
+```toml
+corrections = ".docs/tutor"
+```
+
+Each correction is one Markdown file whose path follows from the exact skill name.
+
+| Skill name | File inside the configured directory |
+| --- | --- |
+| `okf-skills:okf` | `okf-skills/okf.md` |
+| `okf` | `okf.md` |
+
+Create a file to add a correction, and delete it to retire one. No other step registers it, so a fresh clone, a moved checkout and a second machine work without setup. Edits to the config or a correction take effect the next time the skill is used. Each Git worktree reads its own copies.
+
+The directory and the corrections must be inside the checkout, outside `.git` and outside nested repositories. A symlink works if its target follows the same rules. The hook reads the config with a [bundled TOML parser](hooks/vendor/README.md).
+
 ## Use it
 
 Run `/yobta-tutor:setup-tutor-yobta` and describe the behavior to change. For example, ask for ticket breakdown to preserve every dependency from the spec without asking you to approve ticket sizes. Repeat the command with a narrower request to revise an existing correction.
 
-Setup finds existing corrections from your project instructions, hook configuration and files. It keeps their locations and adopts the project's naming conventions for new files. Each correction works on its own as a single Markdown file. Practices for one vendor can be used without installing another.
+Setup reads the config and writes each correction where the hook looks for it. Each correction works on its own as a single Markdown file. Practices for one vendor can be used without installing another.
 
-`yobta-tutor` stores the mapping from each exact skill name to its project-relative file in Claude's plugin data, outside your project. Linked worktrees share the mapping and read their own copies. After cloning on another machine, moving the checkout or renaming a file, run setup again to locate the existing corrections. Without a binding the hook contributes nothing.
-
-The hook supplies current instructions on a typed command or a call through the Skill tool. A compacted session reloads previously used rules from the active checkout. `yobta-tutor` stores the names of used skills in its Claude plugin data directory. It never runs a project-provided command. Ordinary skill permissions still apply. If the hook fails, the skill runs without corrections and Claude Code shows a one-line warning that starts with `yobta-tutor:`.
+The hook supplies current instructions on a typed command or a call through the Skill tool. A compacted session reloads previously used rules from the active checkout. `yobta-tutor` stores the names of used skills in its Claude plugin data directory. It never runs a project-provided command. Ordinary skill permissions still apply. If the config, the directory or a correction is missing or wrong, the skill still runs and Claude Code shows a one-line warning that starts with `yobta-tutor:` and says what to fix. With a working config, a skill without a correction gives no warning.
 
 ## Check the result
 
-Run the chosen skill on a representative task. The [comparison procedure](skills/setup-tutor-yobta/evaluation.md) separates delivery, side effects and practical benefit. If behavior is unchanged, check that the plugin is enabled, the file matches the exact skill name and the runtime can start. Remove any duplicate legacy injector only after reviewing its other responsibilities.
+Run the chosen skill on a representative task. The [comparison procedure](skills/setup-tutor-yobta/evaluation.md) separates delivery, side effects and practical benefit. If behavior is unchanged, check that the plugin is enabled, the file's path matches the exact skill name and the runtime can start. Remove any duplicate legacy injector only after reviewing its other responsibilities.
 
 To stop using a correction, remove its project file and start a fresh session. To turn off the plugin for the project, run `claude plugin disable yobta-tutor@yobta-tutor --scope project`. Previously injected text can remain in an open conversation.
