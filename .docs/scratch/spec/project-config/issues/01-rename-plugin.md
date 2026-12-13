@@ -6,7 +6,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** resolved
 
 **Interfaces:** plugin name, setup command, plugin version.
 
@@ -23,8 +23,8 @@
 - [x] A search for the old plugin and skill names (`tutor` as a plugin name, `tutor@yobta-tutor`, `tutor-setup`, `/tutor:`) finds nothing in shipped files, tests, manifests or the Tutor spec. Other specs, tickets and the knowledge base are excluded from the search.
 - [x] The Tutor spec states when its version policy takes effect.
 - [x] All offline checks pass under `/usr/bin/python3`, including the link check on the Tutor spec.
-- [ ] In the maintainer's checkout, `claude plugin list` shows `yobta-tutor@yobta-tutor` enabled and no `tutor@yobta-tutor`.
+- [x] In the maintainer's checkout, `claude plugin list` shows `yobta-tutor@yobta-tutor` enabled and no `tutor@yobta-tutor`.
 
 ## Comments
 
-The last criterion is open. The installed plugin reads the main checkout, so the reinstall can only follow the merge to `main`. Uninstall `tutor@yobta-tutor` before that merge, then install `yobta-tutor@yobta-tutor` at local scope. After that, tick the criterion and set this ticket and the spec to `resolved`.
+The plugin was reinstalled at local scope after the merge to `main`. In a live session in this checkout, a temporary correction reached its skill, and without one the hook stayed silent.

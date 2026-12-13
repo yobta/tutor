@@ -1,6 +1,6 @@
 # Project config and a hook that never gets in the way
 
-Status: ready-for-human
+Status: resolved
 
 ## Problem Statement
 
