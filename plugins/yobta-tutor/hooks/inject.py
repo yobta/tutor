@@ -26,12 +26,12 @@ def common_git_dir(root):
 
 def project_root(cwd):
     """Read from the active worktree, but never cross into an unrelated repository."""
-    if not isinstance(cwd, str) or not Path(cwd).is_absolute():
-        return None
+    if not Path(cwd).is_absolute():
+        raise ValueError("Expected an absolute directory path")
     here = Path(cwd).resolve(strict=True)
     start = Path(os.environ.get("CLAUDE_PROJECT_DIR") or cwd).resolve(strict=True)
     if not here.is_dir() or not start.is_dir():
-        return None
+        raise NotADirectoryError("Expected an absolute directory path")
     root, active = checkout(start), checkout(here)
     if root == active:
         if root:
@@ -110,7 +110,7 @@ def contract(root, name):
 
 def session_file(root, session):
     data = os.environ.get("CLAUDE_PLUGIN_DATA")
-    if not data or not isinstance(session, str) or not session:
+    if not data:
         return None
     key = hashlib.sha256(os.fsencode(root) + b"\0" + session.encode()).hexdigest()
     return Path(data) / "sessions" / key
@@ -128,20 +128,27 @@ def restore(root, state):
     return "\n\n".join(texts.values())
 
 
+def required(fields, key):
+    value = fields[key]
+    if not isinstance(value, str) or not value:
+        raise ValueError("Expected text in " + key)
+    return value
+
+
 def context(event):
-    kind = event.get("hook_event_name")
+    kind = required(event, "hook_event_name")
     if kind == "UserPromptExpansion":
-        name = event.get("command_name")
-    elif kind == "PreToolUse" and event.get("tool_name") == "Skill":
-        name = event.get("tool_input", {}).get("skill")
-    elif kind == "SessionStart" and event.get("source") == "compact":
+        name = required(event, "command_name")
+    elif kind == "PreToolUse" and required(event, "tool_name") == "Skill":
+        name = required(event["tool_input"], "skill")
+    elif kind == "SessionStart" and required(event, "source") == "compact":
         name = None
     else:
         return ""
-    root = project_root(event["cwd"])
+    root = project_root(required(event, "cwd"))
     if root is None:
         return ""
-    state = session_file(root, event.get("session_id"))
+    state = session_file(root, required(event, "session_id"))
     if kind == "SessionStart":
         return restore(root, state)
     entry = contract(root, name)
@@ -159,19 +166,18 @@ def context(event):
 
 
 def main():
-    try:
-        event = json.load(sys.stdin)
-        text = context(event)
-        if text:
-            print(json.dumps({"hookSpecificOutput": {
-                "hookEventName": event["hook_event_name"], "additionalContext": text
-            }}))
-    except (OSError, ValueError, AttributeError, TypeError, KeyError, RuntimeError):
-        # Invalid input or inaccessible project files must never block the skill.
-        return
+    """Any error ends the run. The launcher turns that into a warning, so the skill is never blocked."""
+    event = json.load(sys.stdin)
+    text = context(event)
+    if text:
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": event["hook_event_name"], "additionalContext": text
+        }}))
 
 
 if __name__ == "__main__":
+    if sys.version_info < (3, 9):
+        sys.exit("Python 3.9 or newer is required")
     if len(sys.argv) == 1:
         main()
     else:

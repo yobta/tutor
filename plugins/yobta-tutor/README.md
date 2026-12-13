@@ -28,7 +28,7 @@ Setup finds existing corrections from your project instructions, hook configurat
 
 `yobta-tutor` stores the mapping from each exact skill name to its project-relative file in Claude's plugin data, outside your project. Linked worktrees share the mapping and read their own copies. After cloning on another machine, moving the checkout or renaming a file, run setup again to locate the existing corrections. Without a binding the hook contributes nothing.
 
-The hook supplies current instructions on a typed command or a call through the Skill tool. A compacted session reloads previously used rules from the active checkout. `yobta-tutor` stores the names of used skills in its Claude plugin data directory. It never runs a project-provided command. Ordinary skill permissions still apply.
+The hook supplies current instructions on a typed command or a call through the Skill tool. A compacted session reloads previously used rules from the active checkout. `yobta-tutor` stores the names of used skills in its Claude plugin data directory. It never runs a project-provided command. Ordinary skill permissions still apply. If the hook fails, the skill runs without corrections and Claude Code shows a one-line warning that starts with `yobta-tutor:`.
 
 ## Check the result
 

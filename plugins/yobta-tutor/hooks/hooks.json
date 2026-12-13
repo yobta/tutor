@@ -5,7 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" 2>/dev/null || :",
+            "timeout": 5
           }
         ]
       }
@@ -16,7 +17,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" 2>/dev/null || :",
+            "timeout": 5
           }
         ]
       }
@@ -27,7 +29,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" 2>/dev/null || :",
+            "timeout": 5
           }
         ]
       }

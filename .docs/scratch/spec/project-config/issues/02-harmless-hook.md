@@ -31,3 +31,32 @@ Rules for every input and every state of the disk:
 - [ ] Another tool, another kind of session start, an unrelated repository, and compaction in a session that used no corrections give no output.
 - [ ] All three hook events are registered with a timeout of 5 seconds.
 - [ ] All offline checks pass under `/usr/bin/python3`.
+
+## Comments
+
+### Platform findings
+
+Observed on 2026-12-13 in the interactive terminal UI of Claude Code 2.1.346 on macOS, with Haiku 5.5 and a throwaway plugin loaded through `--plugin-dir`. `SessionStart` came from a real `/compact`, once per case. On all three events a warning is visible, and one response can carry both a warning and a correction. No spec decision is needed.
+
+| Event | What the operator sees for `systemMessage`, alone or with `additionalContext` |
+| --- | --- |
+| `UserPromptExpansion` | `UserPromptExpansion says: yobta-tutor: …`, under the typed command |
+| `PreToolUse` | `PreToolUse:Skill says: yobta-tutor: …`, under the `Skill(…)` call |
+| `SessionStart` (`compact`) | `SessionStart:compact says: yobta-tutor: …`, under the `/compact` result |
+
+- Claude Code adds the `… says:` prefix itself, so the line on screen does not start with `yobta-tutor:`.
+- `additionalContext` is not shown to the operator. They see only the warning, and nothing says that a correction came with it.
+- The skill ran in every `UserPromptExpansion` and `PreToolUse` case. Compaction completed in both `SessionStart` cases.
+- `additionalContext` reached the model on all three events. The warning text did not: the model could not quote it when asked, and it is absent from the API requests saved in the session transcript.
+
+### This plugin in a real session
+
+With a copy of the changed plugin, `UserPromptExpansion` was tried in each state, and `PreToolUse` only with the hook script removed. The skill ran every time.
+
+| State | What the operator sees |
+| --- | --- |
+| Hook script removed | The generic warning, on both events |
+| Launcher removed | Nothing |
+| Hook script sleeps for 47 seconds | Nothing: the skill started after the 5-second timeout, and no hook process was left behind |
+
+The macOS system Python does not write bytecode by default, but other Python builds do. The launcher therefore passes `-B`, and its test simulates an ordinary Python.
