@@ -1,6 +1,6 @@
 # yobta-tutor
 
-`yobta-tutor` adapts installed Claude Code skills to the current project. Its [setup skill](skills/setup-tutor-yobta/SKILL.md) turns a request into short project-owned Markdown contracts. The plugin includes practices for Matt Pocock Skills and OKF Skills. Each project chooses which apply. Neither vendor is bundled or required.
+`yobta-tutor` adapts installed Claude Code skills to the current project. Its [setup skill](skills/setup-tutor-yobta/SKILL.md) turns a request into short project-owned Markdown corrections. The plugin includes practices for Matt Pocock Skills and OKF Skills. Each project chooses which apply. Neither vendor is bundled or required.
 
 ## Try a checkout
 
@@ -53,7 +53,7 @@ Setup starts with the config.
 
 It then writes each correction where the hook looks for it. If it finds a correction elsewhere in the project, it proposes moving it and waits for your answer. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. Repeating a request changes nothing. Each correction works on its own as a single Markdown file. Practices for one vendor can be used without installing another.
 
-The hook supplies current instructions on a typed command or a call through the Skill tool. A compacted session reloads previously used rules from the active checkout. `yobta-tutor` stores the names of used skills in its Claude plugin data directory. It never runs a project-provided command. Ordinary skill permissions still apply. If the config, the directory or a correction is missing or wrong, the skill still runs and Claude Code shows a one-line warning that starts with `yobta-tutor:` and says what to fix. With a working config, a skill without a correction gives no warning.
+The hook supplies current instructions on a typed command or a call through the Skill tool. A compacted session reloads previously used rules from the active checkout. `yobta-tutor` stores the names of used skills in its Claude plugin data directory. It never runs a project-provided command. Ordinary skill permissions still apply. If the config or the directory is missing or wrong, or a correction cannot be read, the skill still runs and Claude Code shows a one-line warning that starts with `yobta-tutor:` and says what to fix. With a working config, a skill without a correction gives no warning.
 
 After compaction, every correction that can still be read is restored, and one warning names those that cannot. A correction whose file was deleted is skipped without a warning. If `yobta-tutor` cannot store the name of a used skill, its correction still applies, with a warning that it may not be restored after compaction.
 

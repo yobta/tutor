@@ -19,7 +19,7 @@ description: >-
   | Usable | Keep the file as it is. A directory that does not exist yet is created with its first correction. |
   | Broken: invalid TOML, or `corrections` is absent or is not the path of a directory inside the project | Name the problem and the smallest edit that repairs it. Leave every file untouched until the operator agrees. Then make only that edit and continue with the request. |
 
-- Inspect existing hooks, and search the whole project for correction files. Verify each match by reading the file. Check for shared files and flag duplicate injection. Ask only if an unresolved choice affects the result.
+- Inspect existing hooks, and search the whole project for correction files. Verify each match by reading the file; a vendor's own skill file is never a correction. Check for shared files and flag duplicate injection. Ask only if an unresolved choice affects the result.
 - For each correction outside the configured directory, propose moving it to the path that follows from its skill name, and move it once the operator agrees. A file that is also linked, loaded or meant for people stays in place: propose copying only its rules for the skill. Until the operator answers, write no correction for that skill.
 - Read the matching practice under `${CLAUDE_SKILL_DIR}/practices/<plugin>/<skill>.md` if available. Keep only rules that address the request and change the installed behavior. Take paths, checks, tools and delivery rules from this project. With no matching practice, derive the correction from the request.
 

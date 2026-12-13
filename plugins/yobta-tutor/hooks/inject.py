@@ -1,4 +1,4 @@
-"""Supply project contracts as Claude Code context, without changing tool permissions."""
+"""Supply project corrections as Claude Code context, without changing tool permissions."""
 import errno
 import hashlib
 import importlib.util
@@ -20,9 +20,16 @@ class Unreadable(Problem):
     """One correction exists but cannot be used."""
 
     def __init__(self, file, reason):
-        super().__init__(f"correction could not be read: {file} ({reason})")
         self.file = file
         self.reason = reason
+        super().__init__(unreadable([self]))
+
+
+def unreadable(failures):
+    """Word one warning that names every failed correction."""
+    noun = "correction" if len(failures) == 1 else "corrections"
+    return f"{noun} could not be read: " + "; ".join(
+        f"{failure.file} ({failure.reason})" for failure in failures)
 
 
 def checkout(path):
@@ -181,12 +188,7 @@ def restore(root, state):
         if entry:
             path, text = entry
             texts[path] = text
-    if len(failures) > 1:
-        warning = "corrections could not be read: " + "; ".join(
-            f"{failure.file} ({failure.reason})" for failure in failures)
-    else:
-        warning = "".join(map(str, failures))
-    return "\n\n".join(texts.values()), warning
+    return "\n\n".join(texts.values()), unreadable(failures) if failures else ""
 
 
 def required(fields, key):
@@ -223,7 +225,7 @@ def context(event):
 
 def main():
     """Any other error ends the run. The launcher turns that into a warning, so the skill is never blocked."""
-    event = json.load(sys.stdin)
+    event = json.load(sys.stdin.buffer)  # UTF-8, whatever the locale
     try:
         text, warning = context(event)
     except Problem as problem:

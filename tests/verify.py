@@ -147,8 +147,8 @@ class Hook(unittest.TestCase):
         command = self.hooks[kind][0]["hooks"][0]["command"]
         before = self.files()
         result = subprocess.run(["/bin/sh", "-c", command], cwd=self.project, env=self.env,
-                                input=json.dumps(event) if raw is None else raw,
-                                capture_output=True, text=True, timeout=10)
+                                input=json.dumps(event, ensure_ascii=False) if raw is None else raw,
+                                capture_output=True, encoding="utf-8", timeout=10)
         self.assertEqual((result.returncode, result.stderr), (0, ""))
         self.assertEqual(self.files(), before)
         if not result.stdout:
@@ -173,12 +173,16 @@ class Hook(unittest.TestCase):
         self.assertEqual(warning, "")
         return correction
 
-    def test_missing_hook_script_only_warns(self):
-        self.put("one:test", "rules")
-        (self.plugin / "hooks/inject.py").unlink()
+    def fails_harmlessly(self):
+        """On every event the hook delivers nothing and gives the generic warning."""
         for kind in self.hooks:
             with self.subTest(kind=kind):
                 self.assertEqual(self.respond(kind), ("", FAILED))
+
+    def test_missing_hook_script_only_warns(self):
+        self.put("one:test", "rules")
+        (self.plugin / "hooks/inject.py").unlink()
+        self.fails_harmlessly()
 
     def without_system_python(self, python=None):
         """Leave the launcher only `sh` and, if given, a Python altered by one statement."""
@@ -204,23 +208,18 @@ runpy.run_path(sys.argv[0], run_name="__main__")' "$@"
         partial = 'import os, sys\nsys.stdout.write(\'{"hookSpecificOutput":\')\nsys.stdout.flush()\n'
         for crash in ("raise SystemError", "sys.exit(2)", "os.kill(os.getpid(), 9)", "syntax error"):
             (self.plugin / "hooks/inject.py").write_text(partial + crash)
-            for kind in self.hooks:
-                with self.subTest(crash=crash, kind=kind):
-                    self.assertEqual(self.respond(kind), ("", FAILED))
+            with self.subTest(crash=crash):
+                self.fails_harmlessly()
 
     def test_absent_python_only_warns(self):
         self.put("one:test", "rules")
         self.without_system_python()
-        for kind in self.hooks:
-            with self.subTest(kind=kind):
-                self.assertEqual(self.respond(kind), ("", FAILED))
+        self.fails_harmlessly()
 
     def test_old_python_only_warns(self):
         self.put("one:test", "rules")
         self.without_system_python('sys.version_info = (3, 8, 18, "final", 0)')
-        for kind in self.hooks:
-            with self.subTest(kind=kind):
-                self.assertEqual(self.respond(kind), ("", FAILED))
+        self.fails_harmlessly()
 
     def test_missing_launcher_is_silent(self):
         self.put("one:test", "rules")
@@ -237,6 +236,16 @@ runpy.run_path(sys.argv[0], run_name="__main__")' "$@"
         self.env["CLAUDE_PLUGIN_ROOT"] = str(inside)
         self.put("one:test", "rules")
         self.assertEqual(self.invoke(), "rules")
+
+    def test_project_modules_never_run(self):
+        self.put("one:test", "rules")
+        trace = self.tmp / "trace"
+        (self.project / "json.py").write_text(f"open({str(trace)!r}, 'w').close()")
+        self.env["PYTHONPATH"] = str(self.project)
+        for kind in self.hooks:
+            with self.subTest(kind=kind):
+                self.assertEqual(self.invoke(kind), "rules")
+                self.assertFalse(trace.exists())
 
     def test_registered_timeout(self):
         self.assertCountEqual(self.hooks, [TYPED, CALLED, START])
@@ -306,6 +315,13 @@ runpy.run_path(sys.argv[0], run_name="__main__")' "$@"
         ]:
             with self.subTest(kind=kind, broken=broken):
                 self.assertEqual(self.respond(kind, **broken), ("", FAILED))
+
+    def test_event_is_utf8_in_any_locale(self):
+        self.put("one:test", "правила")
+        for locale in ("en_US.UTF-8", "en_US.US-ASCII", "ru_RU.CP1251", "C"):
+            with self.subTest(locale=locale):
+                self.env["LC_ALL"] = locale
+                self.assertEqual(self.invoke(command_args="Исправь"), "правила")
 
     def test_unexpected_error_only_warns(self):
         self.put("one:test", "rules")
@@ -400,7 +416,8 @@ runpy.run_path(sys.argv[0], run_name="__main__")' "$@"
                         "corrections = 1", "corrections = ['rules']", "corrections = ''",
                         f"corrections = '{self.project}/rules'", "corrections = '/'",
                         f"corrections = '{outside}'", "corrections = '../outside'",
-                        "corrections = '../missing'", "corrections = 'escape'",
+                        "corrections = '../missing'", "corrections = 'rules/../rules'",
+                        "corrections = 'escape'",
                         "corrections = 'escape/one'", "corrections = 'gone'",
                         "corrections = '.git'", "corrections = '.GIT'", "corrections = 'metadata'",
                         "corrections = 'nested'", "corrections = 'nested/rules'",
@@ -543,9 +560,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")' "$@"
         parser = self.plugin / "hooks/vendor/tomli"
         for remove in ((parser / "_parser.py").unlink, lambda: shutil.rmtree(parser)):
             remove()
-            for kind in self.hooks:
-                with self.subTest(kind=kind):
-                    self.assertEqual(self.respond(kind), ("", FAILED))
+            self.fails_harmlessly()
 
     def test_copied_project_needs_no_setup(self):
         self.put("one:test", "client")
@@ -599,6 +614,17 @@ runpy.run_path(sys.argv[0], run_name="__main__")' "$@"
         self.put("one:test", "client")
         for kind in self.hooks:
             self.assertEqual(self.invoke(kind), "client")
+
+    def test_unrelated_directory_without_git_is_silent(self):
+        self.put("one:test", "client")
+        unrelated = self.tmp / "unrelated"
+        unrelated.mkdir()
+        for prepare in (lambda: None, (self.project / ".git").rmdir):
+            prepare()
+            self.assertEqual(self.invoke(), "client")
+            for kind in self.hooks:
+                with self.subTest(kind=kind):
+                    self.assertEqual(self.invoke(kind, cwd=str(unrelated)), "")
 
     def test_unwritable_session_record_still_delivers_and_warns(self):
         self.put("one:test", "client")
