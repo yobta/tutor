@@ -10,7 +10,7 @@ At the same time, important rules are missing or too weak. In the session that l
 
 ## Solution
 
-Each practice covers one part of the work and says only what its skill would not do without it. The four files are replaced with the texts below, 75 rules in total. A rule disappears only if its meaning demonstrably lives elsewhere.
+Each practice covers one part of the work and says only what its skill would not do without it. The four files are replaced with the texts below, 77 rules in total. A rule disappears only if its meaning demonstrably lives elsewhere.
 
 | Practice | Responsible for | Where a gap goes |
 | --- | --- | --- |
@@ -171,9 +171,10 @@ For each need, the operator has confirmed the expected behavior in concrete case
 
 - Every settled decision appears in the spec.
 - The spec states the prohibited outcomes and what must stay unchanged.
-- Each requirement has a stable name, its source and the need it serves, and each assumption and expectation has a stable name.
+- Each requirement, assumption and expectation has a stable name.
+- Each requirement cites its source and names the agreed need it serves.
 - Each requirement on a system and each expectation of a person states who does what, under which conditions, with any deadline and any exceptions.
-- For each change, the spec names every affected consumer, its adjustment and its check, or says that nothing consumes the change.
+- For each change, the spec names every affected consumer, its adjustment and the check that covers that adjustment, or says that nothing consumes the change.
 - A missing check for an affected consumer is added to the scope.
 - Where a requirement spans several changes, the spec states what must hold throughout and what can be verified only after integration.
 
@@ -193,7 +194,8 @@ For each need, the operator has confirmed the expected behavior in concrete case
 ## Post
 
 - Each requirement has at least one acceptance criterion.
-- Each criterion is a checkbox that names its requirement and states the conditions, what to observe and the expected result.
+- Each criterion is a checkbox that names the requirement it checks.
+- Each criterion states the conditions, what to observe and the expected result.
 - Each criterion quotes any exact values, wording or code that decide acceptance.
 - A criterion for a quantity states the measure, the threshold and the measurement conditions, and one for a guarantee over time requires evidence for the whole interval.
 - All requirements can hold together.
@@ -340,7 +342,7 @@ It also relies on one expectation of the operator: reading the new texts of `way
 ## Further Notes
 
 - **Rules restored during implementation.** An independent review of every old rule found 20 that the first version of these texts had weakened. The operator left the decision to the implementer, who restored them here, so the texts differ from the version reviewed with the operator.
-- **Changes after the first sessions.** The file ban names its exception. The consumers of a change and their checks are part of the confirmed summary again, because a session with the earlier text left some checks out. `to-tickets` again has its own line for shared constraints and says what counts as a gap, because its session left two constraints out and settled one gap silently.
+- **Changes after the first sessions.** The file ban names its exception. The consumers of a change and their checks are part of the confirmed summary again, because a session with the earlier text left some checks out. `to-tickets` again has its own line for shared constraints and says what counts as a gap, because its session left two constraints out and settled one gap silently. `to-spec` again has separate lines for the need behind a requirement and for the requirement a criterion checks, because its session followed the merged lines only in part.
 - **Changes since the draft of `grilling` shown in the interview.** The duty to show trade-offs before a choice had been lost, so it is back. The summary also names what remains open. The agent returns to a calling skill only if that skill still has work to do, because `grill-with-docs` has none.
 - **Change in `wayfinder`.** The interview left the comparison of alternatives and the exceptional cases to `grilling`. A session on a research or prototype ticket may never call `grilling`, so `wayfinder` keeps one line for both.
 - **Uncommitted config:** the maintainer's checkout has an uncommitted edit that points `corrections` at the bundled practices. Leave it out of this change. A disposable copy needs its own config to deliver the texts.
