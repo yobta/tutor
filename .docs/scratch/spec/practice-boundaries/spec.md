@@ -10,7 +10,7 @@ At the same time, important rules are missing or too weak. In the session that l
 
 ## Solution
 
-Each practice covers one part of the work and says only what its skill would not do without it. The four files are replaced with the texts below, 67 rules in total. A rule disappears only if its meaning demonstrably lives elsewhere.
+Each practice covers one part of the work and says only what its skill would not do without it. The four files are replaced with the texts below, 74 rules in total. A rule disappears only if its meaning demonstrably lives elsewhere.
 
 | Practice | Responsible for | Where a gap goes |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ The texts are the decision, so this spec quotes them in full.
 
 ## Pre
 
-- Study the project to learn how the work is done today, who and what takes part and what constrains them.
+- Study the project to learn how the work is done today, who and what takes part, what each is responsible for and what constrains them.
 
 ## Run
 
@@ -92,7 +92,7 @@ The texts are the decision, so this spec quotes them in full.
 - Each need has an observable outcome that would satisfy it.
 - Each proposed solution is tied to the need it serves.
 - For each outcome, the interviewer checks that the conditions it requires are sufficient together.
-- Each condition has a system able to meet it, or is recorded as an expectation of a person or an assumption.
+- Each condition has a named system able to meet it, or is recorded as an expectation of a named person able to meet it, or as an assumption.
 - For every condition, the interviewer finds what could break it, including a person not doing what is expected.
 - Every obstacle and every conflict between needs has an agreed resolution or is explicitly open, with the decisions it affects.
 - Where viable alternatives exist, the operator sees their trade-offs against the same goals and constraints before choosing.
@@ -100,7 +100,7 @@ The texts are the decision, so this spec quotes them in full.
 
 ### Maintain
 
-- Each question raises one issue and gives enough context to answer it on its own.
+- Each question raises one issue that could affect the result and gives enough context to answer it on its own.
 - The interviewer follows up each answer, including into issues the operator has not raised.
 - The conversation uses the project's established terms consistently.
 - Facts, assumptions, recommendations and operator decisions remain distinct.
@@ -123,7 +123,7 @@ The texts are the decision, so this spec quotes them in full.
 
 ## Done looks like
 
-For each need, the interviewer has walked the operator through concrete cases from their work, including exceptions.
+For each need, the operator has confirmed the expected behavior in concrete cases from their work, including exceptions.
 ```
 
 ### `wayfinder`
@@ -136,10 +136,12 @@ For each need, the interviewer has walked the operator through concrete cases fr
 ### Achieve
 
 - Before investigating, the LLM names the decision the evidence could change.
-- When a workflow is unclear, the LLM observes it or traces a real case in the records, including the purpose of any workaround.
+- When a workflow is unclear, the LLM observes it or traces a real case in the records.
+- The LLM establishes the purpose of any workaround it observes.
 - The LLM checks numbers against representative measurements and reused solutions against local conditions.
 - Each research brief states that decision, these evidence checks and the publishing ban below, because the sub-agent does not receive this contract.
-- Each decision rests on a comparison of alternatives against the same goals and constraints, in normal and exceptional cases.
+- Each decision names what users need to achieve, preserve or prevent, and rests on a comparison of alternatives against the same goals and constraints, in normal and exceptional cases.
+- When a recorded case disproves an assumption behind a settled decision, the LLM reopens that decision.
 - If feedback changes expected behavior, the LLM replays the affected case with the operator on the revised prototype.
 - Where the project requires map commits, each charting or resolution step commits only the map's changed paths.
 
@@ -149,7 +151,8 @@ For each need, the interviewer has walked the operator through concrete cases fr
 
 ## Post
 
-- Each research or prototype answer explains how the evidence affects the decision.
+- Each resolved ticket names the need it serves and explains how its evidence affects the decision.
+- Each new need or constraint in scope is covered by a decision or an explicit open question.
 ```
 
 ### `to-spec`
@@ -159,7 +162,7 @@ For each need, the interviewer has walked the operator through concrete cases fr
 
 ## Pre
 
-- Read the map and tickets behind the spec, if any.
+- Read the project rules, and the map and tickets behind the spec, if any.
 - Resolve conflicting or missing product decisions with the operator before writing.
 
 ## Run
@@ -169,7 +172,7 @@ For each need, the interviewer has walked the operator through concrete cases fr
 - Every settled decision appears in the spec.
 - The spec states the prohibited outcomes and what must stay unchanged.
 - Each requirement has a stable name, its source and the need it serves.
-- Each requirement states which system must do what, under which conditions, by when and with which exceptions.
+- Each requirement on a system and each expectation of a person states who does what, under which conditions, by when and with which exceptions.
 - For each change, the spec names every affected consumer, its adjustment and its check, or says that nothing consumes the change.
 - A missing check for an affected consumer is added to the scope.
 - Where a requirement spans several changes, the spec states what must hold throughout and what can be verified only after integration.
@@ -179,7 +182,7 @@ For each need, the interviewer has walked the operator through concrete cases fr
 - Each sentence holds at most one obligation.
 - Facts, assumptions, expectations of people, requirements and preferences remain distinct.
 - No permission reads as an obligation.
-- A requirement binds only a system able to observe its trigger and fulfill it within the project's constraints, never a person.
+- A requirement binds only a system and an expectation only a person, each able to observe its trigger and fulfill it within the project's constraints.
 - Each configuration edit is quoted verbatim and stays marked unconfirmed until the operator approves that exact edit.
 
 ### Avoid
@@ -189,7 +192,8 @@ For each need, the interviewer has walked the operator through concrete cases fr
 
 ## Post
 
-- Each requirement has at least one checkbox criterion that names it and states the conditions, what to observe and the expected result.
+- Each requirement has at least one acceptance criterion.
+- Each criterion is a checkbox that names its requirement and states the conditions, what to observe and the expected result.
 - Each criterion quotes any exact values, wording or code that decide acceptance.
 - A criterion for a quantity states the measure, the threshold and the measurement conditions, and one for a guarantee over time requires evidence for the whole interval.
 - All requirements can hold together.
@@ -205,11 +209,17 @@ An implementer and a reviewer independently derive the same in-scope behavior fr
 ```markdown
 # To-tickets Contract
 
+## Pre
+
+- Read the project's ticket and dependency conventions.
+- Get every open question resolved, in the spec if there is one, before splitting the work.
+
 ## Run
 
 ### Achieve
 
-- Each ticket cites by name the requirements it serves or must respect, or states them in full when there is no spec.
+- Each ticket cites by name the requirements it serves or must respect and the assumptions it relies on, or states them in full when there is no spec.
+- Each ticket quotes its configuration edits verbatim, with their approval status.
 - Each ticket names any interface it affects and, where its scope could be misread, its limits.
 - A change, the adjustments of its consumers and their checks share one ticket unless migration must be staged.
 - Each batch of a staged migration names the consumers that move and what must remain compatible.
@@ -219,7 +229,7 @@ An implementer and a reviewer independently derive the same in-scope behavior fr
 
 ### Maintain
 
-- Each gap is flagged, and the tickets it affects wait until it is resolved in the spec, or with the operator when there is no spec.
+- Each gap the breakdown exposes is flagged, and the tickets it affects wait until it is resolved in the spec, or with the operator when there is no spec.
 
 ### Avoid
 
@@ -228,7 +238,7 @@ An implementer and a reviewer independently derive the same in-scope behavior fr
 
 ## Post
 
-- If automation covers only part of a criterion, the ticket states how to verify the rest.
+- If automation covers only part of a requirement, the ticket states how to verify the rest.
 - All tickets can be fulfilled together and, under the stated assumptions, satisfy every requirement.
 - Removing any ticket would leave a requirement or prerequisite uncovered.
 
@@ -250,18 +260,14 @@ These old rules have no line of their own in the new text of their practice. "In
 | `grilling` | Every material uncertainty is explicit | New text: open obstacles and conflicts, and what remains open in the summary |
 | `grilling` | Failure signal: the result allows an outcome the operator ruled out | New text: prohibited outcomes in the confirmed summary |
 | `wayfinder` | Read the tracker rules, keep the map in the tracker, link findings from research tickets | Installed skill: the map, its tickets and the research step |
-| `wayfinder` | Each new need has a decision or an open question | Installed skill: new tickets and "Not yet specified" |
-| `wayfinder` | Trace each requirement to its need and evidence | `to-spec`: source and need of each requirement. Installed skill: each decision links to its ticket |
-| `wayfinder` | Failure signal: a recorded case disproves a settled decision | Installed skill: update or delete what a decision invalidates |
-| `to-spec` | Read the conversation and the project rules | Installed skill: synthesize the conversation, explore the repository, respect ADRs |
+| `to-spec` | Read the conversation | Installed skill: synthesize the conversation |
 | `to-spec` | Record the problem, outcomes and exclusions | Installed skill: the spec template |
 | `to-spec` | Use the project's vocabulary | Installed skill: the same instruction |
 | `to-spec` | Failure signal: the spec is met but the problem remains | New text: the spec explains why its requirements suffice |
-| `to-tickets` | Read the spec and the tracker conventions | Installed skill: gather context and publish to the configured tracker |
-| `to-tickets` | Resolve open questions before splitting | New text: affected tickets wait until the gap is resolved |
+| `to-tickets` | Read the spec | Installed skill: gather context |
 | `to-tickets` | State the outcome, list blockers and checkboxes, one ticket per slice, blockers first | Installed skill: the ticket template and publishing order |
-| `to-tickets` | Independent tickets never block one another | Installed skill: a blocker must genuinely gate the ticket |
-| `to-tickets` | Repeat conditions, exceptions, quality limits, shared constraints and configuration edits | New text: cite the requirements, or state them in full without a spec |
+| `to-tickets` | Independent tickets never block one another | New text: the blocked ticket names the result it waits for |
+| `to-tickets` | Repeat conditions, assumptions, exceptions, quality limits and shared constraints | New text: cite the requirements and assumptions, or state them in full without a spec |
 | `to-tickets` | Failure signal: all tickets pass but a requirement is violated | New text: together the tickets satisfy every requirement |
 
 ### Why the file ban names the actor
@@ -330,6 +336,7 @@ It also relies on one expectation of the operator: reading the new texts of `way
 
 ## Further Notes
 
+- **Rules restored during implementation.** An independent review of every old rule found 20 that the first version of these texts had weakened. The operator left the decision to the implementer, who restored them here, so the texts differ from the version reviewed with the operator.
 - **Changes since the draft of `grilling` shown in the interview.** The duty to show trade-offs before a choice had been lost, so it is back. The summary also names what remains open. The agent returns to a calling skill only if that skill still has work to do, because `grill-with-docs` has none.
 - **Change in `wayfinder`.** The interview left the comparison of alternatives and the exceptional cases to `grilling`. A session on a research or prototype ticket may never call `grilling`, so `wayfinder` keeps one line for both.
 - **Uncommitted config:** the maintainer's checkout has an uncommitted edit that points `corrections` at the bundled practices. Leave it out of this change. A disposable copy needs its own config to deliver the texts.
