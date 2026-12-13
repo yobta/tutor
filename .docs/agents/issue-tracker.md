@@ -1,30 +1,39 @@
-# Issue tracker: Local Markdown
+# Issue tracker
 
-Issues and specs for this repo live as markdown files in `.docs/scratch/`.
+Local markdown files in `.docs/scratch/`.
 
-## Conventions
+## Specs
 
-- One feature per directory: `.docs/scratch/spec/<feature-slug>/`
-- The spec is `.docs/scratch/spec/<feature-slug>/spec.md`
-- Spec tickets are one file each at `.docs/scratch/spec/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
-- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
-- When a spec ticket is done, set its `Status:` line to `resolved`
-- Comments and conversation history append to the bottom of the file under a `## Comments` heading
-
-## When a skill says "publish to the issue tracker"
-
-Create a new file under `.docs/scratch/spec/<feature-slug>/` (creating the directory if needed).
-
-## When a skill says "fetch the relevant ticket"
-
-Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+- **Spec**: `.docs/scratch/spec/<feature-slug>/spec.md`
+- **Ticket**: `.docs/scratch/spec/<feature-slug>/issues/<NN>-<slug>.md`, one file each, from `01`
+- **Status**: a `Status:` line near the top with a [triage label](triage-labels.md), or `resolved` when done
+- **Comments**: append under `## Comments`
+- **"Publish to the issue tracker"**: create the file at its path above
+- **"Fetch the relevant ticket"**: read the given path or number
+- **Close a spec**: follow [Maintaining knowledge base](#maintaining-knowledge-base)
 
 ## Wayfinding operations
 
-- **Map**: `.docs/scratch/wayfinder/<problem-slug>/map.md`, with the sections the `/wayfinder` skill defines.
-- **Map ticket**: `.docs/scratch/wayfinder/<problem-slug>/problems/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records `claimed`/`resolved`.
-- **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
-- **Frontier**: scan `.docs/scratch/wayfinder/<problem-slug>/problems/` for unblocked tickets that are neither `claimed` nor `resolved`; first by number wins.
-- **Claim**: set `Status: claimed` and save before any work.
-- **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the "Decisions so far" section of `map.md`.
-- **Rule out of scope**: set `Status: resolved`, then add a line to the "Out of scope" section of `map.md` with the gist, the reason and a link to the ticket. Leave it out of "Decisions so far".
+Paths are relative to `.docs/scratch/wayfinder/<problem-slug>/`.
+
+- **Map**: `map.md`
+- **Ticket**: `problems/<NN>-<slug>.md`, from `01`, with the question as its body. Lines near the top:
+  - `Type:` `research`, `prototype`, `grilling` or `task`
+  - `Status:` `claimed` or `resolved`
+  - `Blocked by: NN, NN`
+- **Frontier**: tickets neither `claimed` nor `resolved` whose blockers are all `resolved`, lowest number first
+- **Claim**: set `claimed` before any work
+- **Resolve**: write `## Answer`, set `resolved`, then add the gist and ticket link under "Decisions so far" in `map.md`
+- **Rule out of scope**: set `resolved`, then add the gist, reason and ticket link under "Out of scope" in `map.md` instead
+
+## Maintaining knowledge base
+
+Once a spec's tickets are `resolved` and its code is reviewed, close it in one commit:
+
+1. Stage the spec's changes, new files included.
+2. Find `<base>`, the commit the work started from: `git merge-base main HEAD` if the branch holds only this spec.
+3. Call the `okf-skills:okf` skill with `maintain .docs/okf from <spec path> and git diff --cached <base>`. Make concepts and indexes match the current code.
+4. Call the `okf-skills:validate` skill with `.docs/okf --strict` and fix all it reports.
+5. Set the spec to `resolved` and commit everything together. If no concept changed, say so in the message.
+
+Never use `okf-skills:backfill`: it rebuilds the whole bundle, in `.okf/`.
