@@ -4,14 +4,18 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 The move and all reference updates go into one commit, because a split would leave a revision with broken paths. Stage the spec and this ticket before the move, so that Git tracks them at their new paths. Leave unrelated working-tree edits out of the commit.
 
-- [ ] `docs` and `.scratch` do not exist at the repository root, and every file tracked under them before the move is tracked under its new path.
-- [ ] `git log --follow` on a moved agent doc shows commits from before the move.
-- [ ] `tests/verify.py` passes, including the link check on the Tutor spec at its new location.
-- [ ] The stale-path search from the spec prints nothing.
-- [ ] `AGENTS.md` contains the four lines from the spec verbatim.
-- [ ] `.docs/adr/` does not exist.
-- [ ] The commit changes nothing under `plugins/` or `.claude-plugin/`.
+- [x] `docs` and `.scratch` do not exist at the repository root, and every file tracked under them before the move is tracked under its new path.
+- [x] `git log --follow` on a moved agent doc shows commits from before the move.
+- [x] `tests/verify.py` passes, including the link check on the Tutor spec at its new location.
+- [x] The stale-path search from the spec prints nothing.
+- [x] `AGENTS.md` contains the four lines from the spec verbatim.
+- [x] `.docs/adr/` does not exist.
+- [x] The commit changes nothing under `plugins/` or `.claude-plugin/`.
+
+## Comments
+
+- Criteria ticked after the fact, against commit `8dbfffe`. The `AGENTS.md` lines were rewritten later, in `5ef9492`.

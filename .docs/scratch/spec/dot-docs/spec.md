@@ -1,6 +1,6 @@
 # Move project docs under `.docs`
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
@@ -93,17 +93,17 @@ A good check here observes what a reader of the repository would hit: a link tha
 
 Acceptance criteria:
 
-- [ ] `docs` and `.scratch` do not exist at the repository root, and every file tracked under them before the move is tracked under its new path.
-- [ ] `git log --follow` on a moved agent doc shows commits from before the move.
-- [ ] `tests/verify.py` passes. All 13 tests passed before the move.
-- [ ] The search below prints nothing. Before the move it matches 16 lines in four files: `AGENTS.md`, `domain.md`, `issue-tracker.md` and `tests/verify.py`. Those counts leave out this spec, which the search skips at its new location.
+- [x] `docs` and `.scratch` do not exist at the repository root, and every file tracked under them before the move is tracked under its new path.
+- [x] `git log --follow` on a moved agent doc shows commits from before the move.
+- [x] `tests/verify.py` passes. All 13 tests passed before the move.
+- [x] The search below prints nothing. Before the move it matches 16 lines in four files: `AGENTS.md`, `domain.md`, `issue-tracker.md` and `tests/verify.py`. Those counts leave out this spec, which the search skips at its new location.
 
   ```sh
   git grep -nP '\.scratch|(?<![.\w])(?<!code\.claude\.com/)docs/' -- ':!.docs/scratch/spec/dot-docs'
   ```
 
-- [ ] `AGENTS.md` contains the four lines above verbatim.
-- [ ] The commit contains the move and every reference update, and changes nothing under `plugins/` or `.claude-plugin/`.
+- [x] `AGENTS.md` contains the four lines above verbatim.
+- [x] The commit contains the move and every reference update, and changes nothing under `plugins/` or `.claude-plugin/`.
 
 ## Out of Scope
 
@@ -119,3 +119,7 @@ Acceptance criteria:
 - **Search tools:** `rg` skips hidden directories by default, so a plain search will no longer find the agent docs. Use `rg --hidden` or `git grep`.
 - **Setup skill:** running `/setup-matt-pocock-skills` again would look for `docs/agents/` and could recreate it. Point it at `.docs/agents/` if it is ever rerun.
 - **Python:** `.tool-versions` pins no Python, so `python3` fails in this directory where asdf provides it. The baseline run used `/usr/bin/python3`.
+
+## Comments
+
+- Criteria ticked after the fact, against commit `8dbfffe`. The `AGENTS.md` lines were rewritten later, in `5ef9492`.
