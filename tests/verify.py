@@ -323,6 +323,21 @@ runpy.run_path(sys.argv[0], run_name="__main__")' "$@"
                 self.env["LC_ALL"] = locale
                 self.assertEqual(self.invoke(command_args="Исправь"), "правила")
 
+    def test_worktree_paths_are_read_in_any_locale(self):
+        main = self.project.rename(self.tmp / "проект")
+        self.env["CLAUDE_PROJECT_DIR"] = str(main)
+        self.project = self.tmp / "ветка"
+        self.put("one:test", "worktree")
+        metadata = main / ".git/worktrees/linked"
+        metadata.mkdir(parents=True)
+        (self.project / ".git").write_text(f"gitdir: {metadata}\n", encoding="utf-8")
+        for common in ("../..", str(main / ".git")):
+            (metadata / "commondir").write_text(common + "\n", encoding="utf-8")
+            for locale in ("en_US.UTF-8", "en_US.US-ASCII", "ru_RU.CP1251", "C"):
+                with self.subTest(common=common, locale=locale):
+                    self.env["LC_ALL"] = locale
+                    self.assertEqual(self.invoke(), "worktree")
+
     def test_unexpected_error_only_warns(self):
         self.put("one:test", "rules")
         self.assertEqual(self.invoke(), "rules")

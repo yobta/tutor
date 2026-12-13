@@ -36,16 +36,21 @@ def checkout(path):
     return next((p for p in (path, *path.parents) if (p / ".git").exists()), None)
 
 
+def read_path(file):
+    """Read a path that Git wrote. Like any path, it does not depend on the locale's text encoding."""
+    return os.fsdecode(file.read_bytes()).strip()
+
+
 def common_git_dir(root):
     marker = root / ".git"
     if marker.is_dir():
         return marker.resolve()
-    line = marker.read_text().strip()
+    line = read_path(marker)
     if not line.startswith("gitdir: "):
         return marker
     git_dir = root / line[len("gitdir: "):]
     common = git_dir / "commondir"
-    return (git_dir / common.read_text().strip()).resolve() if common.is_file() else git_dir.resolve()
+    return (git_dir / read_path(common)).resolve() if common.is_file() else git_dir.resolve()
 
 
 def project_root(cwd):
