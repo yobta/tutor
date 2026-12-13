@@ -13,7 +13,8 @@
 - The spec states the prohibited outcomes and what must stay unchanged.
 - Each requirement, assumption and expectation has a stable name.
 - Each requirement cites its source and names the agreed need it serves.
-- Each requirement on a system and each expectation of a person states who does what, under which conditions, with any deadline and any exceptions.
+- Each requirement on a system and each expectation of a person states who does what, under which conditions and, if there is a deadline, by when.
+- Each requirement and each expectation states the exceptions that apply to it.
 - For each change, the spec names every affected consumer, its adjustment and the check that covers that adjustment, or says that nothing consumes the change.
 - A missing check for an affected consumer is added to the scope.
 - Where a requirement spans several changes, the spec states what must hold throughout and what can be verified only after integration.
