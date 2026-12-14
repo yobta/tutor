@@ -4,7 +4,7 @@ title: Run the offline checks
 description: How to run the repository's test suite and what it covers.
 resource: https://github.com/yobta/tutor/blob/main/tests/verify.py
 tags: [testing]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:58:45Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T14:21:25Z" }
 sources:
   - id: evaluation
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/evaluation.md
@@ -21,7 +21,7 @@ sources:
   - id: checks
     resource: https://github.com/yobta/tutor/blob/main/tests/verify.py
     title: Offline checks
-    last_modified: "2026-12-14T12:44:13Z"
+    last_modified: "2026-12-14T13:11:36Z"
 ---
 
 # Steps
@@ -38,7 +38,7 @@ Plain `python3` fails in this repository when asdf provides it, because `.tool-v
 
 | Group | Checks |
 | --- | --- |
-| `Package` | Expected practices exist and stand alone; links in shipped files resolve and stay inside the package; both manifests validate in strict mode; the bundled parser's license is shipped; the plugin installs into a temporary profile with exactly one skill and three hook events. |
+| `Package` | Expected practices exist and stand alone; each of them except `grilling` has the line about the project's branching strategy under Pre; the setup skill links to both starting points for a strategy; links in shipped files resolve and stay inside the package; both manifests validate in strict mode; the bundled parser's license is shipped; the plugin installs into a temporary profile with exactly one skill and three hook events. |
 | `Hook` | Delivery on every event, every warning, restore after compaction, parallel calls, a damaged plugin or Python, locales, path safety, and separation between projects, worktrees and sessions. |
 
 Every hook test that sends an event does so through one helper, `respond()`. The helper runs the registered command and checks that the command exits 0, prints nothing or one complete JSON object without blocking fields, and leaves the project unchanged.[^checks]
@@ -54,7 +54,7 @@ A good test sees what Claude Code sees. It runs the registered command with an e
 
 # What it does not cover
 
-The checks show that the right text is delivered. Whether a skill then behaves better needs the comparison procedure.[^evaluation] They do not validate this bundle either; use `/okf-skills:validate .docs/okf --strict` for that.
+The checks show that the right text is delivered. Whether a skill then behaves better needs the comparison procedure.[^evaluation] How to try a practice or a whole flow is described in [Revise a practice](revise-practice.md#trying-a-text-in-sessions). They do not validate this bundle either; use `/okf-skills:validate .docs/okf --strict` for that.
 
 [^evaluation]: Comparison procedure
 [^move-spec]: Docs move spec

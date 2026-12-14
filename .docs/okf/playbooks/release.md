@@ -3,7 +3,7 @@ type: Playbook
 title: Release Tutor
 description: Steps for publishing a new version of the plugin, checking that it arrives and rolling it back.
 tags: [release, packaging]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:58:45Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T14:21:25Z" }
 sources:
   - id: spec
     resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/tutor/spec.md
@@ -16,7 +16,11 @@ sources:
   - id: checks
     resource: https://github.com/yobta/tutor/blob/main/tests/verify.py
     title: Offline checks
-    last_modified: "2026-12-14T12:44:13Z"
+    last_modified: "2026-12-14T13:11:36Z"
+  - id: strategy
+    resource: https://github.com/yobta/tutor/blob/main/.docs/agents/branching-strategy.md
+    title: Branching strategy of this repository
+    last_modified: "2026-12-14T13:12:27Z"
 ---
 
 # Steps
@@ -27,7 +31,7 @@ sources:
 4. Try the candidate in a disposable Claude Code profile. Temporary directories in `HOME` and `CLAUDE_CONFIG_DIR` give you one, as the install check does.[^checks]
    - The installed version and the list of commands are the expected ones.
    - A client's correction is the same before and after the upgrade. For the first release there is nothing to upgrade, so a fresh install is the baseline.
-5. Publish the reviewed revision of this repository, tag that same revision `v<version>` and provide the release notes. The tag keeps each earlier version reproducible.
+5. Have the operator publish the reviewed revision of this repository, because only the operator pushes.[^strategy] Tag that same revision `v<version>` and provide the release notes. The tag keeps each earlier version reproducible.
 6. Install the published version in a client repository:
 
    ```sh
@@ -52,3 +56,4 @@ Release a corrected version with a higher number that restores the earlier compa
 [^spec]: Tutor spec
 [^rename]: Ticket that renamed the plugin
 [^checks]: Offline checks
+[^strategy]: Branching strategy of this repository
