@@ -186,7 +186,7 @@ Post gains one line, so that the operator learns about a held ticket without bei
 **`implement` and `implement-spec`** share these changes. In Achieve, the line that starts with "If a check fails outside the change" is replaced, because it stops the whole run:
 
 ```markdown
-- The operator is asked only if the spec contradicts itself in a way users would notice and the project does not settle it, if a step is irreversible or needs access or money, or if the goal cannot be met within the spec.
+- From the start to the final report, the operator is asked only if the spec contradicts itself in a way users would notice and the project does not settle it, if a step is irreversible or needs access or money, or if the goal cannot be met within the spec.
 - If a check fails outside the change, a fix would exceed scope or break a project rule, or a resolved failure or finding recurs, the goal cannot be met within the spec and work on that ticket stops.
 - Every other inconsistency is settled by the LLM and recorded in the ticket.
 - If any ticket stopped, the run ends with one report to the operator that names each of them and the reason.
@@ -196,6 +196,12 @@ In Maintain, one line is added:
 
 ```markdown
 - Independent tickets continue while one waits for an answer.
+```
+
+Post gains one line at the end:
+
+```markdown
+- The final report states a defect found outside the scope as a fact, without an offer or a question.
 ```
 
 **`wayfinder`** loses its Avoid section, which holds only the ban on branches for research. Its line about research briefs becomes:
@@ -498,6 +504,6 @@ Acceptance criteria:
 ## Further Notes
 
 - **Added while writing.** Three things were not discussed in the interview: the line in the final report of `to-tickets`, the line about `think-in-math` in this repository's strategy, and the branch name `map-work/<slug>` in the remote strategy. The first two keep the operator informed and an existing review working. The third avoids two branches with one name.
-- **Changed wording.** The operator approved the meaning of the lines for `to-tickets`, `implement` and `implement-spec`. The final lines also say what counts as critical in `to-tickets`, because each practice is delivered alone. They replace the old line that stopped a whole run, because it contradicted **Others continue**.
+- **Changed wording.** The operator approved the meaning of the lines for `to-tickets`, `implement` and `implement-spec`. The final lines also say what counts as critical in `to-tickets`, because each practice is delivered alone. They replace the old line that stopped a whole run, because it contradicted **Others continue**. During implementation, a test session finished its work and then offered to create a ticket for old defects. The line about questions therefore names the final report, and a line under Post covers such defects.
 - **The text of `to-tickets`.** The `practice-boundaries` spec closed without its new `to-tickets` text, because that text lost three old rules. This spec therefore edits the text that is in `main` and leaves every line alone that it does not name.
 - **First use.** This spec was written in a worktree on `spec/branching-strategy`, as the local strategy describes. Its tickets and its implementation follow the same text from this spec, because the strategy file does not exist until the implementation is merged.
