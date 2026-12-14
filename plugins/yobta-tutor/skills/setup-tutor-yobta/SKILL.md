@@ -2,7 +2,8 @@
 name: setup-tutor-yobta
 description: >-
   Create or revise project-specific rules for installed Claude Code skills.
-  Use during initial setup or when a skill should behave differently in this project.
+  Use during initial setup, when a skill should behave differently in this project,
+  or to choose or change the project's branching strategy.
   Describe the outcome you want in plain language. Naming the skill is optional.
 ---
 
@@ -22,6 +23,7 @@ description: >-
 - Inspect existing hooks, and search the whole project for correction files. Verify each match by reading the file; a vendor's own skill file is never a correction. Check for shared files and flag duplicate injection. Ask only if an unresolved choice affects the result.
 - For each correction outside the configured directory, propose moving it to the path that follows from its skill name, and move it once the operator agrees. A file that is also linked, loaded or meant for people stays in place: propose copying only its rules for the skill. Until the operator answers, write no correction for that skill.
 - Read the matching practice under `${CLAUDE_SKILL_DIR}/practices/<plugin>/<skill>.md` if available. Keep only rules that address the request and change the installed behavior. Take paths, checks, tools and delivery rules from this project. With no matching practice, derive the correction from the request.
+- If the config was missing or the operator asks about branching, offer two branching strategies, [local](strategies/local.md) and [remote](strategies/remote.md). Skip this without Git, or if the project already has a strategy and the operator did not ask to change it. Show how the two differ: who merges, when the knowledge base is updated and when a worktree is removed. Recommend the remote one if the project already works through pull requests or several people push to it, and the local one otherwise. Settle the base branch, who merges and, without a knowledge base, what happens to finished specs.
 
 Write each correction inside the configured directory at the path that follows from the exact skill name. The hook looks nowhere else, so this path overrides the project's naming conventions.
 
@@ -37,6 +39,9 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 ### Achieve
 
 - Each requested behavior appears in the smallest [project correction](contract.md) for the skill responsible for it. For a change spanning several skills, each carries only its part.
+- Once the operator chooses a strategy, its agreed text is in `branching-strategy.md` next to the project's other instructions for agents, or in `docs/agents/` if there is no such place. The base branch replaces `<base>`, and rows and lines for things the project does not have, such as maps or a knowledge base, are left out.
+- With that file, `AGENTS.md` or `CLAUDE.md`, whichever holds the project's instructions, tells agents to read it before any change. If neither exists, setup creates `CLAUDE.md`.
+- With that file, each installed skill whose practice has the line about the branching strategy has a correction with that line at the end of Pre.
 
 ### Maintain
 
@@ -51,7 +56,8 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 - No question repeats information available in the project or conversation.
 - No rule depends on an unavailable tool or check.
 - No practice introduces another vendor unless the project or operator explicitly requires that integration.
-- Setup grants no new permission to publish, merge or delete work.
+- Setup grants no new permission to publish, merge or delete work, except those stated in a strategy that the operator chose.
+- Neither the strategy file nor the pointer to it is written before the operator chooses, or if the operator declines.
 
 ## Post
 

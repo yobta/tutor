@@ -17,6 +17,12 @@ TYPED = "UserPromptExpansion"
 CALLED = "PreToolUse"
 START = "SessionStart"
 FAILED = "yobta-tutor: the hook could not run, so no project corrections were applied."
+PRACTICES = [
+    "mattpocock-skills/grilling", "mattpocock-skills/wayfinder", "mattpocock-skills/to-spec",
+    "mattpocock-skills/to-tickets", "mattpocock-skills/implement",
+    "mattpocock-skills/implement-spec", "mattpocock-skills/code-review",
+    "mattpocock-skills/domain-modeling", "okf-skills/okf",
+]
 
 
 def read_json(path):
@@ -26,12 +32,28 @@ def read_json(path):
 class Package(unittest.TestCase):
     def test_vendor_coverage(self):
         library = SETUP / "practices"
-        paths = list(library.glob("*/*.md"))
-        supplied = {str(p.relative_to(library)) for p in paths}
-        wanted = {"mattpocock-skills/" + name + ".md" for name in
-                  ("grilling", "wayfinder", "to-spec", "to-tickets", "implement",
-                   "implement-spec", "code-review")}
-        self.assertLessEqual(wanted | {"okf-skills/okf.md"}, supplied)
+        supplied = {str(p.relative_to(library)) for p in library.glob("*/*.md")}
+        self.assertLessEqual({f"{name}.md" for name in PRACTICES}, supplied)
+
+    def test_practices_find_the_branching_strategy(self):
+        line = ("- Find the project's branching strategy. "
+                "If there is one, follow it throughout the work.")
+        for name in PRACTICES:
+            with self.subTest(practice=name):
+                text = (SETUP / f"practices/{name}.md").read_text()
+                if name == "mattpocock-skills/grilling":
+                    self.assertNotIn("branching strategy", text)
+                    continue
+                pre = re.search(r"^## Pre\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+                self.assertIsNotNone(pre, "no Pre section")
+                self.assertIn(line, pre[1].splitlines())
+
+    def test_setup_links_both_branching_strategies(self):
+        links = re.findall(r"\]\(([^)]+)\)", (SETUP / "SKILL.md").read_text())
+        for name in ("strategies/local.md", "strategies/remote.md"):
+            with self.subTest(strategy=name):
+                self.assertTrue((SETUP / name).is_file())
+                self.assertIn(name, links)
 
     def test_project_practices_are_self_contained(self):
         # The injected document travels alone. Even a link valid in the package is a defect.
@@ -47,15 +69,14 @@ class Package(unittest.TestCase):
                 self.assertNotRegex(content, references)
 
     def test_links_survive_install(self):
-        for source in [*PLUGIN.rglob("*.md"), ROOT / ".docs/scratch/spec/tutor/spec.md"]:
+        for source in PLUGIN.rglob("*.md"):
             for link in re.findall(r"\]\(([^)]+)\)", source.read_text()):
                 if link.startswith("https://"):
                     continue
                 target, _, anchor = link.partition("#")
                 file = (source.parent / target).resolve()
                 self.assertTrue(file.is_file(), (source, link))
-                if PLUGIN in source.parents:
-                    self.assertIn(PLUGIN, file.parents, link)
+                self.assertIn(PLUGIN, file.parents, link)
                 if anchor:
                     titles = re.findall(r"^#+ (.+)$", file.read_text(), re.M)
                     self.assertIn(anchor, [title.lower().replace(" ", "-") for title in titles])

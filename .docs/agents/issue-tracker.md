@@ -22,19 +22,21 @@ Paths are relative to `.docs/scratch/wayfinder/<problem-slug>/`.
   - `Type:` `research`, `prototype`, `grilling` or `task`
   - `Status:` `claimed` or `resolved`
   - `Blocked by: NN, NN`
-- **Frontier**: tickets neither `claimed` nor `resolved` whose blockers are all `resolved`, lowest number first
-- **Claim**: set `claimed` before any work
+- **Frontier**: tickets without a branch that are neither `claimed` nor `resolved` and whose blockers are all `resolved`, lowest number first
+- **Claim**: before any work, create the ticket's branch, then set `claimed` there
 - **Resolve**: write `## Answer`, set `resolved`, then add the gist and ticket link under "Decisions so far" in `map.md`
 - **Rule out of scope**: set `resolved`, then add the gist, reason and ticket link under "Out of scope" in `map.md` instead
 
 ## Maintaining knowledge base
 
-Once a spec's tickets are `resolved` and its code is reviewed, close it in one commit:
+Before `implement/<slug>` is merged, tick the spec's acceptance criteria and set the spec to `resolved` in that branch. After the merge, continue in `okf/<slug>`. `<merge>` is the merge commit of the implementation.
 
-1. Stage the spec's changes, new files included.
-2. Find `<base>`, the commit the work started from: `git merge-base main HEAD` if the branch holds only this spec.
-3. Call the `okf-skills:okf` skill with `maintain .docs/okf from <spec path> and git diff --cached <base>`. Make concepts and indexes match the current code.
+1. Call the `okf-skills:okf` skill with `maintain .docs/okf from <spec path> and git diff <merge>^1 <merge>`. Make concepts and indexes match the current code.
+2. Move everything from the spec that still applies into the concepts. A reader must never need the spec.
+3. Where a source names a file of the spec, use its address at that commit: `https://github.com/yobta/tutor/blob/<merge>/<path>`.
 4. Call the `okf-skills:validate` skill with `.docs/okf --strict` and fix all it reports.
-5. Tick the spec's acceptance criteria, set it to `resolved` and commit everything together. If no concept changed, say so in the message.
+5. Delete the spec's folder and commit everything together. If no concept changed, say so in the message.
+
+A map whose destination is not a spec goes through the same steps after the work on it is merged.
 
 Never use `okf-skills:backfill`: it rebuilds the whole bundle, in `.okf/`.
