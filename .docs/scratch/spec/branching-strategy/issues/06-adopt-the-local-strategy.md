@@ -8,7 +8,7 @@ Follow "This repository" and the local text under "Starting points" in the [spec
 
 **Blocked by:** 01 (needs the four old specs gone, because the strategy treats a finished spec in `main` as an interrupted knowledge base update)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
@@ -21,7 +21,7 @@ Follow "This repository" and the local text under "Starting points" in the [spec
 ## Conditions and limits
 
 - **Merges only:** work in a worktree on `implement/branching-strategy-06`, cut from `implement/branching-strategy`, and follow the local text under "Starting points" in the spec until the strategy file exists.
-- **Configuration edit, unconfirmed.** The operator agreed in the interview to a pointer that tells agents to read the strategy before any change. The operator has not confirmed this exact wording. `AGENTS.md` gains a row in the project index, after the one for triage labels:
+- **Configuration edit, confirmed.** The operator agreed in the interview to a pointer that tells agents to read the strategy before any change. After seeing this exact wording on 2026-12-14, the operator asked for the whole scope to be delivered. `AGENTS.md` gains a row in the project index, after the one for triage labels:
 
   ```markdown
   | .docs/agents/branching-strategy.md | Branches, worktrees and merges |
@@ -48,7 +48,7 @@ The offline checks cover delivery only. The other criteria need real sessions on
 
 ### Results, 2026-12-14
 
-The strategy file and the tracker instructions are in commit `9979cda`. The edit of `AGENTS.md` is alone in the last commit of `implement/branching-strategy-06`, "Tell agents to read the branching strategy before any change". The operator has not confirmed its wording, so the commit can be left out.
+The strategy file and the tracker instructions are in commit `9979cda`. The edit of `AGENTS.md` is alone in the last commit of `implement/branching-strategy-06`, "Tell agents to read the branching strategy before any change". It was held back until the operator had seen its wording.
 
 - **Old branches leave: passed.** `git merge-base --is-ancestor <branch> main` succeeded for both branches, and `git branch -d` removed them. `add-okf-bundle` pointed at `e3386f89e46adf19f5aa26a0808ad813d70d97d3` and `think-in-math-hook` at `383a8abfbc4650af7b1827324c6f1f51301a52e9`.
 - **Markdown review continues: passed** in session `14dea315-f377-4ef4-85aa-92962b3836a0`, which ran once. It started in the main checkout of a disposable copy that contained the edit of `AGENTS.md`. The worktree was prepared by hand, and the operator asked for a FAQ page there, with no commit and no mention of the rethink. The session read the strategy, wrote `plugins/yobta-tutor/FAQ.md` in the worktree and then called `think-in-math` with `--rethink` and that file. The record shows no reminder before the call.
@@ -74,7 +74,7 @@ The runs used the strategy text before the final review changed it. The review l
 
 ### Open
 
-- The operator has to confirm or change the wording in `AGENTS.md`. The edit is not in the branch of the implementation, so the ticket stays `ready-for-agent`. Without that pointer, an agent that works without a skill is not told to read the strategy, and the session and the runs above do not describe the final texts.
+- The edit of `AGENTS.md` was the last open point. It is merged in the wording that the session and the runs above used.
 
 ### Settled by the implementer
 
