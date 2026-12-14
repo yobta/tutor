@@ -46,6 +46,13 @@ class Package(unittest.TestCase):
         grilling = (library / "mattpocock-skills/grilling.md").read_text()
         self.assertNotIn("branching strategy", grilling)
 
+    def test_setup_links_both_branching_strategies(self):
+        links = re.findall(r"\]\(([^)]+)\)", (SETUP / "SKILL.md").read_text())
+        for name in ("strategies/local.md", "strategies/remote.md"):
+            with self.subTest(strategy=name):
+                self.assertTrue((SETUP / name).is_file())
+                self.assertIn(name, links)
+
     def test_project_practices_are_self_contained(self):
         # The injected document travels alone. Even a link valid in the package is a defect.
         references = re.compile(
@@ -60,15 +67,14 @@ class Package(unittest.TestCase):
                 self.assertNotRegex(content, references)
 
     def test_links_survive_install(self):
-        for source in [*PLUGIN.rglob("*.md"), ROOT / ".docs/scratch/spec/tutor/spec.md"]:
+        for source in PLUGIN.rglob("*.md"):
             for link in re.findall(r"\]\(([^)]+)\)", source.read_text()):
                 if link.startswith("https://"):
                     continue
                 target, _, anchor = link.partition("#")
                 file = (source.parent / target).resolve()
                 self.assertTrue(file.is_file(), (source, link))
-                if PLUGIN in source.parents:
-                    self.assertIn(PLUGIN, file.parents, link)
+                self.assertIn(PLUGIN, file.parents, link)
                 if anchor:
                     titles = re.findall(r"^#+ (.+)$", file.read_text(), re.M)
                     self.assertIn(anchor, [title.lower().replace(" ", "-") for title in titles])

@@ -4,7 +4,7 @@ title: Setup skill
 description: The plugin's only public skill; turns a plain-language request into project corrections and creates the project config.
 resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/SKILL.md
 tags: [setup, skill]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-13T19:06:55Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:50:03Z" }
 sources:
   - id: readme
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/README.md
@@ -18,10 +18,14 @@ sources:
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/evaluation.md
     title: Comparison procedure
     last_modified: "2026-12-13T18:11:01Z"
-  - id: config-spec
-    resource: https://github.com/yobta/tutor/blob/main/.docs/scratch/spec/project-config/spec.md
-    title: Project config spec
-    last_modified: "2026-12-13T18:09:34Z"
+  - id: sessions
+    resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/project-config/issues/05-setup-creates-config.md
+    title: Setup in real sessions
+    last_modified: "2026-12-13T19:07:52Z"
+  - id: spec
+    resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/tutor/spec.md
+    title: Tutor spec
+    last_modified: "2026-12-13T18:40:28Z"
 ---
 
 # Overview
@@ -44,19 +48,34 @@ The operator runs `/yobta-tutor:setup-tutor-yobta` and describes how a skill sho
 
 To pick a directory, setup takes the one that already holds corrections in the right layout, else `tutor` inside the place where the project keeps its instructions for agents, else `.docs/tutor`. It stays outside `.claude/`, where Claude Code guards writes and loads some files by itself.
 
-Steps, limits and completion checks are defined in `SKILL.md`.[^skill]
+The directory holds corrections alone, because in a shared one an ordinary page such as `triage.md` would be delivered to a skill named `triage`.[^sessions]
+
+Steps, limits and completion checks are defined in `SKILL.md`.[^skill] Its description has to tell an operator when to use the skill, what it changes and what to type.[^spec]
 
 # What it leaves alone
 
 Vendor files, unrelated rules and hand edits stay as they are, and repeating a request changes nothing.[^skill]
 
+- **Existing hooks:** if the project already injects a correction in its own way, setup names the overlap and leaves the hook settings alone. It migrates them only on request.[^spec]
+- **The repository and its settings:** setup commits and publishes nothing, grants no permissions, installs no plugins and changes no repository settings.[^spec]
+
 # Judging the result
 
-Text reaching a skill does not prove that the skill behaves better. The comparison procedure runs the same command in two fresh sessions, with and without the correction, and reports the effect, the side effects and the practical benefit separately.[^evaluation]
+Text reaching a skill does not prove that the skill behaves better. The comparison procedure runs the same command in two fresh sessions, with and without the correction, and reports the effect, the side effects and the practical benefit separately.[^evaluation] A different answer alone proves no benefit, and what nobody observed stays unknown.[^spec]
 
-The offline checks cannot judge what setup does. After changing the skill, run it in real sessions on disposable projects and compare the files before and after.[^config-spec]
+The offline checks cannot judge what setup does. After changing the skill, run it in real sessions on disposable projects, compare the files before and after, and report every scenario that was not run as unverified.[^sessions]
+
+On 2026-12-13 the skill was tried in headless sessions with Claude Code 2.1.346 and Sonnet 5.5. It behaved as described above with a missing, a usable and a broken config, and with corrections in the wrong place. Some cases have not been tried:[^sessions]
+
+- interactive sessions and other models
+- a project without Git
+- a skill whose name has no plugin prefix
+- the comparison of a skill with and without its correction
+
+A headless session cannot approve a command, so setup could move a file only after `git mv` and `mv` were allowed.[^sessions]
 
 [^readme]: Plugin README
 [^skill]: Setup skill
 [^evaluation]: Comparison procedure
-[^config-spec]: Project config spec
+[^sessions]: Setup in real sessions
+[^spec]: Tutor spec
