@@ -222,10 +222,11 @@ test('a store that never answers delays neither a command nor a call', async ($,
   expect(seen).toEqual({ context: ['rules of implement'], warnings: [], ran: 2 })
 })
 
-for (const [what, change] of [
-  ['a slow disk', { delays: { '.yobta/tutor/grilling.md': 12_000 } }], ['a store that never answers', { store: 'stuck' }],
+for (const [what, change, sent] of [
+  ['a slow disk', { delays: { '.yobta/tutor/grilling.md': 12_000 } }, ['rules of implement']],
+  ['a store that never answers', { store: 'stuck' }, []],
 ] as const) {
-  test(`${what} holds up a compaction for five seconds at most, and nothing is sent later`, async ($, on) => {
+  test(`${what} holds up a compaction for five seconds at most, and only what was read by then is sent`, async ($, on) => {
     const clock = mock.clock(on)
     const where = project()
     const seen = open(on, where, [], clock)
@@ -238,7 +239,7 @@ for (const [what, change] of [
     await clock.advance(5000)
     expect((await compacting).messages.length).toBe(1)
     await clock.advance(60_000)
-    expect(seen.context).toEqual([])
+    expect(seen.context).toEqual([...sent])
     expect(seen.warnings).toEqual(['corrections could not be looked up and read within 5 seconds: Git or the disk is too slow'])
   })
 }

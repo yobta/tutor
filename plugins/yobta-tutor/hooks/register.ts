@@ -257,10 +257,8 @@ const OPERATOR = ['composer', 'bridge', 'sdk']
 const isBuiltIn = async ($: EngineInterface, name: string) =>
   (await $.command.list()).some(command => command.name === name && command.source === 'builtin')
 
-/** The corrections of the listed skills, two equal ones once, and the faults of those that cannot be read. */
-const readListed = async ($: EngineInterface) => {
-  const texts = new Set<string>()
-  const failures: Unreadable[] = []
+/** Collect the corrections of the listed skills, two equal ones once, and the faults of those that cannot be read. */
+const readListed = async ($: EngineInterface, texts: Set<string>, failures: Unreadable[]) => {
   await changes
   const skills = await readList($, await $.session.id()).catch(() => {
     throw new Fault('the corrections could not be restored after compaction: the list of used skills could not be read')
@@ -275,13 +273,16 @@ const readListed = async ($: EngineInterface) => {
       failures.push(error)
     }
   }
-  return { texts, failures }
 }
 
 /** Send the corrections of the listed skills again, each as a message of its own. */
 const restore = async ($: EngineInterface) => {
-  const { texts, failures } = await inTime($, readListed($))
-  for (const text of texts) await $.session.append({ message: { type: 'user', content: [{ type: 'text', text }] } })
+  const texts = new Set<string>()
+  const failures: Unreadable[] = []
+  // What was read before a fault or the end of the time is still sent.
+  const fault = await inTime($, readListed($, texts, failures)).catch((error: unknown) => error)
+  for (const text of [...texts]) await $.session.append({ message: { type: 'user', content: [{ type: 'text', text }] } })
+  if (fault) throw fault
   if (failures.length === 1) throw failures[0]
   if (failures.length) {
     throw new Fault(`corrections could not be read: ${failures.map(({ file, reason }) => `${file} (${reason})`).join('; ')}`)
