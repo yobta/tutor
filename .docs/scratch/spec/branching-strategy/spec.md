@@ -376,7 +376,7 @@ The strategy file is the local starting point with `<base>` replaced by `main`. 
 - After writing Markdown in a worktree, call `think-in-math` with `--rethink` and the files. Its reminder does not look inside worktrees.
 ```
 
-**Configuration edit, unconfirmed.** `AGENTS.md` gains a row in the project index, after the one for triage labels:
+**Configuration edit, confirmed on 2026-12-14.** `AGENTS.md` gains a row in the project index, after the one for triage labels:
 
 ```markdown
 | .docs/agents/branching-strategy.md | Branches, worktrees and merges |
