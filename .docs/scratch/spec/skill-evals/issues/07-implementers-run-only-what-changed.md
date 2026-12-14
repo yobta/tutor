@@ -8,11 +8,11 @@
 
 **Blocked by:** 02 (needs the command for the hook tests), 05 (needs the command for one eval case and the way cases name their goals)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] **AC-RULES:** `AGENTS.md` leads to the table of R-CHANGED and to the rule of one repair. `git diff` against `a097241` shows no change in the bundled practices.
+- [x] **AC-RULES:** `AGENTS.md` leads to the table of R-CHANGED and to the rule of one repair. `git diff` against `a097241` shows no change in the bundled practices.
 
 ## Conditions and limits
 
@@ -35,3 +35,30 @@ Added to `AGENTS.md` under "Changes":
 ## How to verify
 
 Give a fresh sub-agent the repository and three made-up changes: the skill's description, the hook and a bundled practice. Without running anything, it names the checks for each. The answers match the table. Record them under `## Comments`.
+
+## Comments
+
+Checked on 2026-12-14 with Claude Code 2.1.346. `git diff a097241` shows no change in the bundled practices, and a search of them finds no mention of evals.
+
+### Verification with a fresh sub-agent
+
+It got the path of this ticket's worktree and the three changes, without the expected answers. It read files and ran no check. It went from `AGENTS.md` to `evals/README.md`, and its answers match the table:
+
+| Made-up change | Checks it named |
+| --- | --- |
+| The skill's `description` is reworded | The case `first-correction`, found with the command that lists the goals |
+| A warning in `hooks/register.ts` is changed | `sh tests/hooks.sh` and both `claude plugin validate --strict` commands |
+| A rule is added to the practice for `grilling` | None |
+
+It also named the rule of one repair for the failed case, and the repetition after an API or usage-limit error.
+
+The commands it named for the hook were run separately: 102 hook tests pass, and both manifests pass validation.
+
+### Settled here
+
+- `evals/README.md` finds the cases for a goal with a `grep` over the goals in every `prompt.md`. A new case appears there by itself if its goals are list items in `description`, indented by two spaces as in the existing cases.
+- The README already had the rules on three runs, API errors and a new case, so they were not repeated.
+
+### For the knowledge base update
+
+`.docs/okf/playbooks/run-checks.md` and `revise-practice.md` still ask for the deleted Python tests and for trial sessions. The sub-agent noticed the conflict and followed `evals/README.md`. AC-KB covers both files.

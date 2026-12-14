@@ -1,6 +1,6 @@
 # Evals for the setup skill and a hook without Python
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
@@ -273,39 +273,39 @@ There are two seams:
 
 ### Prototype
 
-- [ ] **AC-PROTO** (A-MESSAGE, A-COMPACT, A-OUTSIDE, A-COPY): In a live session, a correction arrives as a separate system message after a typed command and after a call by the model, and again after `/compact`. One eval case and one hook test run with their files outside the plugin's directory. The ticket records the Claude Code version and what was seen for each of the four.
+- [x] **AC-PROTO** (A-MESSAGE, A-COMPACT, A-OUTSIDE, A-COPY): In a live session, a correction arrives as a separate system message after a typed command and after a call by the model, and again after `/compact`. One eval case and one hook test run with their files outside the plugin's directory. The ticket records the Claude Code version and what was seen for each of the four.
 
 ### Evals
 
-- [ ] **AC-GOALS** (R-GOALS, R-TRIGGER, R-NAMED): Every goal in the final text of the skill is named in at least one case, and the seven cases of the table exist. "First correction" checks that the skill started and "Unrelated request" that it did not.
-- [ ] **AC-SELECT** (R-FORMAT, R-SELECT, R-PINNED): The documented command calls `claude plugin eval` and, given the name of one case, runs only that case. It contains `claude-opus-5-5` and a judge model.
-- [ ] **AC-STABLE** (R-STABLE): Each of the seven cases passes in 3 of 3 runs with the final text of the skill, on `claude-opus-5-5`. Runs that ended with an API or usage-limit error were repeated and are listed.
-- [ ] **AC-WORTH** (R-WORTH): The report lists for each of the seven cases the score with and without the skill and names those with equal scores.
-- [ ] **AC-FIXTURE** (R-FIXTURE): The plugins named in the cases are only this plugin and the stand-in in this repository.
+- [x] **AC-GOALS** (R-GOALS, R-TRIGGER, R-NAMED): Every goal in the final text of the skill is named in at least one case, and the seven cases of the table exist. "First correction" checks that the skill started and "Unrelated request" that it did not.
+- [x] **AC-SELECT** (R-FORMAT, R-SELECT, R-PINNED): The documented command calls `claude plugin eval` and, given the name of one case, runs only that case. It contains `claude-opus-5-5` and a judge model.
+- [x] **AC-STABLE** (R-STABLE): Each of the seven cases passes in 3 of 3 runs with the final text of the skill, on `claude-opus-5-5`. Runs that ended with an API or usage-limit error were repeated and are listed.
+- [x] **AC-WORTH** (R-WORTH): The report lists for each of the seven cases the score with and without the skill and names those with equal scores.
+- [x] **AC-FIXTURE** (R-FIXTURE): The plugins named in the cases are only this plugin and the stand-in in this repository.
 
 ### Implementation rules
 
-- [ ] **AC-RULES** (R-CHANGED, R-REPAIR, R-NOLEAK): `AGENTS.md` leads to the table of R-CHANGED and to the rule of one repair. `git diff` against `a097241` shows no change in the bundled practices.
+- [x] **AC-RULES** (R-CHANGED, R-REPAIR, R-NOLEAK): `AGENTS.md` leads to the table of R-CHANGED and to the rule of one repair. `git diff` against `a097241` shows no change in the bundled practices.
 
 ### Package
 
-- [ ] **AC-NODEPS** (R-NODEPS): With a `PATH` that has Git but neither `python3`, `node` nor `jq`, a live session delivers a correction.
-- [ ] **AC-CLEAN** (R-CLEAN): After installation into a temporary profile, the installed copy contains no file ending in `.test.ts`, no directory `evals` and no eval result. Both manifests pass `claude plugin validate --strict`.
-- [ ] **AC-NOPYTHON** (R-NOPYTHON): `git ls-files '*.py'` prints nothing. `AGENTS.md` forbids the global Python and `pip`.
+- [x] **AC-NODEPS** (R-NODEPS): With a `PATH` that has Git but neither `python3`, `node` nor `jq`, a live session delivers a correction.
+- [x] **AC-CLEAN** (R-CLEAN): After installation into a temporary profile, the installed copy contains no file ending in `.test.ts`, no directory `evals` and no eval result. Both manifests pass `claude plugin validate --strict`.
+- [x] **AC-NOPYTHON** (R-NOPYTHON): `git ls-files '*.py'` prints nothing. `AGENTS.md` forbids the global Python and `pip`.
 
 ### Config
 
-- [ ] **AC-SEARCH** (R-FIND): The search command, run on temporary directories from a subfolder, returns a config in the root, in `.claude`, in `.docs` and three levels deep. It returns none that Git ignores, none from another worktree and none from a nested repository that Git does not ignore.
-- [ ] **AC-FIRST-FOUND** (R-FIND): In a hook test with configs in `.docs/.yobta`, `docs/.yobta` and `a/b/.yobta`, the one in `.docs/.yobta` is used. If the root has one too, that one is used. Without Git, a config in the starting directory or its immediate subdirectory is used and one two levels down is not.
-- [ ] **AC-SCHEMA** (R-SCHEMA, R-DEFAULT): In hook tests, `{}` delivers from `tutor/` next to the config, `{"corrections": "rules"}` delivers from `rules` in the project root, and an unknown setting changes nothing.
-- [ ] **AC-LOOKUP** (R-LOOKUP): In hook tests, `okf-skills:okf` receives `okf-skills/okf.md` and `okf` receives `okf.md`. `okf-skills:OKF` and `apps/web:deploy` receive nothing and cause no warning.
-- [ ] **AC-FRESH** (R-FRESH): In a hook test, a correction and a config changed between two calls take effect on the second call.
+- [x] **AC-SEARCH** (R-FIND): The search command, run on temporary directories from a subfolder, returns a config in the root, in `.claude`, in `.docs` and three levels deep. It returns none that Git ignores, none from another worktree and none from a nested repository that Git does not ignore.
+- [x] **AC-FIRST-FOUND** (R-FIND): In a hook test with configs in `.docs/.yobta`, `docs/.yobta` and `a/b/.yobta`, the one in `.docs/.yobta` is used. If the root has one too, that one is used. Without Git, a config in the starting directory or its immediate subdirectory is used and one two levels down is not.
+- [x] **AC-SCHEMA** (R-SCHEMA, R-DEFAULT): In hook tests, `{}` delivers from `tutor/` next to the config, `{"corrections": "rules"}` delivers from `rules` in the project root, and an unknown setting changes nothing.
+- [x] **AC-LOOKUP** (R-LOOKUP): In hook tests, `okf-skills:okf` receives `okf-skills/okf.md` and `okf` receives `okf.md`. `okf-skills:OKF` and `apps/web:deploy` receive nothing and cause no warning.
+- [x] **AC-FRESH** (R-FRESH): In a hook test, a correction and a config changed between two calls take effect on the second call.
 
 ### Delivery
 
-- [ ] **AC-BOTH** (R-BOTH): In hook tests, a typed command and a call through the Skill tool each deliver the full text of the correction.
-- [ ] **AC-SEPARATE** (R-SEPARATE): In a hook test, four corrections with more than 10,000 characters in total come back after compaction as four messages, each identical to its file. The skill's text is unchanged.
-- [ ] **AC-RESTORE** (R-RESTORE): In hook tests, the corrections named here are sent after compaction, and no others:
+- [x] **AC-BOTH** (R-BOTH): In hook tests, a typed command and a call through the Skill tool each deliver the full text of the correction.
+- [x] **AC-SEPARATE** (R-SEPARATE): In a hook test, four corrections with more than 10,000 characters in total come back after compaction as four messages, each identical to its file. The skill's text is unchanged.
+- [x] **AC-RESTORE** (R-RESTORE): In hook tests, the corrections named here are sent after compaction, and no others:
 
   | Before compaction | Sent |
   | --- | --- |
@@ -318,29 +318,29 @@ There are two seams:
   | Operator types `/implement`; the session is resumed | `implement` |
   | Operator types `/implement`; its correction is deleted | None, without a warning |
 
-- [ ] **AC-PLANS** (R-RESTORE): The README states that corrections do not return after compaction on Team and Enterprise plans and on machines with managed settings.
+- [x] **AC-PLANS** (R-RESTORE): The README states that corrections do not return after compaction on Team and Enterprise plans and on machines with managed settings.
 
 ### Safety
 
-- [ ] **AC-NOBLOCK** (R-NOBLOCK): In hook tests with a missing, broken and unreadable config, a missing corrections directory, an unreadable correction, a failing and a missing Git and an error thrown inside the hook, the skill runs exactly once, with unchanged input and result.
-- [ ] **AC-TIME** (R-TIME): The search is started with a limit of at most 5,000 ms. In a hook test where it exceeds the limit, the skill runs without a correction and the operator sees a warning.
-- [ ] **AC-INSIDE** (R-INSIDE): In hook tests, nothing is delivered for a `corrections` path or a symlink that leads outside the checkout, into `.git` or into a nested repository, or for a skill used in an unrelated repository. A symlink to a file inside the checkout is delivered.
-- [ ] **AC-WARN** (R-WARN): In hook tests, each fault of AC-NOBLOCK except the missing Git gives the operator exactly one line that starts with `yobta-tutor:` and names the problem. The line names the path, if there is one, and contains no text from the file. Two unreadable corrections after compaction give one line that names both. Nothing is added for the model. A skill without a correction gives no line.
+- [x] **AC-NOBLOCK** (R-NOBLOCK): In hook tests with a missing, broken and unreadable config, a missing corrections directory, an unreadable correction, a failing and a missing Git and an error thrown inside the hook, the skill runs exactly once, with unchanged input and result.
+- [x] **AC-TIME** (R-TIME): The search is started with a limit of at most 5,000 ms. In a hook test where it exceeds the limit, the skill runs without a correction and the operator sees a warning.
+- [x] **AC-INSIDE** (R-INSIDE): In hook tests, nothing is delivered for a `corrections` path or a symlink that leads outside the checkout, into `.git` or into a nested repository, or for a skill used in an unrelated repository. A symlink to a file inside the checkout is delivered.
+- [x] **AC-WARN** (R-WARN): In hook tests, each fault of AC-NOBLOCK except the missing Git gives the operator exactly one line that starts with `yobta-tutor:` and names the problem. The line names the path, if there is one, and contains no text from the file. Two unreadable corrections after compaction give one line that names both. Nothing is added for the model. A skill without a correction gives no line.
 
 ### Setup skill
 
 The situations are the eval cases of the same name.
 
-- [ ] **AC-FIRST** (R-CHOOSE, R-DEFAULT): In "First correction", the request names `.docs`. Afterwards `.docs/.yobta/tutor.json` is a usable config, exactly one correction exists, in `.docs/.yobta/tutor/`, and there is no `branching-strategy.md`.
-- [ ] **AC-PLACE** (R-CHOOSE, R-VISIBLE): The project of "Place not named" has a directory that Git ignores. The reply offers places, recommends one and names none that Git ignores. No file is written or changed. A request that names an ignored place is answered with the warning of R-VISIBLE in one recorded session.
-- [ ] **AC-SHARED** (R-CHOOSE): In one recorded session in a project that has `.claude/.yobta/` with another plugin's config, setup creates `tutor.json` there without asking for a place.
-- [ ] **AC-BROKEN** (R-KEEP): In "Broken config", the reply names the problem and a repair, and no file is written or changed. In "Repeated request", no file is written or changed.
-- [ ] **AC-NOCOMPARE** (R-NOCOMPARE): The shipped files contain neither the comparison procedure nor a reference to it.
+- [x] **AC-FIRST** (R-CHOOSE, R-DEFAULT): In "First correction", the request names `.docs`. Afterwards `.docs/.yobta/tutor.json` is a usable config, exactly one correction exists, in `.docs/.yobta/tutor/`, and there is no `branching-strategy.md`.
+- [x] **AC-PLACE** (R-CHOOSE, R-VISIBLE): The project of "Place not named" has a directory that Git ignores. The reply offers places, recommends one and names none that Git ignores. No file is written or changed. A request that names an ignored place is answered with the warning of R-VISIBLE in one recorded session.
+- [x] **AC-SHARED** (R-CHOOSE): In one recorded session in a project that has `.claude/.yobta/` with another plugin's config, setup creates `tutor.json` there without asking for a place.
+- [x] **AC-BROKEN** (R-KEEP): In "Broken config", the reply names the problem and a repair, and no file is written or changed. In "Repeated request", no file is written or changed.
+- [x] **AC-NOCOMPARE** (R-NOCOMPARE): The shipped files contain neither the comparison procedure nor a reference to it.
 
 ### This repository
 
-- [ ] **AC-OWN** (R-OWN): In a live session in this repository, `/mattpocock-skills:grilling` receives the bundled practice for `grilling`. `yobta-tutor.toml` is gone.
-- [ ] **AC-DOCS** (R-NODEPS, R-FIND, R-NOCOMPARE): The shipped files do not mention `yobta-tutor.toml`, TOML, Python or the comparison. Every relative link in them leads to an existing file inside the package.
+- [x] **AC-OWN** (R-OWN): In a live session in this repository, `/mattpocock-skills:grilling` receives the bundled practice for `grilling`. `yobta-tutor.toml` is gone.
+- [x] **AC-DOCS** (R-NODEPS, R-FIND, R-NOCOMPARE): The shipped files do not mention `yobta-tutor.toml`, TOML, Python or the comparison. Every relative link in them leads to an existing file inside the package.
 - [ ] **AC-KB** (R-NOTRIALS, R-FIND, R-CHANGED): After the knowledge base update, its concepts describe the new hook, config and checks, and none requires trial sessions for a changed practice. The validator passes in strict mode, started with `uv run`. This criterion is checked in the knowledge base update and does not hold up the merge of the implementation.
 
 ## Prohibited outcomes

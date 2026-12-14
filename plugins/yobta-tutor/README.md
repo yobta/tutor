@@ -18,26 +18,34 @@ cd /path/to/client-project
 claude plugin install yobta-tutor@yobta-tutor --scope project
 ```
 
-Restart Claude Code or run `/reload-plugins` after installing. The hook runs locally with a POSIX shell and Python 3.9 or newer, with no Python packages to install.
+Restart Claude Code or run `/reload-plugins` after installing. The plugin needs Claude Code 2.1.299 or newer. Its hook is a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md), which Claude Code runs itself. Nothing else has to be installed, except Git if the project uses it.
 
 ## Configure the project
 
-Commit `yobta-tutor.toml` to the project root. The setup skill creates it if there is none, or you can write it yourself. It names the directory that holds the corrections, as a path relative to the root. The setting is required. Use `"."` for the root itself.
+The config is a file named `tutor.json` in a directory named `.yobta`. Put that directory anywhere in the project, for example in the root, in `.docs` or in `.claude`, and commit it. An empty object is a complete config.
 
-```toml
-corrections = ".docs/tutor"
+```json
+{}
 ```
+
+The corrections are then in `tutor/` next to the config. To keep them elsewhere, name their directory as a path relative to the project root. `corrections` is the only setting, and any other is ignored.
+
+```json
+{ "corrections": "docs/skill-rules" }
+```
+
+If there are several configs, the one closest to the root counts, and among equally close ones the first by path. A config that Git ignores, or one in another worktree or in a nested repository, is not found. Without Git, the hook looks only in the directory the session was started in and in its immediate subdirectories.
 
 Each correction is one Markdown file whose path follows from the exact skill name.
 
-| Skill name | File inside the configured directory |
+| Skill name | File inside the corrections directory |
 | --- | --- |
 | `okf-skills:okf` | `okf-skills/okf.md` |
 | `okf` | `okf.md` |
 
 Create a file to add a correction, and delete it to retire one. No other step registers it, so a fresh clone, a moved checkout and a second machine work without setup. Edits to the config or a correction take effect the next time the skill is used. Each Git worktree reads its own copies.
 
-The directory and the corrections must be inside the checkout, outside `.git` and outside nested repositories. A symlink works if its target follows the same rules. The hook reads the config with a [bundled TOML parser](hooks/vendor/README.md).
+The directory and the corrections must be inside the checkout, outside `.git` and outside nested repositories. A symlink works if its target follows the same rules. The target of a correction must also be a `.md` file. If you work in a repository unrelated to the one the session was started in, the hook delivers nothing and shows no warning.
 
 ## Use it
 
@@ -45,13 +53,15 @@ Run `/yobta-tutor:setup-tutor-yobta` and describe the behavior to change. For ex
 
 Setup starts with the config.
 
-| `yobta-tutor.toml` | What setup does |
+| `.yobta/tutor.json` | What setup does |
 | --- | --- |
-| Missing | Picks a directory from the project's conventions, creates the config and reports the choice. It asks first only if the project gives conflicting signals. |
-| Usable | Keeps the file as it is and uses its directory. |
+| Missing | Creates it at the place you name, or in a `.yobta` directory the project already has. Otherwise it proposes places, recommends one and writes nothing until you choose. Corrections go into `tutor/` next to it. |
+| Usable | Keeps the file as it is and uses its directory for corrections. |
 | Broken | Names the problem and proposes the smallest repair. It changes no file until you agree, and then repairs only that problem. |
 
-It then writes each correction where the hook looks for it. If it finds a correction elsewhere in the project, it proposes moving it and waits for your answer. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. Repeating a request changes nothing. Each correction works on its own as a single Markdown file. Practices for one vendor can be used without installing another.
+If you name a place that Git ignores, setup says that the config would not be found there and waits for another choice. `.claude` is a possible place, but Claude Code protects it and may ask you before setup writes there.
+
+Setup then writes each correction where the hook looks for it. If it finds a correction elsewhere in the project, it proposes moving it and waits for your answer. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. Repeating a request changes nothing, and a plugin update never changes your corrections.
 
 In a project with Git, setup also offers a branching strategy: one file that tells every agent how work moves through branches, worktrees and merges. It does so when it creates the config, unless the project already has a strategy, and whenever you ask about branching.
 
@@ -61,14 +71,20 @@ In a project with Git, setup also offers a branching strategy: one file that tel
 | Knowledge base update | In its own worktree after the merge | The last commit of the same pull request |
 | A worktree is removed | After the merge | After the pull request is opened |
 
-Setup recommends one and waits. Once you choose, it adapts the text with you, writes `branching-strategy.md` next to the project's other instructions for agents and points to it from `AGENTS.md` or `CLAUDE.md`. It also adds a line to the corrections, creating those that are missing, so that the skills look for the file. The file belongs to the project and states what agents may merge, push and delete without asking. If you decline, setup writes neither the file nor the pointer. A plugin update never changes your corrections. To adopt a strategy in a project that was set up earlier, ask for one.
+Setup recommends one and waits. Once you choose, it adapts the text with you, writes `branching-strategy.md` next to the project's other instructions for agents and points to it from `AGENTS.md` or `CLAUDE.md`. It also adds a line to the corrections, creating those that are missing, so that the skills look for the file. The file belongs to the project and states what agents may merge, push and delete without asking. If you decline, setup writes neither the file nor the pointer.
 
-The hook supplies current instructions on a typed command or a call through the Skill tool. A compacted session reloads previously used rules from the active checkout. `yobta-tutor` stores the names of used skills in its Claude plugin data directory. It never runs a project-provided command. Ordinary skill permissions still apply. If the config or the directory is missing or wrong, or a correction cannot be read, the skill still runs and Claude Code shows a one-line warning that starts with `yobta-tutor:` and says what to fix. With a working config, a skill without a correction gives no warning.
+The hook delivers the correction for a skill when you type its command or the model calls it. The typed command of a skill that runs as a fork gets no correction, because Claude Code does not report it to the hook. The hook never runs a command that the project provides, and the permissions of the skill stay as they are.
 
-After compaction, every correction that can still be read is restored, and one warning names those that cannot. A correction whose file was deleted is skipped without a warning. If `yobta-tutor` cannot store the name of a used skill, its correction still applies, with a warning that it may not be restored after compaction.
+A fault never stops a skill. The skill runs without the correction, and Claude Code shows you a one-line warning that starts with `yobta-tutor:` and names the problem. This happens if the config or the directory is missing or wrong, a correction cannot be read, Git fails, or finding and reading the correction takes longer than five seconds. The warning names the file or directory at fault but never quotes what a file contains, and the model does not receive it. With a working config, a skill without a correction gives no warning.
+
+For compaction, the hook keeps a list of skills in each session. A skill command that you type starts the list anew, and each skill that the model calls after that joins it. Skills that a sub-agent calls do not. After the conversation is compacted, the hook sends the corrections of the listed skills again, each as its own message and with the text that the file has at that moment. A deleted correction is left out without a warning. If others cannot be read, one warning names them all. A command that ships with Claude Code, such as `/compact` or `/simplify`, changes the list only if the project has a correction for it.
+
+On Team and Enterprise plans and on machines with managed settings, corrections do not return after compaction, because Claude Code does not pass that event to installed mods.
+
+The list is still there when you resume the session. Claude Code stores it for the plugin in `~/.claude/plugins/store/`. It consists of the session's ID and the names of the skills, and only the newest 1,000 sessions are kept. If the list cannot be stored, the skill still gets its correction, with a warning that the correction may not return after compaction.
 
 ## Check the result
 
-Run the chosen skill on a representative task. The [comparison procedure](skills/setup-tutor-yobta/evaluation.md) separates delivery, side effects and practical benefit. If behavior is unchanged, check that the plugin is enabled, the file's path matches the exact skill name and the runtime can start. Remove any duplicate legacy injector only after reviewing its other responsibilities.
+Setup ends with a message that names each file it wrote. Run the chosen skill on a representative task. If behavior is unchanged, check that the plugin is enabled and that the file's path matches the exact skill name. Remove any duplicate legacy injector only after reviewing its other responsibilities.
 
-To stop using a correction, remove its project file and start a fresh session. To turn off the plugin for the project, run `claude plugin disable yobta-tutor@yobta-tutor --scope project`. Previously injected text can remain in an open conversation.
+To turn off the plugin for the project, run `claude plugin disable yobta-tutor@yobta-tutor --scope project`. Start a fresh session after that or after deleting a correction, because text that was already delivered can remain in an open conversation.
