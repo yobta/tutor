@@ -69,3 +69,7 @@ In session `fce8c1ff-4f90-4a8e-9484-6b1e8d131357` the operator asked for a strat
 - A project without Git, and one without `AGENTS.md` and `CLAUDE.md`. No session covered them.
 - Whether skills follow the written strategy. Tickets 07 to 09 cover this.
 - How often setup behaves this way. Each case ran once.
+
+### After the final review, 2026-12-14
+
+The review shortened the setup skill's paragraph about the offer and changed lines in both starting points. Session `0d6ac553-e2a8-4b25-bbc0-f389ba7133c2` repeated the first case with the texts of `6630c6e` up to the offer. It showed both starting points with their differences, recommended the local one and wrote neither a strategy nor a pointer. The later steps were not repeated.
