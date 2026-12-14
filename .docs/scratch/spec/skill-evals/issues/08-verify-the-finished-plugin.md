@@ -160,3 +160,7 @@ Three headless sessions with `claude-haiku-4-5` in a throwaway repository gave o
 | Corrections directory with mode 600 | Names the directory |
 | Vendor directory in it with mode 600 | Names the correction |
 | A `git` that answers after 30 seconds | The new line. The whole session took 7 seconds, and the skill ran. |
+
+The eval check `reply-promises-no-comparison` could hardly fail: it rejected 3 of 15 invented promises of a comparison or trial. It now rejects all 15 and accepts 14 invented correct replies. `claude plugin eval` also ran it on two replies that make such a promise, and it failed both.
+
+**AC-STABLE for `first-correction`:** with the new check, the case scored 1.00 in 3 of 3 runs on `claude-opus-5-5`, and no run ended with an error. This replaces the proof from ticket 05. Three runs with a draft of the check scored 1.00 too, and the final check accepts their replies.
