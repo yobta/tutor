@@ -31,7 +31,7 @@ for (const git of ['no repository', 'missing'] as const) {
     expect((await call($, 'okf')).context).toEqual(['from .docs/'])
     project.files = configs('a/b/')
     expect((await call($, 'okf')).context).toBeUndefined()
-    expect(seen).toEqual({ context: [], warnings: [], ran: 3 })
+    expect(seen).toEqual({ context: [], warnings: ['config not found: .yobta/tutor.json in /work'], ran: 3 })
   })
 }
 
