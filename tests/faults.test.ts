@@ -70,5 +70,6 @@ test('a skill without a correction gives no line', async ($, on) => {
 test('a name that cannot have a correction gives no line, even with a broken config', async ($, on) => {
   const seen = open(on, broken({ files: { [CONFIG]: '' } }))
   await type($, 'apps/web:deploy')
-  expect(seen).toEqual({ context: [], warnings: [], ran: 1 })
+  expect(await call($, 'apps/web:deploy')).toEqual({ result: 'skill ran' })
+  expect(seen).toEqual({ context: [], warnings: [], ran: 2 })
 })

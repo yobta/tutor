@@ -22,9 +22,15 @@ export type Project = {
   cwd?: string
   /** Claude Code fails to answer the hook. */
   broken?: true
+  /** Another hook stops commands and compactions. */
+  stopped?: true
+  /** The ID of the session. */
+  session?: string
+  /** What Claude Code keeps for the plugin between sessions, or how it fails to. */
+  store?: Map<string, unknown> | 'read-only' | 'unreadable' | 'stuck'
 }
 
-/** What came out at the other end: the model's side, the operator's side and the skill. */
+/** What came out at the other end: the model's side, the operator's side and the skill or the summary. */
 export type Seen = { context: string[]; warnings: string[]; ran: number }
 
 const exited = (exitCode: number, stdout = '', stderr = '') =>
@@ -81,6 +87,35 @@ const disk = (project: Project) => {
 export const open = (on: any, project: Project, received: unknown[] = []): Seen => {
   const seen: Seen = { context: [], warnings: [], ran: 0 }
 
+  const stored = project.store instanceof Map ? project.store : new Map<string, unknown>()
+
+  on('session.id', () => ({ value: project.session ?? 'this session' }))
+  on('store.get', ($: any, e: any) =>
+    project.store === 'unreadable' ? { deny: 'store.get failed: EACCES' } : { value: stored.get(e.key) })
+  on('store.set', ($: any, e: any) => {
+    if (project.store === 'stuck') return new Promise(() => {})
+    if (typeof project.store === 'string') return { deny: 'store.set failed: EACCES' }
+    stored.set(e.key, JSON.parse(JSON.stringify(e.value)))
+    return { value: undefined }
+  })
+  on('store.delete', ($: any, e: any) => {
+    stored.delete(e.key)
+    return { value: undefined }
+  })
+  on('store.keys', () => ({ value: [...stored.keys()] }))
+  on('command.list', () => ({ value: [
+    { name: 'init', description: '', source: 'builtin' },
+    { name: 'implement', description: '', source: 'user' },
+  ] }))
+  on('session.append', ($: any, e: any, next: any) => {
+    seen.context.push(e.message.content[0].text)
+    return next(e)
+  })
+  on('session.compact', () => {
+    if (project.stopped) return { skip: 'stopped' }
+    seen.ran++
+    return { messages: [{ role: 'user', text: 'summary', toolUses: [] }] }
+  })
   on('session.cwd', () => project.broken ? { deny: 'no session' } : { value: absolute(project.cwd ?? '') })
   on('session.root', () => ({ value: ROOT }))
   on('process.run', ($: any, e: any) => {
@@ -140,6 +175,7 @@ export const open = (on: any, project: Project, received: unknown[] = []): Seen 
     return { value: undefined }
   })
   on('prompt.submit', ($: any, e: any) => {
+    if (project.stopped) return { drop: 'stopped' }
     seen.ran++
     seen.context.push(...(e.context ?? []))
     received.push(e)
@@ -153,9 +189,13 @@ export const open = (on: any, project: Project, received: unknown[] = []): Seen 
   return seen
 }
 
-/** The operator types the command of a skill. */
-export const type = ($: any, name: string) =>
-  $.prompt.submit({ text: '/' + name, command: { name, args: '' }, wait: false, origin: { kind: 'user' } })
+/** The operator types the command of a skill, or another sender gives it. */
+export const type = ($: any, name: string, sender = 'composer') =>
+  $.prompt.submit({ text: '/' + name, command: { name, args: '' }, wait: false, origin: { kind: sender } })
 
 /** The model calls a skill. The answer is what it gets back. */
 export const call = ($: any, name: string) => $.tool.call({ tool: 'Skill', skill: name })
+
+/** The main conversation is compacted. The answer is what stands in its place. */
+export const compact = ($: any, change: object = {}) =>
+  $.session.compact({ trigger: 'manual', messages: [{ role: 'user', text: 'a long task', toolUses: [] }], ...change })
