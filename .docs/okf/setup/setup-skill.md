@@ -4,20 +4,28 @@ title: Setup skill
 description: The plugin's only public skill; turns a plain-language request into project corrections, creates the project config and offers a branching strategy.
 resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/SKILL.md
 tags: [setup, skill]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T14:21:25Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T18:55:08Z" }
 sources:
   - id: readme
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/README.md
     title: Plugin README
-    last_modified: "2026-12-14T13:12:27Z"
+    last_modified: "2026-12-14T18:44:50Z"
   - id: skill
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/SKILL.md
     title: Setup skill
-    last_modified: "2026-12-14T13:12:27Z"
-  - id: evaluation
-    resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/evaluation.md
-    title: Comparison procedure
-    last_modified: "2026-12-13T18:11:01Z"
+    last_modified: "2026-12-14T18:27:10Z"
+  - id: evals-spec
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/spec.md
+    title: Spec for the evals and the mod
+    last_modified: "2026-12-14T18:48:15Z"
+  - id: first-evals
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/05-setup-writes-the-new-config.md
+    title: Ticket on the config and the first evals
+    last_modified: "2026-12-14T18:14:08Z"
+  - id: all-evals
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/06-evals-cover-every-goal.md
+    title: Ticket on the remaining evals
+    last_modified: "2026-12-14T18:27:10Z"
   - id: sessions
     resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/project-config/issues/05-setup-creates-config.md
     title: Setup in real sessions
@@ -60,20 +68,24 @@ The operator runs `/yobta-tutor:setup-tutor-yobta` and describes how a skill sho
 
 1. Works out which skill controls each requested behavior.
 2. Settles the [project config](../runtime/project-config.md) before writing any other file, as shown below.
-3. Searches the project for corrections. For one outside the configured directory, it proposes a move and waits for the answer. A file with another use stays in place, and setup proposes copying only its rules.
+3. Searches the project for corrections. For one outside the corrections directory, it proposes a move and waits for the answer. A file with another use stays in place, and setup proposes copying only its rules.
 4. Takes the rules that fit the request from the [practice library](practice-library.md), or derives them from the request when no practice matches.
 5. Offers a [branching strategy](#the-branching-strategy) if the config was missing or the operator asks about branching.
 6. Writes the smallest [project correction](project-correction.md) for each affected skill at the path that follows from the skill name.
 
 | Config | Setup |
 | --- | --- |
-| Missing | Picks a directory, creates the config and reports the choice. It asks first only if the project's signals conflict. |
+| Missing | Creates `{}` at the place the request names, else in a `.yobta` directory that the project already has, even if only another plugin uses it. If there is neither, it proposes places, recommends one and writes nothing until the operator has chosen. |
 | Usable | Keeps the file as it is. |
 | Broken | Names the problem and the smallest repair, and changes nothing until the operator agrees. |
 
-To pick a directory, setup takes the one that already holds corrections in the right layout, else `tutor` inside the place where the project keeps its instructions for agents, else `.docs/tutor`. It stays outside `.claude/`, where Claude Code guards writes and loads some files by itself.
+The operator chooses the place, because it has to fit the layout of the project.[^evals-spec] Three things limit the choice:
 
-The directory holds corrections alone, because in a shared one an ordinary page such as `triage.md` would be delivered to a skill named `triage`.[^sessions]
+- **Git must not ignore it,** because the hook would not find the config there. Setup reads the ignore rules before it proposes places, and if the operator names an ignored one, it says so and waits. The skill tells it to do so because setup once offered an ignored `.claude` without opening `.gitignore`.[^first-evals]
+- **`.claude` is allowed, but Claude Code protects it.** It may ask the operator before setup writes there, and a session that nobody can answer [refuses the write](../playbooks/observe-a-session.md#watch-out-for).[^first-evals]
+- **The corrections get a directory of their own,** `tutor/` next to the config. In a shared one, an ordinary page such as `triage.md` would be delivered to a skill named `triage`.[^sessions]
+
+Setup ends by naming what it wrote and where. It runs no comparison in the client's project and promises none.[^evals-spec]
 
 Steps, limits and completion checks are defined in `SKILL.md`.[^skill] Its description has to tell an operator when to use the skill, what it changes and what to type.[^spec]
 
@@ -85,7 +97,7 @@ A branching strategy is one file, `branching-strategy.md`, that tells every agen
 | --- | --- |
 | The strategy, next to the project's other instructions for agents | The project owns its way of working, so the [practices](practice-library.md#why-some-rules-read-as-they-do) can stay neutral. |
 | A pointer in `AGENTS.md` or `CLAUDE.md` | An agent that works without a skill receives no practice. |
-| The line that sends a skill to the strategy, in the correction of each installed skill whose practice has it. A missing correction is created. | Without the line, the skill would not look for the file. |
+| The line that sends a skill to the strategy, in the correction of each installed skill whose practice has it. A missing correction is created. | Without the line, the skill would not look for the file. Setup copies it word for word, because a wording of its own tended to name the path of the file, which becomes wrong when the file moves.[^all-evals] |
 
 The starting points leave some reasons out:[^branching]
 
@@ -109,21 +121,20 @@ Vendor files, unrelated rules and hand edits stay as they are, and repeating a r
 
 # Judging the result
 
-Text reaching a skill does not prove that the skill behaves better. The comparison procedure runs the same command in two fresh sessions, with and without the correction, and reports the effect, the side effects and the practical benefit separately.[^evaluation] A different answer alone proves no benefit, and what nobody observed stays unknown.[^spec]
+[Evals](../playbooks/run-checks.md#evals) measure how reliably setup meets the goals in `SKILL.md`. They run on Opus 5.5 in headless sessions.
 
-The offline checks cannot judge what setup does. After changing the skill, run it in real sessions on disposable projects, compare the files before and after, and report every scenario that was not run as unverified.[^sessions]
+What the evals leave open was tried at most in single sessions:
 
-On 2026-12-13 the skill was tried in headless sessions with Claude Code 2.1.346 and Sonnet 5.5. It behaved as described above with a missing, a usable and a broken config, and with corrections in the wrong place. Some cases have not been tried:[^sessions]
+- **Moving a misplaced correction** worked on 2026-12-13 with Sonnet 5.5. A headless session cannot approve a command, so setup could move a file only after `git mv` and `mv` were allowed.[^sessions]
+- **A `.yobta` directory of another plugin in `.claude`** was used without a question, and its other file stayed as it was.[^first-evals]
+- **A repeated request in a project with a strategy** changed no file, but setup asked again whether to keep the strategy.[^strategy-sessions]
 
-- interactive sessions and other models
+Some cases have not been tried:
+
+- interactive sessions
 - a project without Git
-- the repair of a config whose directory lies outside the project
+- the repair of a broken `tutor.json` after the operator agrees
 - a skill whose name has no plugin prefix
-- the comparison of a skill with and without its correction
-
-A headless session cannot approve a command, so setup could move a file only after `git mv` and `mv` were allowed.[^sessions]
-
-On 2026-12-14 the offer of a strategy was tried with Opus 5.5 on disposable Git projects. Setup behaved as described above when the operator chose, refused and repeated a request. Each case ran once, and after the last change to the texts only the offer was tried again. One repeated request changed no file but asked again whether to keep the strategy. A project with neither `AGENTS.md` nor `CLAUDE.md` has not been tried.[^strategy-sessions]
 
 Sub-agents followed each strategy from a spec to the updated knowledge base, and the local one also from a map to its spec. They read the skills and practices from files, and each flow was judged on one run. These cases have not been tried:[^spec-flow][^map-flow][^remote-flow]
 
@@ -133,7 +144,9 @@ Sub-agents followed each strategy from a spec to the updated knowledge base, and
 
 [^readme]: Plugin README
 [^skill]: Setup skill
-[^evaluation]: Comparison procedure
+[^evals-spec]: Spec for the evals and the mod
+[^first-evals]: Ticket on the config and the first evals
+[^all-evals]: Ticket on the remaining evals
 [^sessions]: Setup in real sessions
 [^spec]: Tutor spec
 [^strategies]: Starting points for a branching strategy

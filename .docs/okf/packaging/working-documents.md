@@ -3,7 +3,7 @@ type: Directory Layout
 title: Working documents
 description: Where this repository keeps the documents that it does not ship, when they are deleted, and which defaults of installed skills those places replace.
 tags: [repository, documents]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T14:24:01Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T18:55:08Z" }
 sources:
   - id: move-spec
     resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/dot-docs/spec.md
@@ -12,7 +12,11 @@ sources:
   - id: index
     resource: https://github.com/yobta/tutor/blob/main/AGENTS.md
     title: Project instructions
-    last_modified: "2026-12-14T13:04:21Z"
+    last_modified: "2026-12-14T18:16:44Z"
+  - id: evals-spec
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/spec.md
+    title: Spec for the evals and the mod
+    last_modified: "2026-12-14T18:48:15Z"
   - id: domain
     resource: https://github.com/yobta/tutor/blob/main/.docs/agents/domain.md
     title: Domain docs instructions
@@ -49,6 +53,8 @@ All working documents except the glossary live in one hidden directory, `.docs`,
 | `.docs/adr/` | Design decisions. It is created with the first one.[^domain] |
 | `GLOSSARY.md` in the root | The project's terms. It is created with the first one.[^domain] |
 
+Two more directories in `.docs` hold no documents. `.docs/.yobta/` has the [config](../runtime/project-config.md) of this repository, and `.docs/tutor/` is kept empty on purpose.[^evals-spec]
+
 # Finished specs and maps are deleted
 
 The tree holds only live documents. Once the knowledge base has taken over what still applies in a finished spec, the spec's folder is deleted. A map that led to a spec is deleted in the branch of that spec, and any other finished map is treated like a spec. Git history keeps the files, and sources in this knowledge base name them by commit. The branching strategy says which branch deletes the folder,[^strategy] and the issue tracker instructions give the steps.[^tracker]
@@ -77,6 +83,7 @@ The paths under "Places" replace those defaults. The project instructions list t
 
 [^move-spec]: Docs move spec
 [^index]: Project instructions
+[^evals-spec]: Spec for the evals and the mod
 [^domain]: Domain docs instructions
 [^tracker]: Issue tracker instructions
 [^strategy]: Branching strategy of this repository

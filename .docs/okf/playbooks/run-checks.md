@@ -1,62 +1,86 @@
 ---
 type: Playbook
-title: Run the offline checks
-description: How to run the repository's test suite and what it covers.
-resource: https://github.com/yobta/tutor/blob/main/tests/verify.py
-tags: [testing]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T14:21:25Z" }
+title: Run the checks
+description: Where the evals, the hook tests and the package validation are, why they are built that way, what they cannot show, and how to validate this knowledge base.
+resource: https://github.com/yobta/tutor/blob/main/evals/README.md
+tags: [testing, evals]
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T18:55:08Z" }
 sources:
-  - id: evaluation
-    resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/evaluation.md
-    title: Comparison procedure
-    last_modified: "2026-12-13T18:11:01Z"
-  - id: move-spec
-    resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/dot-docs/spec.md
-    title: Docs move spec
-    last_modified: "2026-12-13T18:22:09Z"
-  - id: config-spec
-    resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/project-config/spec.md
-    title: Project config spec
-    last_modified: "2026-12-13T19:11:37Z"
-  - id: checks
-    resource: https://github.com/yobta/tutor/blob/main/tests/verify.py
-    title: Offline checks
-    last_modified: "2026-12-14T13:11:36Z"
+  - id: evals-readme
+    resource: https://github.com/yobta/tutor/blob/main/evals/README.md
+    title: Evals and hook tests
+    last_modified: "2026-12-14T18:16:44Z"
+  - id: agents
+    resource: https://github.com/yobta/tutor/blob/main/AGENTS.md
+    title: Project instructions
+    last_modified: "2026-12-14T18:16:44Z"
+  - id: evals-spec
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/spec.md
+    title: Spec for the evals and the mod
+    last_modified: "2026-12-14T18:48:15Z"
+  - id: faults
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/03-faults-never-cost-a-skill.md
+    title: Ticket on faults
+    last_modified: "2026-12-14T18:01:06Z"
+  - id: first-evals
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/05-setup-writes-the-new-config.md
+    title: Ticket on the config and the first evals
+    last_modified: "2026-12-14T18:14:08Z"
+  - id: all-evals
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/06-evals-cover-every-goal.md
+    title: Ticket on the remaining evals
+    last_modified: "2026-12-14T18:27:10Z"
 ---
 
 # Steps
 
-Run from the repository root, with the Claude Code CLI on `PATH`:
+1. Look up your change in the table of [`evals/README.md`](https://github.com/yobta/tutor/blob/main/evals/README.md#which-checks-a-change-needs). It names the few checks the change needs. Run those and no others.[^agents]
+2. Run them with the commands in the same file. It also says how to read a result, when to repeat a run, when to stop repairing and how to write a new case.[^evals-readme]
+
+A changed practice and a release need no check.[^evals-readme]
+
+# Evals
+
+The evals measure whether the [setup skill](../setup/setup-skill.md) meets its goals. Every skill the plugin ships needs evals, and the bundled practices get none. The operator decided both.[^evals-spec]
+
+- **A goal counts as met only in three of three runs.** An unstable result is a failure, so that unstable wording gets fixed. Three runs cannot prove stability: a goal that is met in 80% of sessions still passes about half the time. The operator accepts this in exchange for speed.[^evals-spec]
+- **The vendor plugin in the cases is a stand-in.** A new release of somebody else's skill therefore cannot break a case.[^evals-spec] In the recorded runs, the vendor plugin installed on the machine did not appear in the sessions.[^first-evals]
+- **The judge is `claude-haiku-4-5`.** `claude-sonnet-5` rejected a correct reply in three votes out of three.[^first-evals]
+- **`--case` takes a name or a simple pattern.** `{a,b}` finds nothing.[^first-evals]
+- **The reply of a failed run** is the `evidence` of a judge in `cases[].arms.with[]` of `aggregate-result.json`.[^first-evals] For a case without a judge, use `--keep-temp`.
+- **The skill under test gets no shell,** only the tools to read, write and edit files.[^evals-spec]
+
+On 2026-12-14 every goal of the skill had a check in at least one of the nine cases, and each case passed in 3 of 3 runs. `repeated-request` and `unrelated-request` scored the same without the skill, because they check that something does not happen.[^all-evals] These steps of the skill are not goals and have no case: proposing practices when the operator gives no goal, moving a misplaced correction, flagging a correction that another hook already injects, and the answer for a skill name that the hook cannot serve.[^all-evals]
+
+# Hook tests
+
+The tests fire an event of the [hook](../runtime/injection-hook.md) and check what the model receives, what the operator sees and whether the skill ran. They do not look at how the result came about.[^evals-spec]
+
+`tests/project.ts` answers for Claude Code, Git and the disk, so the tests do not prove that the real ones behave that way. Its answers follow what was seen with Claude Code 2.1.346.[^faults] If a change relies on other behavior, [watch a live session](observe-a-session.md) first. After a change of the search command, repeat the check on real directories that [project config](../runtime/project-config.md#how-it-is-found) describes.
+
+Tests of locales, named pipes, deep nesting and literal sentences in Markdown are missing on purpose.[^evals-spec]
+
+# What no check covers
+
+- **The text of a practice.** Nothing notices a practice that is missing, has a link or lacks the line about the branching strategy.
+- **Links in shipped files.** They must stay inside the package.
+- **Claude Code 2.1.299,** the oldest version the plugin promises. See the [injection hook](../runtime/injection-hook.md#what-to-know-before-changing-it).
+
+Whoever changes one of these files reads it with that in mind.
+
+# This knowledge base
+
+The validator of the `okf-skills` plugin is written in Python, and this project never uses a global Python.[^agents] Run the validator with `uv run`:
 
 ```sh
-/usr/bin/python3 tests/verify.py
+uv run <directory of the okf-skills plugin>/skills/validate/scripts/okf_validate.py .docs/okf --strict
 ```
 
-Plain `python3` fails in this repository when asdf provides it, because `.tool-versions` pins no Python.[^move-spec] Any Python 3.9 or newer works.[^checks]
+The skill `/okf-skills:validate .docs/okf --strict` does the same. If `uv` is missing, the skill falls back to installing packages with the global `pip`. That is forbidden here, so install `uv` instead.[^evals-spec]
 
-# What it covers
-
-| Group | Checks |
-| --- | --- |
-| `Package` | Expected practices exist and stand alone; each of them except `grilling` has the line about the project's branching strategy under Pre; the setup skill links to both starting points for a strategy; links in shipped files resolve and stay inside the package; both manifests validate in strict mode; the bundled parser's license is shipped; the plugin installs into a temporary profile with exactly one skill and three hook events. |
-| `Hook` | Delivery on every event, every warning, restore after compaction, parallel calls, a damaged plugin or Python, locales, path safety, and separation between projects, worktrees and sessions. |
-
-Every hook test that sends an event does so through one helper, `respond()`. The helper runs the registered command and checks that the command exits 0, prints nothing or one complete JSON object without blocking fields, and leaves the project unchanged.[^checks]
-
-The install check uses a temporary home directory, so your own Claude Code profile is untouched.[^checks]
-
-# Adding a test
-
-A good test sees what Claude Code sees. It runs the registered command with an event on standard input, then checks the exit code, the output and the project's files. It does not import the hook's functions. Package tests drive the Claude Code CLI in a temporary profile.[^config-spec]
-
-- Send the event through `respond()`, so that the new test also checks that the hook does no harm.
-- Give every failure the hook can meet a test that checks both the delivered text and the warning.[^config-spec]
-
-# What it does not cover
-
-The checks show that the right text is delivered. Whether a skill then behaves better needs the comparison procedure.[^evaluation] How to try a practice or a whole flow is described in [Revise a practice](revise-practice.md#trying-a-text-in-sessions). They do not validate this bundle either; use `/okf-skills:validate .docs/okf --strict` for that.
-
-[^evaluation]: Comparison procedure
-[^move-spec]: Docs move spec
-[^config-spec]: Project config spec
-[^checks]: Offline checks
+[^evals-readme]: Evals and hook tests
+[^agents]: Project instructions
+[^evals-spec]: Spec for the evals and the mod
+[^faults]: Ticket on faults
+[^first-evals]: Ticket on the config and the first evals
+[^all-evals]: Ticket on the remaining evals
