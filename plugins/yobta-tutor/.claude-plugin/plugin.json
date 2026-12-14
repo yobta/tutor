@@ -4,5 +4,6 @@
   "description": "Set up and apply project-specific instructions for installed Claude Code skills.",
   "author": {
     "name": "yobta"
-  }
+  },
+  "engines": { "claude-code": ">=2.1.299" }
 }
