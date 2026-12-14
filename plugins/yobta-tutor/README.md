@@ -45,7 +45,7 @@ Each correction is one Markdown file whose path follows from the exact skill nam
 
 Create a file to add a correction, and delete it to retire one. No other step registers it, so a fresh clone, a moved checkout and a second machine work without setup. Edits to the config or a correction take effect the next time the skill is used. Each Git worktree reads its own copies.
 
-The directory and the corrections must be inside the checkout, outside `.git` and outside nested repositories. A symlink works if its target follows the same rules.
+The directory and the corrections must be inside the checkout, outside `.git` and outside nested repositories. A symlink works if its target follows the same rules. The target of a correction must also be a `.md` file. If you work in a repository unrelated to the one the session was started in, the hook delivers nothing and shows no warning.
 
 ## Use it
 
@@ -71,7 +71,9 @@ In a project with Git, setup also offers a branching strategy: one file that tel
 
 Setup recommends one and waits. Once you choose, it adapts the text with you, writes `branching-strategy.md` next to the project's other instructions for agents and points to it from `AGENTS.md` or `CLAUDE.md`. It also adds a line to the corrections, creating those that are missing, so that the skills look for the file. The file belongs to the project and states what agents may merge, push and delete without asking. If you decline, setup writes neither the file nor the pointer. A plugin update never changes your corrections. To adopt a strategy in a project that was set up earlier, ask for one.
 
-The hook supplies current instructions on a typed command or a call through the Skill tool. A compacted session reloads previously used rules from the active checkout. `yobta-tutor` stores the names of used skills in its Claude plugin data directory. It never runs a project-provided command. Ordinary skill permissions still apply. If the config or the directory is missing or wrong, or a correction cannot be read, the skill still runs and Claude Code shows a one-line warning that starts with `yobta-tutor:` and says what to fix. With a working config, a skill without a correction gives no warning.
+The hook supplies current instructions on a typed command or a call through the Skill tool. A compacted session reloads previously used rules from the active checkout. `yobta-tutor` stores the names of used skills in its Claude plugin data directory. It never runs a project-provided command. Ordinary skill permissions still apply.
+
+A fault never stops a skill. The skill runs without the correction, and Claude Code shows you a one-line warning that starts with `yobta-tutor:` and names the problem. This happens if the config or the directory is missing or wrong, a correction cannot be read, or Git fails or takes longer than five seconds. The warning names the file or directory at fault but never quotes what a file contains, and the model does not receive it. With a working config, a skill without a correction gives no warning.
 
 After compaction, every correction that can still be read is restored, and one warning names those that cannot. A correction whose file was deleted is skipped without a warning. If `yobta-tutor` cannot store the name of a used skill, its correction still applies, with a warning that it may not be restored after compaction.
 
