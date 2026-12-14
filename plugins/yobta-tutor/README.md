@@ -45,13 +45,15 @@ Run `/yobta-tutor:setup-tutor-yobta` and describe the behavior to change. For ex
 
 Setup starts with the config.
 
-| `yobta-tutor.toml` | What setup does |
+| `.yobta/tutor.json` | What setup does |
 | --- | --- |
-| Missing | Picks a directory from the project's conventions, creates the config and reports the choice. It asks first only if the project gives conflicting signals. |
-| Usable | Keeps the file as it is and uses its directory. |
+| Missing | Creates it at the place you name, or in a `.yobta` directory the project already has. Otherwise it proposes places, recommends one and writes nothing until you choose. Corrections go into `tutor/` next to it. |
+| Usable | Keeps the file as it is and uses its directory for corrections. |
 | Broken | Names the problem and proposes the smallest repair. It changes no file until you agree, and then repairs only that problem. |
 
-It then writes each correction where the hook looks for it. If it finds a correction elsewhere in the project, it proposes moving it and waits for your answer. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. Repeating a request changes nothing. Each correction works on its own as a single Markdown file. Practices for one vendor can be used without installing another.
+In a project with Git, any place in the checkout works unless Git ignores it. If you name an ignored one, setup says that the config would not be found there and waits for another choice. `.claude` works too, but Claude Code protects it and may ask you before setup writes there.
+
+Setup then writes each correction where the hook looks for it. If it finds a correction elsewhere in the project, it proposes moving it and waits for your answer. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. Repeating a request changes nothing. Each correction works on its own as a single Markdown file. Practices for one vendor can be used without installing another.
 
 In a project with Git, setup also offers a branching strategy: one file that tells every agent how work moves through branches, worktrees and merges. It does so when it creates the config, unless the project already has a strategy, and whenever you ask about branching.
 
@@ -69,6 +71,6 @@ After compaction, every correction that can still be read is restored, and one w
 
 ## Check the result
 
-Run the chosen skill on a representative task. The [comparison procedure](skills/setup-tutor-yobta/evaluation.md) separates delivery, side effects and practical benefit. If behavior is unchanged, check that the plugin is enabled, the file's path matches the exact skill name and the runtime can start. Remove any duplicate legacy injector only after reviewing its other responsibilities.
+Setup ends with a message that names each file it wrote. Run the chosen skill on a representative task. If behavior is unchanged, check that the plugin is enabled and that the file's path matches the exact skill name. Remove any duplicate legacy injector only after reviewing its other responsibilities.
 
 To stop using a correction, remove its project file and start a fresh session. To turn off the plugin for the project, run `claude plugin disable yobta-tutor@yobta-tutor --scope project`. Previously injected text can remain in an open conversation.

@@ -1,0 +1,41 @@
+# Checks
+
+These checks show whether the plugin works. Clients do not get them.
+
+## Evals
+
+An eval gives the setup skill a request that a user would type and checks the resulting files and the reply. The cases are in `cases/`, in the [format of `claude plugin eval`](https://code.claude.com/docs/en/plugin-evals.md). The `description` in a case's `prompt.md` names the situation and the goals that the case checks.
+
+Run this command in the root of the repository. It runs one case, here `first-correction`. For another case, put the name of its directory in both places:
+
+```sh
+claude plugin eval . --eval-dir evals/cases --case first-correction \
+  --model claude-opus-5-5 --judge-model claude-haiku-4-5 \
+  --runs 3 --concurrency 3 --ablation none \
+  --scaffold --no-publish --output-dir evals/results/first-correction \
+  --allow-tools Write Edit
+```
+
+- **Passed** means a score of 1.00, so every check held in all three runs. Anything less is a failure, even if only one run of three missed it.
+- **A run that ended with an API or usage-limit error** says nothing about the skill. Run the case again. The error is in the output and in `cases[].arms.with[].error` of `aggregate-result.json`.
+- **A new case** is also run once without the plugin, to see whether the skill adds anything: use `--runs 1` and leave out `--ablation none`. Equal scores are worth a note and are no failure.
+- **While you work on a case**, `--runs 1` is enough. `--keep-temp` keeps the transcript and the files of the run.
+- **Trust:** `claude plugin eval` runs the plugin and the scaffold scripts as you. In a checkout that Claude Code does not trust yet, it asks first. Without a terminal it refuses instead.
+
+### Parts
+
+| Path | Content |
+| --- | --- |
+| `cases/<case>/prompt.md` | Situation, goals, limits and the request |
+| `cases/<case>/scaffold.sh` | What the case adds to the project of `project.sh` |
+| `cases/<case>/graders/` | One check per file |
+| `project.sh` | The small project that every case starts from |
+| `plugins/mattpocock-skills/` | Stand-in for the vendor plugin of the same name, so that no case depends on an installed one |
+
+The stand-in is outside `cases/`, because `claude plugin eval` accepts a plugin inside its eval directory only in the directory of a single case.
+
+### Writing a check
+
+- A check must be able to fail. Try it on a wrong result before you trust it.
+- Check files and tool calls by rule, and use a judge only for what the reply says. `files` and `file_exists` see only files that Claude created. For "nothing is changed", allow 0 calls of `Write` and `Edit`.
+- A judge gets nothing but the reply and the rubric, so put the facts it needs into the rubric. It can also reject a correct reply. Read the reply before you blame the skill.

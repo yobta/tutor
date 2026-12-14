@@ -12,13 +12,13 @@ description: >-
 ## Pre
 
 - Read the request, project instructions and installed skills. Identify which skill controls each requested behavior. If the operator supplied no goal, propose practices that fit the project.
-- Read the config, `yobta-tutor.toml` in the root of the active checkout, or without Git in the directory the session was started in. Its `corrections` setting is the path, relative to that root, of the directory that holds the corrections. Settle the config before writing any other file:
+- Read the config, `tutor.json` in a `.yobta` directory anywhere in the active checkout. If there are several, the one closest to the root counts, and among equally close ones the first by path. It is a JSON object with one optional setting, `corrections`: the path, relative to the root, of the directory that holds the corrections. Without it they are in `tutor/` next to the config. The hook finds no config that Git ignores, and none in another worktree or a nested repository. Without Git it looks only in the directory the session was started in and in that directory's immediate subdirectories. Settle the config before writing any other file:
 
   | Config | What to do |
   | --- | --- |
-  | Missing | Pick a directory for corrections alone: the one that already holds them at the paths below, else `tutor` inside the place where the project keeps its instructions for agents, else `.docs/tutor`. Stay outside `.claude/`, where Claude Code guards writes and loads some files by itself. Create the config with this one setting and report the choice. If the project's signals conflict, first ask which directory to use. |
+  | Missing | Create `tutor.json` with the content `{}` in a `.yobta` directory where the hook finds it: at the place the request names, else in the `.yobta` directory the project already has, even if only another plugin uses it. Choose among several as above. If there is neither, read the project's ignore rules, propose places that Git does not ignore, recommend one, and write nothing until the operator has chosen. Suitable places are the root, the directory with the project's instructions for agents and `.claude`. If the operator names a place where the hook would not find the config, say so and wait for another choice. |
   | Usable | Keep the file as it is. A directory that does not exist yet is created with its first correction. |
-  | Broken: invalid TOML, or `corrections` is absent or is not the path of a directory inside the project | Name the problem and the smallest edit that repairs it. Leave every file untouched until the operator agrees. Then make only that edit and continue with the request. |
+  | Broken: invalid JSON, not an object, or `corrections` is not the path of a directory inside the project | Name the problem and the smallest edit that repairs it. Leave every file untouched until the operator agrees. Then make only that edit and continue with the request. |
 
 - Inspect existing hooks, and search the whole project for correction files. Verify each match by reading the file; a vendor's own skill file is never a correction. Check for shared files and flag duplicate injection. Ask only if an unresolved choice affects the result.
 - For each correction outside the configured directory, propose moving it to the path that follows from its skill name, and move it once the operator agrees. A file that is also linked, loaded or meant for people stays in place: propose copying only its rules for the skill. Until the operator answers, write no correction for that skill.
@@ -61,7 +61,7 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 
 ## Post
 
-- The project has a usable config, and the operator knows which directory it names.
+- The project has a usable config, and the operator knows where the corrections are.
 - Each affected skill has a self-contained, link-free correction at the path that follows from its name.
 - Setup changes only what the operator requested. Repeating the same request leaves the project unchanged.
-- The [comparison](evaluation.md) reports the observed effect, side effects and practical benefit. Unverified outcomes are explicit.
+- The closing message states what setup wrote and where.
