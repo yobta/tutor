@@ -10,7 +10,7 @@ At the same time, important rules are missing or too weak. In the session that l
 
 ## Solution
 
-Each practice covers one part of the work and says only what its skill would not do without it. The four files are replaced with the texts below, 78 rules in total. A rule disappears only if its meaning demonstrably lives elsewhere. The one rule dropped on purpose is named under "Rules that moved out".
+Each practice covers one part of the work and says only what its skill would not do without it. The four files are replaced with the texts below, 80 rules in total. A rule disappears only if its meaning demonstrably lives elsewhere. The one rule dropped on purpose is named under "Rules that moved out".
 
 | Practice | Responsible for | Where a gap goes |
 | --- | --- | --- |
@@ -135,11 +135,12 @@ For each need, the operator has confirmed the expected behavior in concrete case
 
 ### Achieve
 
+- The map is created only after the operator confirms the summary of its destination, scope and open questions.
 - Before investigating, the LLM names the decision the evidence could change.
 - When a workflow is unclear, the LLM observes it or traces a real case in the records.
 - The LLM establishes the purpose of any workaround it observes.
 - The LLM checks numbers against representative measurements and reused solutions against local conditions.
-- Each research brief states that decision, these evidence checks and the publishing ban below, because the sub-agent does not receive this contract.
+- Each research brief states that decision, the three evidence rules above and the publishing ban below, because the sub-agent does not receive this contract.
 - Each decision names what users need to achieve, preserve or prevent, and rests on a comparison of alternatives against the same goals and constraints, in normal and exceptional cases.
 - When a recorded case disproves an assumption behind a settled decision, the LLM reopens that decision.
 - If feedback changes expected behavior, the LLM replays the affected case with the operator on the revised prototype.
@@ -232,7 +233,8 @@ An implementer and a reviewer independently derive the same in-scope behavior fr
 
 ### Maintain
 
-- Each constraint that several tickets share is named in every ticket whose work could violate it, even if it is checked last.
+- Each ticket names the exceptions and quality limits that apply to it.
+- Each shared constraint is cited in every ticket it affects, or stated in full when there is no spec, even if it is checked last.
 - Each gap that the operator leaves open or that surfaces after the first ticket is written is flagged, and the tickets it affects are held as not ready until it is resolved in the spec, or with the operator when there is no spec.
 
 ### Avoid
@@ -272,7 +274,7 @@ These old rules have no line of their own in the new text of their practice. "In
 | `to-tickets` | Read the spec | Installed skill: gather context |
 | `to-tickets` | State the outcome, list blockers and checkboxes, one ticket per slice, blockers first | Installed skill: the ticket template and publishing order |
 | `to-tickets` | Independent tickets never block one another | New text: the blocked ticket names the result it waits for |
-| `to-tickets` | Repeat conditions, assumptions, exceptions and quality limits | New text: cite the requirements, assumptions and expectations, or state them in full without a spec |
+| `to-tickets` | Repeat conditions and assumptions | New text: cite the requirements, assumptions and expectations, or state them in full without a spec |
 | `to-tickets` | Failure signal: all tickets pass but a requirement is violated | New text: together the tickets satisfy every requirement |
 
 ### Why the file ban names the actor
@@ -346,6 +348,7 @@ It also relies on one expectation of the operator: reading the new texts of `way
 
 - **Rules restored during implementation.** An independent review of every old rule found 20 that the first version of these texts had weakened. The operator left the decision to the implementer, who restored them here, so the texts differ from the version reviewed with the operator.
 - **Changes after the first sessions.** The file ban names its exception. The consumers of a change and their checks are part of the confirmed summary again, because a session with the earlier text left some checks out. `to-tickets` again has its own line for shared constraints, because its session left two of them out. It also tells the agent to ask before it writes any ticket, because three sessions published first and asked afterwards. `to-spec` again has separate lines for the need behind a requirement, for its exceptions and for the requirement a criterion checks, because its sessions followed the merged lines only in part.
+- **Changes after the three-run comparison.** `to-tickets` has its own line again for exceptions and quality limits, and its line for shared constraints is close to the old wording again, because all three sessions with the earlier text left a shared constraint out of a ticket it affects, and two of them also left out a quality limit. `wayfinder` creates the map only after the operator confirms the summary. Sessions with the old and the new text both wrote the map after one round of questions, before that confirmation. Its line about research briefs now says which rules a brief must state, because the briefs carried only some of them.
 - **Changes to two criteria.** "No worse than before" now says what happens when single runs differ, written down before the result of any extra run was known. "Works without a spec" now allows a ticket to cite another spec of the project: a session cited a closed one for rules that already applied, and the criterion had meant only a spec for the same work.
 - **Changes since the draft of `grilling` shown in the interview.** The duty to show trade-offs before a choice had been lost, so it is back. The summary also names what remains open. The agent returns to a calling skill only if that skill still has work to do, because `grill-with-docs` has none.
 - **Change in `wayfinder`.** The interview left the comparison of alternatives and the exceptional cases to `grilling`. A session on a research or prototype ticket may never call `grilling`, so `wayfinder` keeps one line for both.
