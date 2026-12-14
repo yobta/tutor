@@ -30,8 +30,21 @@ class Package(unittest.TestCase):
         supplied = {str(p.relative_to(library)) for p in paths}
         wanted = {"mattpocock-skills/" + name + ".md" for name in
                   ("grilling", "wayfinder", "to-spec", "to-tickets", "implement",
-                   "implement-spec", "code-review")}
+                   "implement-spec", "code-review", "domain-modeling")}
         self.assertLessEqual(wanted | {"okf-skills/okf.md"}, supplied)
+
+    def test_practices_find_the_branching_strategy(self):
+        line = ("- Find the project's branching strategy. "
+                "If there is one, follow it throughout the work.")
+        library = SETUP / "practices"
+        for name in ("mattpocock-skills/wayfinder", "mattpocock-skills/to-spec",
+                     "mattpocock-skills/to-tickets", "mattpocock-skills/implement",
+                     "mattpocock-skills/implement-spec", "mattpocock-skills/code-review",
+                     "mattpocock-skills/domain-modeling", "okf-skills/okf"):
+            with self.subTest(practice=name):
+                self.assertIn(line, (library / f"{name}.md").read_text().splitlines())
+        grilling = (library / "mattpocock-skills/grilling.md").read_text()
+        self.assertNotIn("branching strategy", grilling)
 
     def test_project_practices_are_self_contained(self):
         # The injected document travels alone. Even a link valid in the package is a defect.
