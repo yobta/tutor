@@ -1,33 +1,54 @@
 ---
 type: Playbook
 title: Release Tutor
-description: Order of steps for publishing a new version of the plugin.
+description: Steps for publishing a new version of the plugin, checking that it arrives and rolling it back.
 tags: [release, packaging]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-13T19:06:55Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:58:45Z" }
 sources:
   - id: spec
-    resource: https://github.com/yobta/tutor/blob/main/.docs/scratch/spec/tutor/spec.md
+    resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/tutor/spec.md
     title: Tutor spec
     last_modified: "2026-12-13T18:40:28Z"
+  - id: rename
+    resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/project-config/issues/01-rename-plugin.md
+    title: Ticket that renamed the plugin
+    last_modified: "2026-12-13T19:11:37Z"
+  - id: checks
+    resource: https://github.com/yobta/tutor/blob/main/tests/verify.py
+    title: Offline checks
+    last_modified: "2026-12-14T12:44:13Z"
 ---
 
 # Steps
 
-The Tutor spec holds the full release procedure and the version policy. The policy takes effect with the first public release; until then, versions such as 0.0.2 follow no rule.[^spec] In outline:
+1. Classify each change as a patch, a minor or a major change under the [version policy](../packaging/tutor-plugin.md#version-policy). The highest level decides the release. Until the first public release the policy does not apply, and the number promises nothing.
+2. Change the version in `plugins/yobta-tutor/.claude-plugin/plugin.json`, the only place it is kept. Write down the changes that users will notice and any migration they need.
+3. [Run the offline checks](run-checks.md). They validate the marketplace and the packaged plugin. Do not release with a broken link in a shipped file, a link inside a practice, or a public skill other than the setup skill.
+4. Try the candidate in a disposable Claude Code profile. Temporary directories in `HOME` and `CLAUDE_CONFIG_DIR` give you one, as the install check does.[^checks]
+   - The installed version and the list of commands are the expected ones.
+   - A client's correction is the same before and after the upgrade. For the first release there is nothing to upgrade, so a fresh install is the baseline.
+5. Publish the reviewed revision of this repository, tag that same revision `v<version>` and provide the release notes. The tag keeps each earlier version reproducible.
+6. Install the published version in a client repository:
 
-1. Decide whether the change is a patch, a minor or a major release, using the highest level that applies.
-2. Change the version in `plugins/yobta-tutor/.claude-plugin/plugin.json`, the [only place it is kept](../packaging/tutor-plugin.md). Write down the user-visible changes and any migration.
-3. [Run the offline checks](run-checks.md).
-4. Try the candidate in a disposable Claude Code profile, and compare a client's correction before and after the upgrade.
-5. Publish the reviewed revision, tag it `v<version>` and provide release notes.
-6. Confirm that an installed copy receives the update.
+   ```sh
+   claude plugin marketplace add yobta/tutor
+   claude plugin install yobta-tutor@yobta-tutor --scope project
+   ```
+
+7. With background updates enabled, [confirm that an installed copy receives the new version](https://code.claude.com/docs/en/plugins/install#keep-plugins-updated) after a reload or at the next launch.
+
+The steps were planned for the first release.[^spec] As of 2026-12-14 there has been none, so nobody has tried steps 5 to 7.
+
+# Roll back
+
+Release a corrected version with a higher number that restores the earlier compatible behavior.[^spec]
 
 # Watch out for
 
-- An installation from a local directory reads the working tree, so it cannot show that hosted updates work.
-- Third-party marketplaces update in the background only after a user or an administrator enables it.
-- To roll back, release a higher version that restores the earlier behavior.
-
-All three come from the Tutor spec.[^spec]
+- Installing from a local directory puts a copy in the profile,[^checks] but Claude Code reads the plugin from the working tree. Such an installation therefore cannot show that published updates arrive.[^spec] It also breaks when the plugin's directory moves: uninstall the plugin before the move and install it again afterwards.[^rename]
+- Third-party marketplaces update in the background only after a user or an administrator [enables it](https://code.claude.com/docs/en/plugins/host-marketplace#keep-users-up-to-date).[^spec]
+- Publishing in Anthropic's public directory is a separate step. It needs a decision about the license and has its own submission checks.[^spec]
 
 [^spec]: Tutor spec
+[^rename]: Ticket that renamed the plugin
+[^checks]: Offline checks

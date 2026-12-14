@@ -67,15 +67,14 @@ class Package(unittest.TestCase):
                 self.assertNotRegex(content, references)
 
     def test_links_survive_install(self):
-        for source in [*PLUGIN.rglob("*.md"), ROOT / ".docs/scratch/spec/tutor/spec.md"]:
+        for source in PLUGIN.rglob("*.md"):
             for link in re.findall(r"\]\(([^)]+)\)", source.read_text()):
                 if link.startswith("https://"):
                     continue
                 target, _, anchor = link.partition("#")
                 file = (source.parent / target).resolve()
                 self.assertTrue(file.is_file(), (source, link))
-                if PLUGIN in source.parents:
-                    self.assertIn(PLUGIN, file.parents, link)
+                self.assertIn(PLUGIN, file.parents, link)
                 if anchor:
                     titles = re.findall(r"^#+ (.+)$", file.read_text(), re.M)
                     self.assertIn(anchor, [title.lower().replace(" ", "-") for title in titles])

@@ -3,7 +3,7 @@ type: Playbook
 title: Find out why a correction has no effect
 description: Steps to tell a correction that never arrives from one the model does not follow.
 tags: [troubleshooting, hooks]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-13T19:06:55Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:50:03Z" }
 sources:
   - id: readme
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/README.md
@@ -13,6 +13,10 @@ sources:
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/inject.py
     title: Hook implementation
     last_modified: "2026-12-13T19:05:24Z"
+  - id: sessions-seen
+    resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/project-config/issues/02-harmless-hook.md
+    title: Observed hook warnings
+    last_modified: "2026-12-13T19:07:52Z"
   - id: evaluation
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/evaluation.md
     title: Comparison procedure
@@ -25,7 +29,7 @@ A skill behaves as if its [project correction](../setup/project-correction.md) d
 
 # Steps
 
-1. Look for a line that starts with `yobta-tutor:` on the screen. It names the problem and the file to fix; the [injection hook](../runtime/injection-hook.md) lists every warning. A warning that the hook could not run usually means that Python is missing, older than 3.9 or failing.[^readme]
+1. Look for a line that contains `yobta-tutor:` on the screen. Claude Code puts the name of the event in front of it, as in `PreToolUse:Skill says: yobta-tutor: …`.[^sessions-seen] The line names the problem and, where one is at fault, the file or directory to fix; the [injection hook](../runtime/injection-hook.md) lists every warning. A warning that the hook could not run usually means that Python is missing, older than 3.9 or failing.[^readme]
 2. With no warning, check that the plugin is enabled for this project. After installing it, restart Claude Code or run `/reload-plugins`.[^readme]
 3. Check the file's path. The hook is silent when the configured directory holds no file for the skill, so a misplaced file looks like no correction. The path must follow from the exact skill name, including the plugin prefix and the case. See [project config](../runtime/project-config.md).
 4. Check that the session works in the project it was started in. The hook is silent in an unrelated or nested repository. In a linked worktree, the config and the correction must exist in that worktree.[^inject]
@@ -55,4 +59,5 @@ To test a real project, use its path and its plugin data directory instead. Keep
 
 [^readme]: Plugin README
 [^inject]: Hook implementation
+[^sessions-seen]: Observed hook warnings
 [^evaluation]: Comparison procedure
