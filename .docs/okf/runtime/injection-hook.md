@@ -75,7 +75,7 @@ It delivers only files that resolve to a place inside the checkout, outside `.gi
 This outranks delivering a correction. Whatever is broken, the skill runs once, with its input and result unchanged except for an added correction.[^evals-spec]
 
 - The hook catches its own errors and turns them into a warning.
-- Finding and reading corrections takes five seconds at most, on use and after compaction. Then the hook goes on without them, and a later answer has no effect. The hook needs its own limit because Claude Code does not limit the calls of a mod.
+- Finding and reading corrections takes five seconds at most. When the time is up, a skill runs without its correction, and after compaction the hook [sends what it has read so far](session-records.md#after-compaction). A later answer has no effect. The hook needs its own limit because Claude Code does not limit the calls of a mod.
 - A skill does not wait for the session record to be written.
 
 The hook only adds text. It grants no permissions, runs nothing that the project provides and cannot make the model comply.[^readme]
