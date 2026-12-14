@@ -37,6 +37,6 @@ Before `implement/<slug>` is merged, tick the spec's acceptance criteria and set
 4. Call the `okf-skills:validate` skill with `.docs/okf --strict` and fix all it reports.
 5. Delete the spec's folder and commit everything together. If no concept changed, say so in the message.
 
-A map whose destination is not a spec goes through the same steps after `map/<slug>` is merged.
+A map whose destination is not a spec goes through the same steps after the work on it is merged.
 
 Never use `okf-skills:backfill`: it rebuilds the whole bundle, in `.okf/`.
