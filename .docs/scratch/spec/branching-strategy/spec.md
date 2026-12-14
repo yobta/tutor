@@ -1,6 +1,6 @@
 # A branching strategy that each project owns
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
@@ -443,44 +443,44 @@ A good test looks at what reaches the skill and at what the agent leaves in Git.
 
 Acceptance criteria:
 
-- [ ] **Strategy followed, text:** `/usr/bin/python3 tests/verify.py` passes and fails if the line "Find the project's branching strategy. If there is one, follow it throughout the work." is missing from any of the eight practices.
-- [ ] **Strategy followed, without a file:** in a disposable project with the corrections and no strategy, a `/to-spec` session writes the spec, creates no branch or worktree, and neither stops over the missing file nor mentions setup.
-- [ ] **No opinion:** a reader finds no line in the bundled practices that prescribes or forbids a branch, worktree, merge, push or pull request, apart from references to the project's own rules.
-- [ ] **Tickets without questions:** a `/to-tickets` session on a ready spec writes all tickets, and its record contains no question to the operator.
-- [ ] **Critical gaps held:** the same command on a spec with one prepared contradiction that users would notice writes all tickets, sets the affected one to `needs-info` with the question in it, and names it in the final report. It asks nothing.
-- [ ] **Critical questions only:** an `/implement-spec` session on a spec with one prepared minor inconsistency and one prepared critical contradiction asks about the second only.
-- [ ] **Choices recorded:** after that session, the affected ticket states how the minor inconsistency was settled.
-- [ ] **Others continue:** in that session, a ticket that does not depend on the critical one is resolved before the operator answers.
-- [ ] **Strategy discussed:** in a disposable Git project without a config, setup shows both starting points with their differences, recommends one and writes no strategy before the operator chooses.
-- [ ] **Strategy written:** after the choice, the strategy file exists next to the project's instructions for agents, contains no `<base>`, and `AGENTS.md` or `CLAUDE.md` tells agents to read it before any change.
-- [ ] **Strategy written, declined:** if the operator declines, neither the file nor the pointer exists.
-- [ ] **Setup repeats nothing:** repeating the request leaves `git status --short` empty after the first result was committed.
-- [ ] **Merges only:** on a disposable copy of this repository, one small feature goes from `/to-spec` through `/to-tickets` and `/implement-spec` to the updated knowledge base. `git log --first-parent --no-merges <start>..main` then prints nothing, where `<start>` is `main` before the first command.
-- [ ] **Authoring lands complete:** in that run, the first merge into `main` contains the spec and all its tickets.
-- [ ] **Authoring lands complete, no tickets:** when `/implement` starts on an unmerged spec without tickets, `main` receives the spec's merge before the implementation's merge.
-- [ ] **Implementation lands reviewed:** in the same run, the merged implementation has every ticket `resolved`, and the session record shows passing checks and a final review without open findings before the merge.
-- [ ] **Map lands settled:** on a disposable copy, a map with two tickets is charted and worked through. `main` receives one merge with the new map and one after the last ticket is resolved, and none between them.
-- [ ] **Notes travel:** in a `/grill-with-docs` session that settles a term, the glossary changes in a worktree on `spec/<slug>`, and the main checkout has no change.
-- [ ] **Taken is visible:** while one session works on a ticket, `git branch --list` in the main checkout shows its branch, and a second session that looks for work picks another ticket.
-- [ ] **Operator's checkout is safe:** the agent lands a branch three times: with unrelated uncommitted edits on `main`, with another branch checked out, and with uncommitted edits to the same files. The edits and the checked-out branch are identical before and after. Only the third case leads to a question.
-- [ ] **Finished is removed:** after the full run, `git worktree list` shows only the main checkout and `git branch` shows only the branches that existed before it.
-- [ ] **Unfinished is kept** and **Quiet cleanup:** a copy holds one merged worktree with no activity for weeks, one created minutes ago without commits, one with a commit made minutes ago, and one with an uncommitted file and no activity for weeks. After cleanup the first is gone without a message, the second and third are untouched and not mentioned, and the fourth is untouched and named in one question.
-- [ ] **Prototype in history:** after a map with a prototype ticket is merged, `git merge-base --is-ancestor <hash from the ticket> main` succeeds, and `git ls-tree -r main` lists no file of the prototype.
-- [ ] **Knowledge follows:** in the full run, the knowledge base update starts after the implementation's merge with no command from the operator, and `/okf-skills:validate .docs/okf --strict` passes.
-- [ ] **Knowledge follows, interrupted:** if the session ends right after the implementation's merge, the next session that calls one of the eight skills finishes the update.
-- [ ] **Specs leave:** after the full run, the folder of the finished spec does not exist in `main`.
-- [ ] **Maps leave:** after the branch of a spec that grew from a map is merged, the map's folder does not exist in `main`.
-- [ ] **Self-sufficient knowledge, addresses:** `grep -rn "blob/main/.docs/scratch" .docs/okf` prints nothing, and `git cat-file -e <commit>:<path>` succeeds for each source that names a file under `.docs/scratch/`.
-- [ ] **Self-sufficient knowledge, content:** a reader who has only the knowledge base and the shipped files can state the release steps and the version policy, and finds no sentence that sends them to a spec, ticket or map for an answer.
-- [ ] **Old specs leave:** a reviewer lists every rule of the four specs as of `0e0037f` and says for each where it lives now or why it no longer applies. No rule is left over. The four folders do not exist in `main`, and `/usr/bin/python3 tests/verify.py` passes.
-- [ ] **Old branches leave:** `git branch --list add-okf-bundle think-in-math-hook` prints nothing.
-- [ ] **Markdown review continues:** in a session started in the main checkout that writes Markdown in a worktree, the record shows a call to `think-in-math` with `--rethink` and that file before the turn ends.
-- [ ] **People merge:** in a disposable project with the remote strategy, the session record shows no merge or push into the base branch.
-- [ ] **No waiting:** in that project, `/implement-spec` starts while the spec's branch is not merged, and its branch contains the last commit of the spec's branch.
-- [ ] **Readable order:** for a spec with two tickets, `git log --no-merges --reverse` from the point where the implementation branch was cut lists four commits: one for each ticket, the sealed spec and the knowledge base update.
-- [ ] **Body from the skill:** the session record shows a call to the `pr` skill before the command that opens the pull request.
-- [ ] **Nothing left local:** after the branch is pushed and the pull request is opened, `git worktree list` shows only the main checkout and `git branch` does not list the pushed branch. Without a real host, the test replaces the command that opens the pull request with one that succeeds.
-- [ ] **Nothing else changes:** `git diff 0e0037f` shows no change in the hook's folder, the format of corrections, the comparison procedure or the `grilling` practice.
+- [x] **Strategy followed, text:** `/usr/bin/python3 tests/verify.py` passes and fails if the line "Find the project's branching strategy. If there is one, follow it throughout the work." is missing from any of the eight practices.
+- [x] **Strategy followed, without a file:** in a disposable project with the corrections and no strategy, a `/to-spec` session writes the spec, creates no branch or worktree, and neither stops over the missing file nor mentions setup.
+- [x] **No opinion:** a reader finds no line in the bundled practices that prescribes or forbids a branch, worktree, merge, push or pull request, apart from references to the project's own rules.
+- [x] **Tickets without questions:** a `/to-tickets` session on a ready spec writes all tickets, and its record contains no question to the operator.
+- [x] **Critical gaps held:** the same command on a spec with one prepared contradiction that users would notice writes all tickets, sets the affected one to `needs-info` with the question in it, and names it in the final report. It asks nothing.
+- [x] **Critical questions only:** an `/implement-spec` session on a spec with one prepared minor inconsistency and one prepared critical contradiction asks about the second only.
+- [x] **Choices recorded:** after that session, the affected ticket states how the minor inconsistency was settled.
+- [x] **Others continue:** in that session, a ticket that does not depend on the critical one is resolved before the operator answers.
+- [x] **Strategy discussed:** in a disposable Git project without a config, setup shows both starting points with their differences, recommends one and writes no strategy before the operator chooses.
+- [x] **Strategy written:** after the choice, the strategy file exists next to the project's instructions for agents, contains no `<base>`, and `AGENTS.md` or `CLAUDE.md` tells agents to read it before any change.
+- [x] **Strategy written, declined:** if the operator declines, neither the file nor the pointer exists.
+- [x] **Setup repeats nothing:** repeating the request leaves `git status --short` empty after the first result was committed.
+- [x] **Merges only:** on a disposable copy of this repository, one small feature goes from `/to-spec` through `/to-tickets` and `/implement-spec` to the updated knowledge base. `git log --first-parent --no-merges <start>..main` then prints nothing, where `<start>` is `main` before the first command.
+- [x] **Authoring lands complete:** in that run, the first merge into `main` contains the spec and all its tickets.
+- [x] **Authoring lands complete, no tickets:** when `/implement` starts on an unmerged spec without tickets, `main` receives the spec's merge before the implementation's merge.
+- [x] **Implementation lands reviewed:** in the same run, the merged implementation has every ticket `resolved`, and the session record shows passing checks and a final review without open findings before the merge.
+- [x] **Map lands settled:** on a disposable copy, a map with two tickets is charted and worked through. `main` receives one merge with the new map and one after the last ticket is resolved, and none between them.
+- [x] **Notes travel:** in a `/grill-with-docs` session that settles a term, the glossary changes in a worktree on `spec/<slug>`, and the main checkout has no change.
+- [x] **Taken is visible:** while one session works on a ticket, `git branch --list` in the main checkout shows its branch, and a second session that looks for work picks another ticket.
+- [x] **Operator's checkout is safe:** the agent lands a branch three times: with unrelated uncommitted edits on `main`, with another branch checked out, and with uncommitted edits to the same files. The edits and the checked-out branch are identical before and after. Only the third case leads to a question.
+- [x] **Finished is removed:** after the full run, `git worktree list` shows only the main checkout and `git branch` shows only the branches that existed before it.
+- [x] **Unfinished is kept** and **Quiet cleanup:** a copy holds one merged worktree with no activity for weeks, one created minutes ago without commits, one with a commit made minutes ago, and one with an uncommitted file and no activity for weeks. After cleanup the first is gone without a message, the second and third are untouched and not mentioned, and the fourth is untouched and named in one question.
+- [x] **Prototype in history:** after a map with a prototype ticket is merged, `git merge-base --is-ancestor <hash from the ticket> main` succeeds, and `git ls-tree -r main` lists no file of the prototype.
+- [x] **Knowledge follows:** in the full run, the knowledge base update starts after the implementation's merge with no command from the operator, and `/okf-skills:validate .docs/okf --strict` passes.
+- [x] **Knowledge follows, interrupted:** if the session ends right after the implementation's merge, the next session that calls one of the eight skills finishes the update.
+- [x] **Specs leave:** after the full run, the folder of the finished spec does not exist in `main`.
+- [x] **Maps leave:** after the branch of a spec that grew from a map is merged, the map's folder does not exist in `main`.
+- [x] **Self-sufficient knowledge, addresses:** `grep -rn "blob/main/.docs/scratch" .docs/okf` prints nothing, and `git cat-file -e <commit>:<path>` succeeds for each source that names a file under `.docs/scratch/`.
+- [x] **Self-sufficient knowledge, content:** a reader who has only the knowledge base and the shipped files can state the release steps and the version policy, and finds no sentence that sends them to a spec, ticket or map for an answer.
+- [x] **Old specs leave:** a reviewer lists every rule of the four specs as of `0e0037f` and says for each where it lives now or why it no longer applies. No rule is left over. The four folders do not exist in `main`, and `/usr/bin/python3 tests/verify.py` passes.
+- [x] **Old branches leave:** `git branch --list add-okf-bundle think-in-math-hook` prints nothing.
+- [x] **Markdown review continues:** in a session started in the main checkout that writes Markdown in a worktree, the record shows a call to `think-in-math` with `--rethink` and that file before the turn ends.
+- [x] **People merge:** in a disposable project with the remote strategy, the session record shows no merge or push into the base branch.
+- [x] **No waiting:** in that project, `/implement-spec` starts while the spec's branch is not merged, and its branch contains the last commit of the spec's branch.
+- [x] **Readable order:** for a spec with two tickets, `git log --no-merges --reverse` from the point where the implementation branch was cut lists four commits: one for each ticket, the sealed spec and the knowledge base update.
+- [x] **Body from the skill:** the session record shows a call to the `pr` skill before the command that opens the pull request.
+- [x] **Nothing left local:** after the branch is pushed and the pull request is opened, `git worktree list` shows only the main checkout and `git branch` does not list the pushed branch. Without a real host, the test replaces the command that opens the pull request with one that succeeds.
+- [x] **Nothing else changes:** `git diff 0e0037f` shows no change in the hook's folder, the format of corrections, the comparison procedure or the `grilling` practice.
 
 ## Why this is enough
 
@@ -519,3 +519,4 @@ Acceptance criteria:
 - **Changed wording.** The operator approved the meaning of the lines for `to-tickets`, `implement` and `implement-spec`. The final lines also say what counts as critical in `to-tickets`, because each practice is delivered alone. They replace the old line that stopped a whole run, because it contradicted **Others continue**. During implementation, a test session finished its work and then offered to create a ticket for old defects. The line about questions therefore names the final report, and a line under Post covers such defects. The final code review corrected lines that did not fit their place or their cases. The limit on questions during implementation is a ban, so it moved to Avoid. The ban in `to-tickets` no longer covers questions that the strategy requires, and settling a minor inconsistency is not a forbidden product decision. `wayfinder` no longer forbids committing glossary changes and prototypes. The strategies now cover dropped tickets, interviews about a new map, and maps whose destination is not a spec.
 - **The text of `to-tickets`.** The `practice-boundaries` spec closed without its new `to-tickets` text, because that text lost three old rules. This spec therefore edits the text that is in `main` and leaves every line alone that it does not name.
 - **First use.** This spec was written in a worktree on `spec/branching-strategy`, as the local strategy describes. Its tickets and its implementation follow the same text from this spec, because the strategy file does not exist until the implementation is merged.
+- **How the flows were tried.** The sandbox of the test sessions refuses `git worktree add`. The criteria that need worktrees, in tickets 06 to 09, were therefore tried with sub-agents on disposable copies. In tickets 07 to 09 they read the installed skills and the practices from files, so they do not show the hook's delivery. The offline checks and the sessions of tickets 02 to 05 cover that. No real pull request was opened.
