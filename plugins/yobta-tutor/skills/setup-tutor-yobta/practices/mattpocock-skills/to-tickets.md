@@ -5,6 +5,7 @@
 - The LLM reads the spec before splitting the work.
 - The LLM reads the project's ticket and dependency conventions before splitting the work.
 - The LLM gets every open question in the spec resolved before splitting the work.
+- Find the project's branching strategy. If there is one, follow it throughout the work.
 
 ## Run
 

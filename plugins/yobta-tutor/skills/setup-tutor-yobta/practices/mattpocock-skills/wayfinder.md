@@ -1,5 +1,9 @@
 # Wayfinder Contract
 
+## Pre
+
+- Find the project's branching strategy. If there is one, follow it throughout the work.
+
 ## Run
 
 ### Achieve
@@ -9,15 +13,11 @@
 - When a workflow is unclear, the LLM observes it or traces a real case in the records.
 - The LLM establishes the purpose of any workaround it observes.
 - The LLM checks numbers against representative measurements and reused solutions against local conditions.
-- Each research brief states that decision, the three evidence rules above and the publishing ban below, because the sub-agent does not receive this contract.
+- Each research brief states that decision, the three evidence rules above and any branching rules that apply to the research, because the sub-agent does not receive this contract.
 - Each decision names what users need to achieve, preserve or prevent, and rests on a comparison of alternatives against the same goals and constraints, in normal and exceptional cases.
 - When a recorded case disproves an assumption behind a settled decision, the LLM reopens that decision.
 - If feedback changes expected behavior, the LLM replays the affected case with the operator on the revised prototype.
 - Where the project requires map commits, each charting or resolution step commits only the map's changed paths.
-
-### Avoid
-
-- Research creates no branch or pull request and pushes nothing.
 
 ## Post
 
