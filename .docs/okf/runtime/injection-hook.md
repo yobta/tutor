@@ -1,114 +1,126 @@
 ---
 type: Component
 title: Injection hook
-description: Hook that hands a project's correction to Claude Code whenever the matching skill is used.
-resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/inject.py
+description: The mod that hands a project's correction to Claude Code when the matching skill is used, what it guarantees, and which warnings it shows.
+resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/register.ts
 tags: [runtime, hooks]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:50:03Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T18:55:08Z" }
 sources:
-  - id: inject
-    resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/inject.py
+  - id: hook
+    resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/register.ts
     title: Hook implementation
-    last_modified: "2026-12-13T19:05:24Z"
+    last_modified: "2026-12-14T18:48:15Z"
   - id: hooks-json
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/hooks.json
     title: Hook registration
-    last_modified: "2026-12-13T18:22:24Z"
-  - id: config-spec
-    resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/project-config/spec.md
-    title: Project config spec
-    last_modified: "2026-12-13T19:11:37Z"
-  - id: launcher
-    resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/run.sh
-    title: Hook launcher
-    last_modified: "2026-12-13T18:31:36Z"
-  - id: sessions-seen
-    resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/project-config/issues/02-harmless-hook.md
-    title: Observed hook warnings
-    last_modified: "2026-12-13T19:07:52Z"
+    last_modified: "2026-12-14T17:52:12Z"
   - id: readme
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/README.md
     title: Plugin README
-    last_modified: "2026-12-13T19:03:47Z"
-  - id: spec
-    resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/tutor/spec.md
-    title: Tutor spec
-    last_modified: "2026-12-13T18:40:28Z"
+    last_modified: "2026-12-14T18:44:50Z"
+  - id: evals-spec
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/spec.md
+    title: Spec for the evals and the mod
+    last_modified: "2026-12-14T18:48:15Z"
+  - id: prototype
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/01-prototype-the-mod.md
+    title: Prototype of the mod
+    last_modified: "2026-12-14T17:45:29Z"
+  - id: delivery
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/02-mod-delivers-corrections.md
+    title: Ticket on delivery
+    last_modified: "2026-12-14T17:52:12Z"
+  - id: faults
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/03-faults-never-cost-a-skill.md
+    title: Ticket on faults
+    last_modified: "2026-12-14T18:01:06Z"
+  - id: final
+    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/08-verify-the-finished-plugin.md
+    title: Ticket on the finished plugin
+    last_modified: "2026-12-14T18:48:15Z"
 ---
 
 # Overview
 
-When a skill is used, the hook reads the [project config](project-config.md), finds the Markdown file for that exact skill name and returns its text as extra context. It rereads both on every call, so an edit takes effect the next time the skill is used.[^inject]
+When a skill is used, the hook finds the [project config](project-config.md), reads the Markdown file for that exact skill name and gives its text to the model. It reads both files again each time, so an edit takes effect the next time the skill is used.[^hook]
+
+The hook is a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md): `hooks.json` names one module, `register.ts`, and Claude Code runs it itself.[^hooks-json] It has no dependencies, and the only program it starts is Git.[^hook]
 
 # Events
 
-| Event | Matcher | Skill name comes from | Returns |
-| --- | --- | --- | --- |
-| `UserPromptExpansion` | none | `command_name` | The correction, when the operator types the command. |
-| `PreToolUse` | `Skill` | `tool_input.skill` | The correction, when the skill is called through the Skill tool. |
-| `SessionStart` | `compact` | [Session record](session-records.md) | Every correction the session has used in this checkout, after compaction. |
+| Event | Skill name comes from | What the hook does |
+| --- | --- | --- |
+| `prompt.submit` | `e.command.name` | Adds the correction to the prompt when the operator types the command of a skill |
+| `tool.call` for the tool `Skill` | `e.skill` | Lets the skill run first, then adds the correction to its result. A call that fails or is refused gets none. |
+| `session.compact` | The [session record](session-records.md) | Sends the corrections of the current command again |
 
-The matchers are set in `hooks.json`,[^hooks-json] and `inject.py` checks the tool name and the session source again itself.[^inject]
+Each correction is a message of its own, complete, and the skill's text stays as its vendor wrote it.[^evals-spec] After a typed command it reaches the model as a system reminder in the user's turn, and after a Skill call as a message with the role `system`.[^prototype] The operator does not see it.
 
-The text travels in `hookSpecificOutput.additionalContext`, next to the event's name in `hookEventName`.[^inject] The operator does not see it: on screen, nothing shows that a correction was delivered.[^sessions-seen]
+The typed command of a skill that runs as a fork gets no correction, because Claude Code does not report it to a mod. No skill in `mattpocock-skills` 1.3.1 or `okf-skills` 0.13.0 is one. This follows from the documentation and was not tried.[^evals-spec][^final]
 
 # Which checkout it reads
 
-The hook starts from `CLAUDE_PROJECT_DIR`, or from the event's `cwd` when that variable is unset, and compares it with the checkout that contains `cwd`.[^inject]
+The hook compares the Git repository of the current directory with the one of the directory that the session was started in.[^hook]
 
-- **Same checkout:** it reads from that checkout.
-- **Another worktree of the same repository:** it reads from the worktree that contains `cwd`.
-- **No Git at all:** it reads from the starting directory, as long as `cwd` is that directory or lies inside it.
-- **Anywhere else, a nested repository included:** it returns nothing.
+- **Same repository:** it reads from the checkout that contains the current directory, so each worktree uses its own config and corrections.
+- **Another repository, or only one of the two directories is in one:** it delivers nothing and shows no line.
+- **No repository, or no `git` program:** it reads from the starting directory, if the current one is that directory or inside it and not in a nested repository. Without the `git` program, work in another worktree therefore gets no correction.
 
-# It never blocks a skill
+"Starting directory" means `$.session.root()`. It follows `/cd` and a move into another worktree, but not a `cd` in the shell.[^delivery] For a sub-agent in a worktree of its own, `$.session.cwd()` names that worktree.[^delivery]
 
-This outranks delivering a correction. For every input and every state of the disk:[^config-spec]
+It delivers only files that resolve to a place inside the checkout, outside `.git` and outside nested repositories. A symlink counts by its target.[^hook]
 
-- The registered command exits 0, even if the launcher itself is missing.[^hooks-json]
-- Claude Code cancels the hook after 5 seconds.[^hooks-json] The default of 600 seconds would let a stalled disk hold up a skill for ten minutes.[^config-spec]
-- Standard output is empty or one complete JSON object. If Python fails in any way, the launcher discards its output and prints a fixed warning.[^launcher]
-- The output never holds a permission decision, a block or a stop, and the hook never writes to the project.
+# It never costs a skill
 
-Exit code 2 is the danger: Claude Code treats it as an order to block the call, and Python returns it when a script is missing.[^config-spec]
+This outranks delivering a correction. Whatever is broken, the skill runs once, with its input and result unchanged except for an added correction.[^evals-spec]
+
+- The hook catches its own errors and turns them into a warning.
+- Finding and reading corrections takes five seconds at most, on use and after compaction. Then the hook goes on without them, and a later answer has no effect. The hook needs its own limit because Claude Code does not limit the calls of a mod.
+- A skill does not wait for the session record to be written.
+
+The hook only adds text. It grants no permissions, runs nothing that the project provides and cannot make the model comply.[^readme]
 
 # Warnings
 
-When no correction arrives because something is wrong, the operator gets a warning of one line, as long as something is left to report it. It starts with `yobta-tutor:` and names the problem and any path involved. Apart from paths, it never quotes what a file contains.[^config-spec]
+If a fault keeps a correction from being delivered, the operator sees one line. It starts with `yobta-tutor:` and names the problem and the file or directory at fault. The model does not receive it.[^evals-spec]
 
-The warning travels in `systemMessage`. Standard error is not used, because the Claude Code documentation names no reader for it when a hook exits 0.[^config-spec] The documentation also leaves the following open, so it was observed in real sessions of Claude Code 2.1.346, on all three events:[^sessions-seen]
-
-- The operator sees the warning, with the event's name in front of it, as in `PreToolUse:Skill says: yobta-tutor: …`.
-- The model does not receive it.
-- One response can carry both a warning and a correction.
-
-| Situation | Warning |
+| Situation | Line after `yobta-tutor:` |
 | --- | --- |
-| No correction for this skill, or an event that is not for the hook | None |
-| No config | Config not found |
-| Config unreadable or not TOML | Config could not be parsed |
-| `corrections` missing, not a string, or outside the project | Setting is invalid |
-| Configured directory missing or not a directory | Directory not found |
-| Correction empty, unreadable, not UTF-8, or outside the project | Correction could not be read, with the reason |
-| Malformed event, unexpected error, or Python cannot run the hook | The hook could not run |
-| Launcher missing, or the hook is cancelled at the timeout | None, because nothing is left to report it |
+| No correction for this skill, or a name that cannot have one | None |
+| No config | `config not found: .yobta/tutor.json in <root>` |
+| Config unreadable, not a JSON object, or leading out of the project | `config could not be parsed: <config>` |
+| `corrections` is not the path of a directory inside the project | ``the `corrections` setting is invalid in <config>: …`` |
+| `tutor/` next to the config is a symlink out of the project | `corrections directory is outside the project: <directory>` |
+| The directory is missing or is not one | `corrections directory not found: <directory>` |
+| The directory cannot be read | `corrections directory could not be read: <directory> (<reason>)` |
+| Correction empty, unreadable, not UTF-8, not a `.md` file or outside the project | `correction could not be read: <file> (<reason>)` |
+| Git fails, or without Git the directory cannot be read | `config could not be looked up: …` |
+| More than five seconds | `corrections could not be looked up and read within 5 seconds: Git or the disk is too slow` |
+| Error in the hook itself | `the hook could not run, so no project corrections were applied` |
 
-Two more warnings concern what is restored after compaction. The [session records](session-records.md) concept describes them.
+Further lines concern only [compaction](session-records.md#warnings).
 
-The hook does not remember past warnings, so a broken config warns on every skill use. `Problem` in `inject.py` carries the specific warnings. Any other exception ends the run, and the launcher prints the generic one.[^inject]
+- A line never quotes a file. What Git printed is left out for that reason. The one exception is the directory named in `corrections`, which is the path to fix. Characters that could break the line become `?`.[^faults]
+- If Git is too slow, the operator usually sees the general line about five seconds, which names no directory, because that limit starts a moment before Git's own.[^final]
+- The hook does not remember warnings, so a broken config warns on every skill use.[^hook]
+- A warning does not withdraw text that was delivered earlier in the conversation.
 
-A warning does not withdraw text that was injected earlier in the conversation.[^readme]
+# What to know before changing it
 
-# Launcher
+Seen with Claude Code 2.1.346. The [stand-ins of the hook tests](../playbooks/run-checks.md#hook-tests) follow it.
 
-`run.sh` prefers `/usr/bin/python3` over the `python3` on `PATH`, because a version manager may have no Python selected in the client's repository. It runs Python in isolated mode (`-I`), so modules in the project are never imported, and without writing bytecode (`-B`), because the plugin may lie inside the project.[^launcher] The script needs Python 3.9 or newer and no installed packages.[^readme]
+- `$.ui.log` puts the plugin's name in front by itself, so the text passed to it leaves the name out.[^prototype]
+- Errors of the file system and of `$.process.run` are told apart only by the code in their message, such as `EACCES` or `ENOENT`. If a version leaves the code out, the operator gets a line and the skill runs without its correction.[^faults]
+- `$.fs.stat` with `resolve` gives no `realPath` for a symlink that leads nowhere or in a circle, and does not reject. It also removes `..` from a path before it follows symlinks, so the hook resolves the current directory first.[^faults]
+- `$.fs.read` puts U+FFFD in place of bytes that are not UTF-8. A correction that really contains this character therefore also counts as "not UTF-8".[^faults]
+- A disk may ignore case. The hook therefore compares the names in a directory listing instead of opening the path, and rejects `.git` in any case.[^hook]
+- **Claude Code 2.1.299 is promised but was never tried.** Everything the hook calls is in the type declarations of that release or dated to it by the documentation. The automatic permission check refused to run a downloaded 2.1.299, so only the operator can allow that test.[^delivery][^final]
 
-The hook only adds context. It grants no permissions, runs nothing from the project and cannot make the model comply.[^spec]
-
-[^inject]: Hook implementation
+[^hook]: Hook implementation
 [^hooks-json]: Hook registration
-[^config-spec]: Project config spec
-[^launcher]: Hook launcher
-[^sessions-seen]: Observed hook warnings
 [^readme]: Plugin README
-[^spec]: Tutor spec
+[^evals-spec]: Spec for the evals and the mod
+[^prototype]: Prototype of the mod
+[^delivery]: Ticket on delivery
+[^faults]: Ticket on faults
+[^final]: Ticket on the finished plugin

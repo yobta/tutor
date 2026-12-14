@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-14
+* **Update**: Regenerated the concepts on the [injection hook](runtime/injection-hook.md), the [project config](runtime/project-config.md), the [session records](runtime/session-records.md) and the [checks](playbooks/run-checks.md), because the hook became a mod, the config moved to `.yobta/tutor.json` and evals replaced the Python tests.
+
 ## 2026-12-13
 * **Deprecation**: Deprecated [skill bindings](runtime/skill-bindings.md), because the plugin no longer stores a mapping. The [project config](runtime/project-config.md) supersedes them.
 * **Deprecation**: Moved the concept for the renamed setup skill from [its old place](setup/tutor-setup-skill.md) to [setup skill](setup/setup-skill.md).
