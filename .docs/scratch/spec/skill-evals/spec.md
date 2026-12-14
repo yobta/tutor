@@ -175,7 +175,7 @@ The prototype checks the first four before anything is built on them. If one pro
 
 ## Expectations of people
 
-- **E-EDITS:** Before implementation, the operator approves or changes the config edits quoted below. Until they do, the implementation is not merged, because this repository would lose its corrections without them.
+- **E-EDITS:** Before the implementation is merged, the operator approves or changes the config edits quoted below. Until they do, it stays unmerged, because this repository would lose its corrections without them.
 - **E-PLACE:** When setup asks for the place of `.yobta`, the user chooses one. If they do not, nothing is written.
 - **E-COMMIT:** The user commits `.yobta`. If they do not, the config works only in that checkout.
 - **E-VERSION:** The client uses Claude Code 2.1.299 or newer. With an older version, corrections may not arrive.
