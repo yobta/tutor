@@ -1,7 +1,0 @@
-{
-  "name": "proto-tutor",
-  "version": "0.0.1",
-  "description": "Throwaway prototype of the corrections mod.",
-  "author": { "name": "yobta" },
-  "types": "./types/index.d.ts"
-}
