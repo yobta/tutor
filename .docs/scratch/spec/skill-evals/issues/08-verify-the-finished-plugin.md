@@ -16,7 +16,7 @@
 - [ ] **AC-STABLE:** Each of the seven cases passes in 3 of 3 runs with the final text of the skill, on `claude-opus-5-5`. Runs that ended with an API or usage-limit error were repeated and are listed.
 - [ ] **AC-DOCS:** The shipped files do not mention `yobta-tutor.toml`, TOML, Python or the comparison. Every relative link in them leads to an existing file inside the package.
 - [ ] In a live session on the integration branch, `/mattpocock-skills:grilling` receives the bundled practice for `grilling`. This repeats AC-OWN of ticket 02 with the finished mod.
-- [ ] The operator has approved the config edits below word for word, or the files contain the wording they gave instead.
+- [ ] The files contain the config edits below word for word.
 
 ## Conditions and limits
 
@@ -24,9 +24,9 @@
 - The temporary profile leaves the maintainer's own Claude Code profile alone.
 - Publishing the plugin and changing its version are out of scope.
 
-## Config edits, unconfirmed
+## Config edits
 
-The implementation is merged into `main` only after this approval (E-EDITS), because this repository would lose its corrections without the first edit.
+The operator has approved these exact texts (D15).
 
 1. New `.docs/.yobta/tutor.json`, which replaces `yobta-tutor.toml`:
 

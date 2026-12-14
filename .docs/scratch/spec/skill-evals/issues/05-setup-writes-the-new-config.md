@@ -37,9 +37,9 @@
 - The bundled practices, the branching strategies and the format of a correction stay unchanged.
 - **In between:** until ticket 02 is merged, the hook on the integration branch still reads the old config. The evals do not depend on the hook.
 
-## Config edit, unconfirmed
+## Config edit
 
-The operator has not yet approved this exact text. Commit it to the ticket's branch as it stands. Nothing is merged into `main` before the approval (ticket 08).
+The operator has approved this exact text (D15).
 
 Added to `.gitignore`:
 

@@ -45,9 +45,9 @@ From the spec. The result is sorted by depth and then by path.
 git ls-files -z -co --exclude-standard --full-name ':(top,glob)**/.yobta/tutor.json'
 ```
 
-## Config edits, unconfirmed
+## Config edits
 
-The operator has not yet approved these exact texts. Commit them to the ticket's branch as they stand. Nothing is merged into `main` before the approval (ticket 08).
+The operator has approved these exact texts (D15).
 
 New `.docs/.yobta/tutor.json`, which replaces `yobta-tutor.toml`:
 
