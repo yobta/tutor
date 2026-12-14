@@ -13,6 +13,7 @@
 ### Changes
 
 - Before changing any file, read `.docs/agents/branching-strategy.md` and follow it.
+- After changing a skill in `plugins/yobta-tutor/skills` or the hook, run only the checks that `evals/README.md` names for that change.
 - Never use a global Python. Run a tool that needs Python with `uv run`, and never install packages with `pip`.
 
 ### Language
