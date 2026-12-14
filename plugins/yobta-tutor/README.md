@@ -18,26 +18,34 @@ cd /path/to/client-project
 claude plugin install yobta-tutor@yobta-tutor --scope project
 ```
 
-Restart Claude Code or run `/reload-plugins` after installing. The hook runs locally with a POSIX shell and Python 3.9 or newer, with no Python packages to install.
+Restart Claude Code or run `/reload-plugins` after installing. The plugin needs Claude Code 2.1.299 or newer. Its hook is a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md), which Claude Code runs itself. Nothing else has to be installed, except Git if the project uses it.
 
 ## Configure the project
 
-Commit `yobta-tutor.toml` to the project root. The setup skill creates it if there is none, or you can write it yourself. It names the directory that holds the corrections, as a path relative to the root. The setting is required. Use `"."` for the root itself.
+The config is a file named `tutor.json` in a directory named `.yobta`. Put that directory anywhere in the project, for example in the root, in `.docs` or in `.claude`, and commit it. An empty object is a complete config.
 
-```toml
-corrections = ".docs/tutor"
+```json
+{}
 ```
+
+The corrections are then in `tutor/` next to the config. To keep them elsewhere, name their directory as a path relative to the project root. `corrections` is the only setting, and any other is ignored.
+
+```json
+{ "corrections": "docs/skill-rules" }
+```
+
+If there are several configs, the one closest to the root counts, and among equally close ones the first by path. A config that Git ignores, or one in another worktree or in a nested repository, is not found. Without Git, the hook looks only in the directory the session was started in and in its immediate subdirectories.
 
 Each correction is one Markdown file whose path follows from the exact skill name.
 
-| Skill name | File inside the configured directory |
+| Skill name | File inside the corrections directory |
 | --- | --- |
 | `okf-skills:okf` | `okf-skills/okf.md` |
 | `okf` | `okf.md` |
 
 Create a file to add a correction, and delete it to retire one. No other step registers it, so a fresh clone, a moved checkout and a second machine work without setup. Edits to the config or a correction take effect the next time the skill is used. Each Git worktree reads its own copies.
 
-The directory and the corrections must be inside the checkout, outside `.git` and outside nested repositories. A symlink works if its target follows the same rules. The hook reads the config with a [bundled TOML parser](hooks/vendor/README.md).
+The directory and the corrections must be inside the checkout, outside `.git` and outside nested repositories. A symlink works if its target follows the same rules.
 
 ## Use it
 
