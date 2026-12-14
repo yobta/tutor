@@ -11,9 +11,8 @@
 ### Achieve
 
 - The change meets every requirement and acceptance criterion in scope, including the downstream work assigned to the ticket.
-- From the start to the final report, the operator is asked only if the spec contradicts itself in a way users would notice and the project does not settle it, if a step is irreversible or needs access or money, or if the goal cannot be met within the spec.
 - If a check fails outside the change, a fix would exceed scope or break a project rule, or a resolved failure or finding recurs, the goal cannot be met within the spec and work on that ticket stops.
-- Every other inconsistency is settled by the LLM and recorded in the ticket.
+- Each inconsistency that needs no question to the operator is settled by the LLM and recorded in the ticket.
 - If any ticket stopped, the run ends with one report to the operator that names each of them and the reason.
 
 ### Maintain
@@ -25,6 +24,7 @@
 ### Avoid
 
 - The operator receives no question already answered by the project rules, spec or tickets.
+- From the start to the final report, the operator receives no question unless the spec contradicts itself in a way users would notice and the project does not settle it, a step is irreversible or needs access or money, or the goal cannot be met within the spec.
 
 ### Cease
 

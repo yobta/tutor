@@ -16,7 +16,7 @@ The agent opens pull requests into `<base>`. A person reviews and merges them.
 | Work | Branch | Cut from | Goes to | Ready when |
 | --- | --- | --- | --- | --- |
 | Spec and tickets | `spec/<slug>` | `<base>` | Pull request | The spec and all its tickets are written |
-| Implementation | `implement/<slug>` | `<base>` | Pull request | Every ticket is resolved, checks pass, the final review has no open findings and the knowledge base is updated |
+| Implementation | `implement/<slug>` | `<base>` | Pull request | Every ticket is resolved or dropped by the operator, checks pass, the final review has no open findings and the knowledge base is updated |
 | Ticket | `implement/<slug>-<NN>` | `implement/<slug>` | One commit in `implement/<slug>` | The ticket is done |
 | New map | `map/<slug>` | `<base>` | Pull request | The map and its first tickets are written |
 | Work on a map | `map-work/<slug>` | `<base>` | Pull request | No ticket is open and nothing is left to specify |
@@ -25,10 +25,10 @@ The agent opens pull requests into `<base>`. A person reviews and merges them.
 
 ## From one phase to the next
 
-- The first glossary or ADR change of an interview opens `spec/<slug>`. The spec and its tickets continue in that branch. An interview about a map ticket writes in the ticket's branch.
+- The first glossary or ADR change of an interview opens `spec/<slug>`. The spec and its tickets continue in that branch. An interview about a new map writes in the map's branch instead, and one about a map ticket in the ticket's branch.
 - If the pull request of a spec or map is still open, start the next phase from its branch instead of `<base>`.
 - A spec without tickets is implemented directly in `implement/<slug>`.
-- A spec that grew from a map deletes the map's folder in its own branch and cites the map by commit. If several specs grow from one map, the last one deletes it. If none does, the last commit of the work on the map updates the knowledge base and deletes the folder.
+- A spec that grew from a map deletes the map's folder in its own branch and cites the map by commit. If several specs grow from one map, the last one deletes it. If the map's destination is not a spec, the last commit of the work on the map updates the knowledge base and deletes the folder.
 
 ## Commits of an implementation
 
