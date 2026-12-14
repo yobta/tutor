@@ -1,0 +1,38 @@
+# 05: Offer a branching strategy during setup
+
+**What to build:** An operator who sets up a project sees a local and a remote strategy, gets a recommendation, and chooses. Setup then writes the strategy file and a pointer to it, so that every agent in the project follows the same way.
+
+Follow "Starting points" and "Setup skill" in the [spec](../spec.md). The two starting points ship with the plugin, with the exact texts given there.
+
+**Serves:** **Strategy discussed**, **Strategy written**, **Setup repeats nothing**.
+
+**Interface:** the public setup skill `/yobta-tutor:setup-tutor-yobta` and the files it writes in a client project.
+
+**Blocked by:** 02 (needs the strategy line in the practices, because setup copies it into a client's corrections)
+
+**Status:** ready-for-agent
+
+## Acceptance criteria
+
+- [ ] **Strategy discussed:** in a disposable Git project without a config, setup shows both starting points with their differences, recommends one and writes no strategy before the operator chooses.
+- [ ] **Strategy written:** after the choice, the strategy file exists next to the project's instructions for agents, contains no `<base>`, and `AGENTS.md` or `CLAUDE.md` tells agents to read it before any change.
+- [ ] **Strategy written, declined:** if the operator declines, neither the file nor the pointer exists.
+- [ ] **Setup repeats nothing:** repeating the request leaves `git status --short` empty after the first result was committed.
+- [ ] **Nothing else changes:** `git diff 0e0037f` shows no change in the hook's folder, the format of corrections, the comparison procedure or the `grilling` practice.
+
+## Conditions and limits
+
+- Setup does not raise the strategy in a project without Git, or in one that already has a strategy when the operator did not ask to change it.
+- If the operator declines, setup writes neither the file nor the pointer.
+- The skill's line about granting no permission to publish, merge or delete gains one exception: permissions stated in the strategy the operator chose.
+- The README describes the strategy and how to get one. The offline checks confirm that both starting points exist, and the link check covers the new links.
+- How agents behave under the remote strategy is checked in ticket 09.
+- **No opinion:** the strategies stay outside the practice library.
+- A plugin update never changes existing client corrections. Only a request to setup does.
+- Knowledge base concepts for this change are not part of the ticket. They are updated after the implementation is merged, as the spec's new tracker instructions describe.
+- **Agents comply** (assumption): the hook delivers text and cannot enforce it.
+- **Nothing else changes:** the hook, its launcher and registration, the format of corrections, the comparison procedure, the `grilling` practice, the installed skills and existing client corrections stay as they are.
+
+## How to verify
+
+The offline checks cover delivery only. The other criteria need real sessions on disposable copies, with the installed skill and the final texts. Record each session's ID and result under `## Comments`.
