@@ -1,4 +1,4 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 import { call, compact, open, type, type Project } from './project'
 
 const project = (change: Partial<Project> = {}): Project => ({ ...change, files: {
@@ -100,6 +100,16 @@ test('a command that another hook stops does not change the list', async ($, on)
   expect(await type($, 'to-spec')).toEqual({ drop: 'stopped' })
   where.stopped = undefined
   expect(await restored($, seen)).toEqual(['rules of implement'])
+})
+
+test('a call that fails keeps its result, gets no correction and does not change the list', async ($, on) => {
+  const where = project()
+  const seen = open(on, where)
+  await type($, 'implement')
+  where.failed = true
+  expect(await call($, 'grilling')).toEqual({ result: 'skill failed', isError: true })
+  expect(await restored($, seen)).toEqual(['rules of implement'])
+  expect(seen.warnings).toEqual([])
 })
 
 for (const [what, change] of [
@@ -211,6 +221,27 @@ test('a store that never answers delays neither a command nor a call', async ($,
   expect(await call($, 'grilling')).toEqual({ result: 'skill ran', context: ['rules of grilling'] })
   expect(seen).toEqual({ context: ['rules of implement'], warnings: [], ran: 2 })
 })
+
+for (const [what, change] of [
+  ['a slow disk', { delays: { '.yobta/tutor/grilling.md': 12_000 } }], ['a store that never answers', { store: 'stuck' }],
+] as const) {
+  test(`${what} holds up a compaction for five seconds at most, and nothing is sent later`, async ($, on) => {
+    const clock = mock.clock(on)
+    const where = project()
+    const seen = open(on, where, [], clock)
+    await type($, 'implement')
+    await call($, 'grilling')
+    Object.assign(where, change)
+    await call($, 'tdd')
+    seen.context = []
+    const compacting = compact($)
+    await clock.advance(5000)
+    expect((await compacting).messages.length).toBe(1)
+    await clock.advance(60_000)
+    expect(seen.context).toEqual([])
+    expect(seen.warnings).toEqual(['corrections could not be looked up and read within 5 seconds: Git or the disk is too slow'])
+  })
+}
 
 test('a list that cannot be read does not disturb the compaction', async ($, on) => {
   const where = project()

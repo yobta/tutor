@@ -28,6 +28,20 @@ const codeOf = (error: unknown) => /.*\b(E[A-Z]{2,})\b/s.exec(String(error))?.[1
 
 const isMissing = (error: unknown) => ['ENOENT', 'ENOTDIR'].includes(codeOf(error) ?? '')
 
+const REASONS: Record<string, string> = {
+  EACCES: 'Permission denied', EPERM: 'Permission denied', ENOENT: 'No such file or directory',
+}
+
+const reasonOf = (error: unknown) => {
+  const code = codeOf(error) ?? 'it cannot be opened'
+  return REASONS[code] ?? code
+}
+
+/** Turn an error into a fault that says what went wrong and why. */
+const blame = (problem: string) => (error: unknown): never => {
+  throw new Fault(`${problem} (${reasonOf(error)})`)
+}
+
 /** What a path leads to and where, or `undefined` if nothing is there. Without `realPath`, a symlink leads nowhere. */
 const look = ($: EngineInterface, path: string) =>
   $.fs.stat(path, { resolve: true }).catch(error => {
@@ -55,9 +69,20 @@ const isInside = async ($: EngineInterface, root: string, path: string) => {
 const closestFirst = (a: string, b: string) =>
   a.split('/').length - b.split('/').length || (a < b ? -1 : 1)
 
+/** How many milliseconds a skill waits for its correction. */
+const LIMIT = 5000
+
+/** The outcome of some work, or a fault once the time is up. Claude Code does not limit the calls of a hook. */
+const inTime = <T>($: EngineInterface, work: Promise<T>) => new Promise<T>((resolve, reject) => {
+  const timer = $.clock.after(LIMIT, () =>
+    reject(new Fault('corrections could not be looked up and read within 5 seconds: Git or the disk is too slow')))
+  // After the time is up, neither the answer nor an error has an effect.
+  work.then(resolve, reject).finally(() => timer.cancel())
+})
+
 /** What Git prints, or `undefined` if the program is missing or the directory belongs to no repository. */
 const askGit = async ($: EngineInterface, cwd: string, command: string[]) => {
-  const answer = await $.process.run(command, { cwd, timeoutMs: 5000, env: { LC_ALL: 'C' } }).catch(error => {
+  const answer = await $.process.run(command, { cwd, timeoutMs: LIMIT, env: { LC_ALL: 'C' } }).catch(error => {
     if (codeOf(error) === 'ENOENT') return undefined
     throw new Fault(`config could not be looked up: git could not be run or took longer than 5 seconds in ${cwd}`)
   })
@@ -79,9 +104,10 @@ const findCheckout = async ($: EngineInterface, directory: string) => {
 
 /** Without Git, only the starting directory and its immediate subdirectories count. */
 const lookAround = async ($: EngineInterface, cwd: string, root: string) => {
-  if (!await isInside($, root, cwd)) return undefined
+  const blocked = (path: string) => blame(`config could not be looked up: ${path} could not be read`)
+  if (!await isInside($, root, cwd).catch(blocked(cwd))) return undefined
   const configs = [CONFIG]
-  for (const { name, kind } of await $.fs.list(root)) {
+  for (const { name, kind } of await $.fs.list(root).catch(blocked(root))) {
     if (kind === 'dir' && await isInside($, root, `${root}/${name}`).catch(() => false)) configs.push(`${name}/${CONFIG}`)
   }
   return { root, configs }
@@ -122,8 +148,11 @@ const findConfig = async ($: EngineInterface) => {
   throw new Fault(`config not found: ${CONFIG} in ${root}`)
 }
 
-/** The project's root and the directory that holds its corrections, or `undefined` outside the project. */
-const findCorrections = async ($: EngineInterface) => {
+/** The project's root and the directory that holds its corrections. */
+type Corrections = { root: string; directory: string }
+
+/** Where the corrections are, or `undefined` outside the project. */
+const findCorrections = async ($: EngineInterface): Promise<Corrections | undefined> => {
   const found = await findConfig($)
   if (!found) return undefined
   const { root } = found
@@ -137,19 +166,16 @@ const findCorrections = async ($: EngineInterface) => {
   if (typeof path !== 'string' || !path || /^\/|\0/.test(path) || path.split('/').includes('..')) throw invalid
   const directory = `${root}/${path}`
   const target = await look($, directory).catch(() => undefined)
-  if (target?.realPath && !await isInside($, root, target.realPath)) {
+  const unreadable = blame(`corrections directory could not be read: ${directory}`)
+  if (target?.realPath && !await isInside($, root, target.realPath).catch(unreadable)) {
     throw setting === undefined ? new Fault(`corrections directory is outside the project: ${directory}`) : invalid
   }
   if (target?.kind !== 'dir') throw new Fault(`corrections directory not found: ${directory}`)
   return { root, directory }
 }
 
-const REASONS: Record<string, string> = {
-  EACCES: 'Permission denied', EPERM: 'Permission denied', ENOENT: 'No such file or directory',
-}
-
 /** The text of a skill's correction, or `undefined` if the skill has none. */
-const readCorrection = async ($: EngineInterface, root: string, directory: string, skill: string) => {
+const readCorrection = async ($: EngineInterface, { root, directory }: Corrections, skill: string) => {
   const unreadable = (reason: string) => new Unreadable(`${directory}/${skill.replace(':', '/')}.md`, reason)
   try {
     let path = directory
@@ -172,8 +198,7 @@ const readCorrection = async ($: EngineInterface, root: string, directory: strin
     return text
   } catch (error) {
     if (error instanceof Fault) throw error
-    const code = codeOf(error) ?? 'it cannot be opened'
-    throw unreadable(REASONS[code] ?? code)
+    throw unreadable(reasonOf(error))
   }
 }
 
@@ -184,18 +209,19 @@ const warn = ($: EngineInterface, error: unknown) => {
 }
 
 /** The correction to deliver with a skill. Whatever is wrong becomes a line for the operator, so the skill always runs. */
-const correction = async ($: EngineInterface, skill: string) => {
-  try {
-    const found = await findCorrections($)
-    return found && await readCorrection($, found.root, found.directory, skill)
-  } catch (error) {
+const readOrWarn = async ($: EngineInterface, skill: string) => {
+  const reading = findCorrections($).then(found => found && readCorrection($, found, skill))
+  return inTime($, reading).catch(error => {
     warn($, error)
     return undefined
-  }
+  })
 }
 
 /** How many sessions have their list kept. */
 const SESSIONS = 1000
+
+/** A list with one more skill, at its end unless it is there already. */
+const add = (skills: string[], skill: string) => [...new Set([...skills, skill])]
 
 /** The skills whose corrections return after a compaction, in the order of their first use. */
 const readList = async ($: EngineInterface, session: string) =>
@@ -231,25 +257,30 @@ const OPERATOR = ['composer', 'bridge', 'sdk']
 const isBuiltIn = async ($: EngineInterface, name: string) =>
   (await $.command.list()).some(command => command.name === name && command.source === 'builtin')
 
-/** Send the corrections of the listed skills again, each as a message of its own. */
-const restore = async ($: EngineInterface) => {
+/** The corrections of the listed skills, two equal ones once, and the faults of those that cannot be read. */
+const readListed = async ($: EngineInterface) => {
+  const texts = new Set<string>()
+  const failures: Unreadable[] = []
   await changes
   const skills = await readList($, await $.session.id()).catch(() => {
     throw new Fault('the corrections could not be restored after compaction: the list of used skills could not be read')
   })
   const found = skills.length > 0 && await findCorrections($)
-  if (!found) return
-  const texts = new Set<string>()
-  const failures: Unreadable[] = []
-  for (const skill of skills) {
+  if (found) for (const skill of skills) {
     try {
-      const text = await readCorrection($, found.root, found.directory, skill)
+      const text = await readCorrection($, found, skill)
       if (text) texts.add(text)
     } catch (error) {
       if (!(error instanceof Unreadable)) throw error
       failures.push(error)
     }
   }
+  return { texts, failures }
+}
+
+/** Send the corrections of the listed skills again, each as a message of its own. */
+const restore = async ($: EngineInterface) => {
+  const { texts, failures } = await inTime($, readListed($))
   for (const text of texts) await $.session.append({ message: { type: 'user', content: [{ type: 'text', text }] } })
   if (failures.length === 1) throw failures[0]
   if (failures.length) {
@@ -261,13 +292,13 @@ export const register: Register = on => {
   on('prompt.submit', async ($, e, next) => {
     const skill = e.command?.name
     if (skill === undefined || !SKILL.test(skill)) return next(e)
-    const text = await correction($, skill)
+    const text = await readOrWarn($, skill)
     let before: string[] | undefined
     // Before the turn starts, because the turn can begin with a compaction.
     changeList($, async skills => {
       before = skills
       if (!text && await isBuiltIn($, skill)) return skills
-      return OPERATOR.includes(e.origin.kind) ? [skill] : [...new Set([...skills, skill])]
+      return OPERATOR.includes(e.origin.kind) ? [skill] : add(skills, skill)
     }, text)
     const answer = await (text ? next({ ...e, context: [...(e.context ?? []), text] }) : next(e))
     if (answer.drop !== undefined) changeList($, skills => before ?? skills)
@@ -276,9 +307,9 @@ export const register: Register = on => {
 
   on('tool.call', { tool: 'Skill' }, async ($, e, next) => {
     const answer = await next(e)
-    if (answer.deny !== undefined || !SKILL.test(e.skill)) return answer
-    const text = await correction($, e.skill)
-    if (!e.agentId) changeList($, skills => [...new Set([...skills, e.skill])], text)
+    if (answer.deny !== undefined || answer.isError || !SKILL.test(e.skill)) return answer
+    const text = await readOrWarn($, e.skill)
+    if (!e.agentId) changeList($, skills => add(skills, e.skill), text)
     return text ? { ...answer, context: [...(answer.context ?? []), text] } : answer
   })
 
