@@ -31,7 +31,7 @@ After compaction the hook returns every correction of the session as one string.
 
 ## Decisions of the operator
 
-Source of the requirements: the interview of 2026-12-14. "Existing behavior" below means what the knowledge base describes at commit `a097241`.
+Source of the requirements: the interview of 2026-12-14 and, for D15, the operator's answer to the finished spec on the same day. "Existing behavior" below means what the knowledge base describes at commit `a097241`.
 
 | Name | Decision |
 | --- | --- |
@@ -49,6 +49,7 @@ Source of the requirements: the interview of 2026-12-14. "Existing behavior" bel
 | D12 | Five promises of the hook stay tested: it never blocks a skill, corrections arrive both ways, they survive compaction, nothing from outside the project gets in, and a fault gives a clear warning. |
 | D13 | The comparison in the client's project and the mandatory sessions for a changed practice are removed. |
 | D14 | Evals run on Opus 5.5. |
+| D15 | The config edits quoted in this spec are approved word for word. |
 
 ## User Stories
 
@@ -170,12 +171,10 @@ The prototype checks the first four before anything is built on them. If one pro
 - **A-COMPACT:** A message that a mod adds when the conversation is compacted reaches the model after the summary.
 - **A-OUTSIDE:** `claude plugin eval` can be started in the repository root with cases outside the plugin that name the plugin by path. [Another project does this](https://github.com/jeffersonvalente/cardume/blob/main/docs/EVALS.md).
 - **A-COPY:** `claude plugin test` works on a temporary copy of the plugin to which the tests were added. The documentation expects tests inside the plugin's directory.
-- **A-GIT:** The search command skips nested repositories that Git does not ignore. For ignored worktrees it was measured: in a repository with 6,510 files, a search for an ordinary file name returned no copy from another worktree, while `find` returned 112.
 - **A-FORK:** No supported vendor skill runs as a fork. Claude Code does not report the typed command of such a skill to a mod, so its correction would not arrive. No skill of the installed `mattpocock-skills` 1.3.1 and `okf-skills` 0.13.0 is one.
 
 ## Expectations of people
 
-- **E-EDITS:** Before the implementation is merged, the operator approves or changes the config edits quoted below. Until they do, it stays unmerged, because this repository would lose its corrections without them.
 - **E-PLACE:** When setup asks for the place of `.yobta`, the user chooses one. If they do not, nothing is written.
 - **E-COMMIT:** The user commits `.yobta`. If they do not, the config works only in that checkout.
 - **E-VERSION:** The client uses Claude Code 2.1.299 or newer. With an older version, corrections may not arrive.
@@ -184,7 +183,7 @@ The prototype checks the first four before anything is built on them. If one pro
 
 - **Order.** A prototype comes first and covers A-MESSAGE, A-COMPACT, A-OUTSIDE and A-COPY in live sessions. The Python hook is removed only in the change that brings the working mod, so that this repository never loses its corrections.
 - **One hook module.** It handles the typed prompt, the call of the Skill tool and the compaction. The three share one way to find the config, look up a file and send a message.
-- **Search command.** Measured at about 30 ms in the repository with 6,510 files; `find` took about 200 ms. `-z` keeps names outside ASCII readable, and the hook sorts the result by depth and then by path.
+- **Search command.** Measured at about 30 ms in the repository with 6,510 files; `find` took about 200 ms. `-z` keeps names outside ASCII readable, and the hook sorts the result by depth and then by path. Run from a subfolder of a throwaway project with Git 2.39.5, the command found the configs in the root, in `.claude`, in `.docs`, three levels deep and in a directory with a Cyrillic name. It skipped those in an ignored directory, in another worktree and in two nested repositories that Git did not ignore.
 
   ```sh
   git ls-files -z -co --exclude-standard --full-name ':(top,glob)**/.yobta/tutor.json'
@@ -197,9 +196,9 @@ The prototype checks the first four before anything is built on them. If one pro
 - **Rights in eval runs.** The cases get the tools to read, write and edit files, and no shell.
 - **No migration.** Only the maintainer uses the plugin, so there is no support for `yobta-tutor.toml`. The version policy promises nothing before the first public release.
 
-### Config edits, unconfirmed
+### Config edits
 
-The operator has agreed to the content in substance. These exact texts still need approval (E-EDITS).
+The operator has approved these exact texts (D15).
 
 New `.docs/.yobta/tutor.json`, which replaces `yobta-tutor.toml`:
 
@@ -372,7 +371,7 @@ The situations are the eval cases of the same name.
 
 The requirements do not contradict each other. R-CHOOSE asks a question and R-GOALS includes the goal that no question repeats known information. Both hold, because setup does not ask when the request or an existing `.yobta` answers it.
 
-**Throughout the work,** every merged state delivers the corrections of this repository. **Only after integration** can AC-OWN, AC-CLEAN and AC-STABLE be judged, because they need the final hook, package and skill together.
+**Throughout the work,** every merged state delivers the corrections of this repository. **Only after integration** can AC-CLEAN and AC-STABLE be judged, because they need the final package and skill. AC-OWN is checked with the first working mod and once more at the end.
 
 ## Out of Scope
 

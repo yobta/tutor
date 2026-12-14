@@ -22,9 +22,9 @@
 - These rules stay in this repository's own files. The bundled practices say nothing about them, because clients receive those.
 - No check runs at release time.
 
-## Config edit, unconfirmed
+## Config edit
 
-The operator has not yet approved this exact text. Commit it to the ticket's branch as it stands. Nothing is merged into `main` before the approval (ticket 08).
+The operator has approved this exact text (D15).
 
 Added to `AGENTS.md` under "Changes":
 
