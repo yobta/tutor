@@ -71,11 +71,15 @@ In a project with Git, setup also offers a branching strategy: one file that tel
 
 Setup recommends one and waits. Once you choose, it adapts the text with you, writes `branching-strategy.md` next to the project's other instructions for agents and points to it from `AGENTS.md` or `CLAUDE.md`. It also adds a line to the corrections, creating those that are missing, so that the skills look for the file. The file belongs to the project and states what agents may merge, push and delete without asking. If you decline, setup writes neither the file nor the pointer. A plugin update never changes your corrections. To adopt a strategy in a project that was set up earlier, ask for one.
 
-The hook supplies current instructions on a typed command or a call through the Skill tool. A compacted session reloads previously used rules from the active checkout. `yobta-tutor` stores the names of used skills in its Claude plugin data directory. It never runs a project-provided command. Ordinary skill permissions still apply.
+The hook supplies current instructions on a typed command or a call through the Skill tool. It never runs a project-provided command. Ordinary skill permissions still apply.
 
 A fault never stops a skill. The skill runs without the correction, and Claude Code shows you a one-line warning that starts with `yobta-tutor:` and names the problem. This happens if the config or the directory is missing or wrong, a correction cannot be read, or Git fails or takes longer than five seconds. The warning names the file or directory at fault but never quotes what a file contains, and the model does not receive it. With a working config, a skill without a correction gives no warning.
 
-After compaction, every correction that can still be read is restored, and one warning names those that cannot. A correction whose file was deleted is skipped without a warning. If `yobta-tutor` cannot store the name of a used skill, its correction still applies, with a warning that it may not be restored after compaction.
+For compaction, the hook keeps a list of skills in each session. A skill command that you type starts the list anew, and each skill that the model calls after that joins it. Skills that a sub-agent calls do not. After the conversation is compacted, the hook sends the corrections of the listed skills again, each as its own message and with the text that the file has at that moment. A deleted correction is left out without a warning. If others cannot be read, one warning names them all. A command that ships with Claude Code, such as `/compact` or `/simplify`, changes the list only if the project has a correction for it.
+
+On Team and Enterprise plans and on machines with managed settings, corrections do not return after compaction, because Claude Code does not pass that event to installed mods.
+
+The list is still there when you resume the session. Claude Code stores it for the plugin in `~/.claude/plugins/store/`. It consists of the session's ID and the names of the skills, and only the newest 1,000 sessions are kept. If the list cannot be stored, the skill still gets its correction, with a warning that the correction may not return after compaction.
 
 ## Check the result
 
