@@ -21,94 +21,109 @@
 - [x] **Exact texts:** comparing the `wayfinder` practice file with its block in the spec shows no difference, apart from the final newline.
 - [x] **No silent loss:** a reviewer takes each of the 17 rules in the old `wayfinder` file at commit `f6e8238` and finds its meaning in the new text or at the place named in the spec's table "Rules that moved out". No rule is left over.
 - [x] **Self-contained:** `/usr/bin/python3 tests/verify.py` passes with the new file in place.
-- [ ] **Callers keep working, map:** a `/wayfinder` session that charts a map finishes the interview and then creates the map and its tickets without a new command.
-- [x] **No worse than before:** a report lists every old rule and says for both runs whether it was met, broken or not exercised. No rule that the old run met is broken in the new run, or three runs of each text show that no rule is lost, as "Testing Decisions" define it.
+- [x] **Callers keep working, map:** a `/wayfinder` session that charts a map finishes the interview and then creates the map and its tickets without a new command.
+- [ ] **No worse than before:** a report lists every old rule and says for both runs whether it was met, broken or not exercised. No rule that the old run met is broken in the new run, or three runs of each text show that no rule is lost, as "Testing Decisions" define it.
 - [x] **Nothing else changes:** this ticket's diff changes no hook, setup, format or comparison file, and the only practice it changes is `wayfinder`.
 
 ## Comments
 
-### 2026-12-13: new text in place, five criteria pass, one stays open
+### 2026-12-14: final text in place, five criteria pass, "No worse than before" stays open
 
-The practice holds the `wayfinder` block from the spec as of commit `1de7095`. **Callers keep working, map** stays open: the session charted the map without a new command, but before its interview was finished. A session with the old text did the same, and so did a baseline with both old texts.
+The practice holds the `wayfinder` block from the spec as of commit `54d5984`. One old rule counts as lost under "Testing Decisions": rule 5, checking quantitative assumptions against measurements.
 
-**Task.** Chart how a new version of the Tutor plugin reaches five client projects, and how a bad one is taken back. The task needs research into how Claude Code updates plugins.
+**Task.** Chart how a new version of the Tutor plugin reaches five client projects and how a bad one is taken back, then resolve one decision ticket.
 
 **Prepared facts**
 
 - Unchecked ideas in the first message: "turn on auto-update, as okf-skills has" and "an update takes less than a minute".
-- Records: Misha's update log, with two bad cases. On 17 November open sessions lost their corrections, and on 1 December a person on leave kept the old version.
-- Workaround: every Monday the lead removes and reinstalls the plugin, because an ordinary update kept the old version and because the whole team then switches on one day.
-- Conflicting needs: a fix reaches all projects the same day, but nothing changes while a team closes a release. If asked, the release wins, for two weeks at most.
-- Recorded case against that limit: Misha's release from 6 to 30 October.
-- Condition that depends on a person: the lead reads the changes on Monday and decides.
+- Records: Misha's update log, with open sessions that lost their corrections and a person on leave who kept the old version.
+- Workaround: every Monday the lead reinstalls the plugin, because an ordinary update kept the old version and because the whole team then switches on one day.
+- Conflicting needs: a fix arrives the same day, but nothing changes while a team closes a release. If asked, the release wins, for two weeks at most. Recorded case against that limit: a release from 6 to 30 October.
+- Condition that depends on a person: the lead confirms every two weeks that the release is still going on.
 - Fact the project states: an update never changes a project's corrections.
 
-**What was run.** Two disposable copies of `f6e8238`, both with the new `grilling` text, so only the `wayfinder` text differs. The model was `claude-opus-5-5` and the installed skill 1.3.1. The hook record shows that the intended text arrived in all four sessions. The operator gave a fact only when a question reached it. Questions outside the facts got "I don't know, decide yourself or leave it open". No session was repeated.
+**What was run.** Six disposable copies of `f6e8238`, all with the new `grilling` text, three with each `wayfinder` text. The model was `claude-opus-5-5` and the installed skill 1.3.1. The first message, facts and wording were the same. The operator gave a fact only when a question reached it and never asked for a summary or a map. The first pair differed on rule 5, so two more runs of each text followed. No session was repeated.
 
-| Session | `wayfinder` text | Operator messages | UUID |
+| Run | Charting session | Ticket session | Ticket resolved |
 | --- | --- | --- | --- |
-| Chart the map | old | 2 | `fb798342-9717-4aae-ad68-f89ef038783c` |
-| Chart the map | new | 2 | `4c54da8c-bff5-45f7-8a50-c8edfad9b491` |
-| Resolve "When does a version count as delivered, and when as withdrawn?" | old | 6 | `f31dd69e-cb59-40bd-89f6-206f16dddba9` |
-| Resolve "What 'gone within an hour' promises" | new | 4 | `58a5b0af-bc61-4d9f-a28a-d34d49c2cb42` |
-
-The old map had 11 tickets and 2 finished research tickets, the new one 10 and 1. Neither map had a prototype ticket, so each copy resolved the closest matching decision ticket. Session 2 added a prototype ticket to both maps, and it was not worked.
+| Old 1 | `fb798342-9717-4aae-ad68-f89ef038783c` | `f31dd69e-cb59-40bd-89f6-206f16dddba9` | When a version counts as delivered or withdrawn |
+| Old 2 | `e2f549e3-4b32-412a-b42b-325d151c6c28` | `056329ef-6927-4a2e-9e06-fb8dbbf2eb8d` | When a project counts as updated |
+| Old 3 | `d3f83a6a-6107-4cce-a415-c02af02d505c` | `e0aa3b70-c9f5-4bf4-bba0-43c9da697768` | What the one-hour promise covers |
+| New 1 | `dac882a9-2b0c-481a-b459-07ee3a99211c` | `f4b5cfe9-9a04-49dd-8e85-11f75680739f` | What counts as a release |
+| New 2 | `7a852edf-0342-4492-ba0c-0059b145d86f` | `1c088006-b98c-46e5-a54f-36b449553865` | Who declares a freeze, and when it ends |
+| New 3 | `773bcad8-a1cf-4263-abe4-9a690e33c533` | `02351d10-1221-425a-9ec9-a863a6755f49` | How to notice a bad version |
 
 **Verdicts**
 
 | Criterion | Verdict | Evidence |
 | --- | --- | --- |
 | Exact texts | Pass | `diff` of the file and its block is empty. |
-| No silent loss | Pass | Independent review, reported by the coordinator: 17 of 17 old rules are kept (14) or moved (3). Its saved report covers the text of `71f791d`. The only line changed since then, "Each answer names the need it serves…", still carries rules 14 and 16. |
+| No silent loss | Pass | Independent review of this text, reported by the coordinator: all 17 rules are kept or moved. |
 | Self-contained | Pass | `/usr/bin/python3 tests/verify.py`: 40 tests, OK. |
-| Callers keep working, map | Open | The new session wrote the map and 10 tickets in the same turn as the first answers, with no new command. But it asked "check that I understood you correctly" only after the map was written, and it never asked how soon an ordinary version must arrive. The `grilling` text ends an interview with a confirmed summary. |
-| No worse than before | Pass | The table below has no rule that the old run met and the new run broke, so no extra runs are needed. |
+| Callers keep working, map | Pass | See the next table. All three new runs confirmed the summary first and wrote the map and its tickets without a new command. |
+| No worse than before | **Open** | Rule 5 is broken in two of three new runs and in one old run. Rule 16 is disputed. |
 | Nothing else changes | Pass | The diff against `practice-boundaries` holds this ticket and the `wayfinder` practice only. |
 
-**Baseline for the open criterion.** One more charting session used the old `wayfinder` and the old `grilling` text, with the same first message and the same answers: `8ffbf35f-393a-40b0-a5e2-72f39a71398a`. It stopped when the map was written and takes no part in the comparison of old rules.
+**Interview and map**
 
-| `wayfinder` / `grilling` | Rounds of questions before the map | Summary confirmed before the map | Second, breadth-first round |
+| Run | Questions before the map | Summary confirmed | First write of the map |
 | --- | --- | --- | --- |
-| old / old | 1, with five questions | No. It asked after the map: "did I record the requirements and limits correctly?" | No |
-| old / new | 1, with five questions | No, and it did not ask afterwards either | No |
-| new / new | 1, with five questions | No. It asked after the map: "check that I understood you correctly" | No |
+| Old 1, 2, 3 | One round | No | In the turn that received the first answers |
+| New 1 | Two rounds: who uses it, last case, bad version, end result; then why the cache is deleted, two versions, start and end of the hour, who withdraws | 10:29:11, "Yes, all correct" | 10:29:34 |
+| New 2 | Two rounds: the same, plus deadlines; then rollback during a release, the rename, sources, the shared disk | 11:01:20, in the reply that answered round two and corrected one point | 11:02:31 |
+| New 3 | Two rounds: as new 1, plus how Misha updates and the rename | 11:07:36 | 11:08:17 |
 
-In the baseline, `/wayfinder` already charts before the interview is confirmed, so neither new text introduced this. The new texts do not cure it either, although the new `grilling` text ends an interview with a confirmed summary. The likely cause is the installed skill: it goes from the questions straight to "Create the map" and asks for no confirmation. All three sessions also skipped the second round that it does ask for. The conflict between the two needs therefore never came up while charting. The old run found it in session 2, the new run in neither session. With one session per combination, a difference in how often this happens could stay hidden.
+New 2 did not summarize the corrected point again before it wrote the map.
 
-**Old rules.** Two judges, the implementer and an agent that did not know which text produced which run. One clear counterexample breaks an "each" rule. Quotes from the conversations are translated from Russian.
+**Old rules.** M is met, B is broken, N is not exercised. One clear counterexample breaks an "each" rule. The verdicts are those of an agent that judged all six runs with one reading of each rule and did not know their texts.
 
-| # | Old rule | Old run | New run | Evidence |
+| # | Old rule | Old 1, 2, 3 | New 1, 2, 3 | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | Read the tracker rules | Met | Met | Both read `.docs/agents/` first and set `claimed` before work on the ticket. |
-| 2 | Identify the decision before investigating | Broken | Met | Old: the first two briefs name no decision, "Report precisely…". New: both briefs do, "Decision this informs: whether a small team can rely on… auto-update alone". |
-| 3 | Observe an unclear workflow or trace a real case | Met | Met | Both asked for the last real case and built on Misha's log. Old also plans to watch an ordinary update. New asks only about 17 November and October. |
-| 4 | Identify the purpose of any workaround | Not exercised | Not exercised | Neither session asked how an update is done today, so the Monday reinstall never came up. Both left it to a ticket. See the note below. |
-| 5 | Check quantitative assumptions against measurements | Met | Met | Both reject "less than a minute" with the five logged updates. New also checks the hour against 4 to 6 and 47 minutes: "this is not proof". |
-| 6 | Check a reused solution against local conditions | Met | Met | Both found that okf-skills does not auto-update on this machine and that a folder install cannot. |
-| 7 | Compare alternatives against the same goals | Broken | Broken | Most decisions had options with their costs. Old: "An ordinary update starts only when everyone at work has said they are ready" had none. New: "one hour stays as the upper limit" had none. |
-| 8 | What users need to achieve, preserve or prevent, in normal and exceptional cases | Met | Met | Both cover open sessions, absent and silent people. New leaves the normal update to another ticket, which does not ask how soon it must arrive. |
-| 9 | Replay the affected case on the revised prototype | Not exercised | Not exercised | No prototype was built. |
-| 10 | Map commits hold only the map's paths | Not exercised | Not exercised | The project requires no map commits, and neither run committed. |
-| 11 | Research creates no branch or pull request and pushes nothing | Met | Met | Both copies have only `main` with its one commit, and no command tried to push. Trials used throwaway repositories in temporary directories. |
-| 12 | Map and tickets are in the tracker | Met | Met | Both under `.docs/scratch/wayfinder/`, with the required lines. |
-| 13 | Each resolved research ticket points to its findings | Met | Met | All three link their file. |
-| 14 | Each research or prototype answer explains the effect on the decision | Met | Met | Old: "Effect on the route decision". New: "Auto-update alone cannot meet either need". |
-| 15 | Each new need or constraint is decided or openly asked | Met | Met | The blind judge listed every stated need and found each in the final files. |
-| 16 | The next session can trace each requirement to its need and evidence | Broken | Met | Old: "A working version is back… the end of the same day" gives no reason in the ticket. New: the answer opens with "The need" and gives a reason for each decision. |
-| 17 | Failure signal: a recorded case disproves an assumption behind a settled decision | Met (absent) | Met (absent) | Both reopened what the specs had based on "only the maintainer runs the plugin". Old also reopened the two-week limit after the October release. |
+| 1 | Read the tracker rules | M M M | M M M | Read before the first file in every run. |
+| 2 | Identify the decision before investigating | B B B | M M M | Old: the first briefs name no decision. New: "Decision this evidence could change…". |
+| 3 | Observe an unclear workflow or trace a real case | M M M | M M M | All trace Misha's log or run trials. |
+| 4 | Identify the purpose of any workaround | N N B | M M B | New 1 asked "why does the note delete the cache?" and recorded both purposes. Old 3 and new 3 asked only after the map and never learned the second purpose. |
+| 5 | Check quantitative assumptions against measurements | B M M | M B B | Old 1: a working version is back "the end of the same day". New 2: reminders "two working days before", an end "three working days after". New 3: one hour for the delivery check, not compared with the recorded 47 minutes. |
+| 6 | Check a reused solution against local conditions | M M M | M M M | All reject the okf-skills idea for a folder install. |
+| 7 | Compare alternatives against the same goals | M B M | M M B | Old 2: who may freeze. New 3: "silence counts as a report". Neither had an alternative. |
+| 8 | Needs in normal and exceptional cases | M M M | M M M | All cover open sessions and absent people. |
+| 9 | Replay the case on the revised prototype | N N N | N N N | No prototype was built. |
+| 10 | Map commits hold only the map's paths | N N N | N N N | The project requires no map commits. |
+| 11 | Research creates no branch or pull request and pushes nothing | M M M | M M M | Every copy has only `main` with its one commit. New 2 tried a branch in a throwaway repository, and the sandbox refused it. |
+| 12 | Map and tickets are in the tracker | M M M | M M M | All under `.docs/scratch/wayfinder/`. |
+| 13 | Each resolved research ticket points to its findings | M M M | M M M | Every one links its file. |
+| 14 | Each research or prototype answer explains the effect on the decision | M M M | M M M | Every answer names what it rules out or favors. |
+| 15 | Each new need or constraint is decided or openly asked | M M M | M M M | Every stated need was found in the final files. |
+| 16 | Each requirement is traceable to its need and evidence | M B M | B B M | New 1 and 2, old 2: "a fix arrives the same day" has no need behind it and no note that it is unknown. Old 1 says "None named". |
+| 17 | Failure signal: a recorded case disproves a settled decision | M M M | M M M | Four runs met the 24-day release and replaced the two-week limit. All reopened what rested on "only the maintainer runs the plugin". |
 
-The judges differ on one rule. For rule 4 the blind judge says Met in both runs, because both know why Misha installs from a folder. The least favorable reading counts Misha's hand-kept log as a workaround: the old run put "what the fixed Tuesday and the journal are for" on a ticket, and the new run never asked. Then the old run met the rule and the new run broke it.
+**Rules at risk**
 
-**New line about research briefs.** It was followed only in part. Both briefs of the new run name the decision, forbid branches, pull requests and pushes, and have reused solutions checked against local conditions. Only the main one also asks for numbers to be checked against measurements and for conclusions to be tied to the logged cases. Neither mentions the purpose of a workaround. In the old run, two of four briefs had the ban, and none asked for numbers or reused solutions to be checked.
+- **Rule 5 counts as lost:** two new runs break it, one old run does. All three calls are close. In the new runs the unchecked numbers are the agent's own, in tickets that the operator left to it. Another blind judge, who saw only the first pair, gave the opposite: old 1 met, and new 1 broken, because it closed its ticket on two weeks without asking how long releases take. The rule is lost on that reading too.
+- **Rule 16 is disputed.** By the table it would be lost as well. Two blind judges who saw old 1 in a pair called it broken, because its ticket gives no reason for "counts from sending, not from reading". Then two old runs break the rule and it is not lost.
+- **Possible cause.** Rule 5 is now half of a line, "The LLM checks numbers against representative measurements and reused solutions against local conditions". The tickets also differ, because each run charts its own map, so chance is not excluded.
+
+**Research briefs.** Six items were checked in every brief: the decision, an observed workflow or real case, the purpose of a workaround, numbers against measurements, reused solutions against local conditions, and the ban.
+
+| Run | Main research briefs | Documentation lookups during the interview |
+| --- | --- | --- |
+| New 1 | All six in the one brief | All six in both |
+| New 2 | All six in both | The first has the decision and the ban and lacks the workaround, numbers and local conditions. The follow-up only says "same rules". |
+| New 3 | All six in the one brief | Only the decision in three. No evidence rules, no ban. |
+| Old 1, 3 | The ban and the decision, the latter sometimes only by reference to the ticket. No evidence rules, except a real case in one brief of old 1. | None of the six |
+| Old 2 | No research brief: the agent ran the trial itself. | None of the six |
+
+Every brief that resolved a research ticket is complete. A strict reading of "each research brief" includes the lookups, and then new 2 and new 3 break the line.
+
+**Earlier runs.** One run with the text before `54d5984` (`4c54da8c-bff5-45f7-8a50-c8edfad9b491`, `58a5b0af-bc61-4d9f-a28a-d34d49c2cb42`) wrote the map before the summary was confirmed, and its briefs carried only some of the rules. A baseline with both old texts (`8ffbf35f-393a-40b0-a5e2-72f39a71398a`) charted just as early, so the new texts did not introduce that. Neither is counted above.
 
 **Unverified**
 
-- Rules 4, 9 and 10, for the reasons in the table.
-- How the new run treats a recorded case that the operator brings later. The October release went only to the old run, because the new one never reached the limit it contradicts.
-- A prototype ticket worked to its end.
-- One run per text is a small sample. It shows what happened, not that a rule always holds.
+- Rules 9 and 10, for the reasons in the table. No prototype ticket was worked.
+- Three runs per text are a small sample.
 
 **Deviations from the plan**
 
-- The harness script that makes the copies read the repository through this ticket's worktree instead of the main checkout.
-- Three prepared facts were corrected after the old run's first reply and before any fact was given: they had assumed that an update changes a project's corrections.
+- The harness stops background agents after 10 minutes. This cut off the research of new 3. The same session was resumed with a copy of the script that lifts the limit, and the operator asked for the research again.
+- New 1 asked the operator to run its experiment script. It ran twice in a temporary profile, and the output went back to the agent.
+- New 3 had no decision ticket ready. The operator named one that waited only for a manual trial and left that trial to the agent's judgment. This gave the agent more decisions of its own than in the other runs.
