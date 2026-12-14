@@ -41,7 +41,7 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 - Each requested behavior appears in the smallest [project correction](contract.md) for the skill responsible for it. For a change spanning several skills, each carries only its part.
 - Once the operator chooses a strategy, its agreed text is in `branching-strategy.md` next to the project's other instructions for agents, or in `docs/agents/` if there is no such place. The base branch replaces `<base>`, and rows and lines for things the project does not have, such as maps or a knowledge base, are left out.
 - With that file, `AGENTS.md` or `CLAUDE.md`, whichever holds the project's instructions, tells agents to read it before any change. If neither exists, setup creates `CLAUDE.md`.
-- With that file, each installed skill whose practice has the line about the branching strategy has a correction with that line at the end of Pre.
+- With that file, each installed skill whose practice has the line about the branching strategy has a correction with that line, copied word for word, at the end of Pre.
 
 ### Maintain
 
