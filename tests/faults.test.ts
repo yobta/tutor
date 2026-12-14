@@ -1,4 +1,4 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 import { call, open, type, type Project } from './project'
 
 const CONFIG = '.docs/.yobta/tutor.json'
@@ -24,7 +24,9 @@ const faults: [string, Project, string][] = [
   ['missing directory named in the config', broken({ files: { [CONFIG]: '{"corrections": "rules"}' } }), 'corrections directory not found: /work/rules'],
   ['directory whose name breaks the line', broken({ files: { [CONFIG]: '{"corrections": "a\\nb\\u202ec"}' } }), 'corrections directory not found: /work/a?b?c'],
   ['unreadable correction', broken({ errors: { [OKF]: 'EACCES' } }), unread('Permission denied')],
-  ['unreadable corrections directory', broken({ errors: { '.docs/.yobta/tutor': 'EACCES' } }), unread('Permission denied')],
+  ['unreadable corrections directory', broken({ errors: { '.docs/.yobta/tutor': 'EACCES' } }), 'corrections directory could not be read: /work/.docs/.yobta/tutor (Permission denied)'],
+  ['unreadable project without Git', broken({ git: 'missing', errors: { '.': 'EACCES' } }), 'config could not be looked up: /work could not be read (Permission denied)'],
+  ['unreadable working directory without Git', broken({ git: 'missing', cwd: 'sub', files: { 'sub/x': '' }, errors: { sub: 'EACCES' } }), 'config could not be looked up: /work/sub could not be read (Permission denied)'],
   ['correction with another error', broken({ errors: { [OKF]: 'EIO' } }), unread('EIO')],
   ['correction that is a directory', { files: { [CONFIG]: '{}', [`${OKF}/x`]: SECRET } }, unread('it is not a file')],
   ['correction that is not UTF-8', broken({ files: { [OKF]: `${SECRET} caf\uFFFD` } }), unread('it is not UTF-8')],
@@ -43,6 +45,29 @@ for (const [fault, project, line] of faults) {
     expect(seen).toEqual({ context: [], warnings: [line, line], ran: 2 })
     expect(received[0].command).toEqual({ name: 'okf', args: '' })
     expect(received[1].skill).toBe('okf')
+  })
+}
+
+const slow = 'corrections could not be looked up and read within 5 seconds: Git or the disk is too slow'
+
+for (const [what, change] of [
+  ['one answer takes too long', { delays: { [OKF]: 12_000 } }],
+  ['several answers take too long together', { delays: { [CONFIG]: 2000 } }],
+  ['Git reaches its own limit', { delays: { '.git': 5000 }, git: 'too slow' }],
+] as const) {
+  test(`the skill runs without the correction after five seconds if ${what}`, async ($, on) => {
+    const clock = mock.clock(on)
+    const seen = open(on, broken(change), [], clock)
+    const typed = type($, 'okf')
+    await clock.advance(4999)
+    expect(seen.ran).toBe(0)
+    await clock.advance(1)
+    expect(await typed).toEqual({ text: '/okf' })
+    const called = call($, 'okf')
+    await clock.advance(5000)
+    expect(await called).toEqual({ result: 'skill ran' })
+    await clock.advance(60_000)
+    expect(seen).toEqual({ context: [], warnings: [slow, slow], ran: 2 })
   })
 }
 

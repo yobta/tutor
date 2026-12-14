@@ -26,14 +26,14 @@ test('the context of other hooks stays in front of the correction', async ($, on
   })
   await $.prompt.submit({
     text: '/mattpocock-skills:grilling', command: { name: 'mattpocock-skills:grilling', args: '' },
-    context: ['from another hook'], wait: false, origin: { kind: 'user' },
-  } as any)
+    context: ['from another hook'], wait: false, origin: { kind: 'composer' },
+  })
   expect(seen.context).toEqual(['from another hook', GRILLING])
 })
 
 test('a prompt without a command gets nothing', async ($, on) => {
   const seen = open(on, { files: { '.yobta/tutor.json': '{}', '.yobta/tutor/okf.md': 'for okf' } })
-  await $.prompt.submit({ text: 'okf', wait: false, origin: { kind: 'user' } } as any)
+  await $.prompt.submit({ text: 'okf', wait: false, origin: { kind: 'composer' } })
   expect(seen).toEqual({ context: [], warnings: [], ran: 1 })
 })
 

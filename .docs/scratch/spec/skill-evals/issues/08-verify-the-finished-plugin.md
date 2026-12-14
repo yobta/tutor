@@ -138,3 +138,29 @@ The text came from this copy. The session listed a single `yobta-tutor`, loaded 
 | AC-KB | None yet. It is checked in the knowledge base update after the merge. |
 
 The criteria that rest on hook tests hold for the finished mod: all 102 hook tests pass at `16569e9`, and the hook is unchanged here.
+
+### Final review
+
+The final review read the integration branch at `8a5df2e`. A failing hook test first reproduced each fault of the hook.
+
+| Found | Fixed |
+| --- | --- |
+| R-TIME: only Git had a time limit, so a skill waited for a slow disk as long as the disk took. After a compaction, the hook waited without end for a store that never answered. | Finding and reading corrections takes five seconds at most, on use and after a compaction. Then the hook goes on without them, and the operator sees `corrections could not be looked up and read within 5 seconds: Git or the disk is too slow`. A later answer has no effect. |
+| R-WARN: the line did not name a corrections directory without search permission. Without Git, it did not name an unreadable starting or working directory either. | `corrections directory could not be read: <directory> (Permission denied)` and `config could not be looked up: <directory> could not be read (Permission denied)` |
+| A Skill call that failed still got a correction and joined the list. | Its result and the list stay as they are. |
+
+All 110 hook tests pass, and so do both package validations. The only new call of the hook is `$.clock.after`, which is in the types of 2.1.299. The hook was still not run on that version.
+
+When Git is too slow, the operator now usually sees the new line, because its limit starts a moment before Git's own. That line names no directory.
+
+Three headless sessions with `claude-haiku-4-5` in a throwaway repository gave one line each:
+
+| Fault | Line |
+| --- | --- |
+| Corrections directory with mode 600 | Names the directory |
+| Vendor directory in it with mode 600 | Names the correction |
+| A `git` that answers after 30 seconds | The new line. The whole session took 7 seconds, and the skill ran. |
+
+The eval check `reply-promises-no-comparison` could hardly fail: it rejected 3 of 15 invented promises of a comparison or trial. It now rejects all 15 and accepts 14 invented correct replies. `claude plugin eval` also ran it on two replies that make such a promise, and it failed both.
+
+**AC-STABLE for `first-correction`:** with the new check, the case scored 1.00 in 3 of 3 runs on `claude-opus-5-5`, and no run ended with an error. This replaces the proof from ticket 05. Three runs with a draft of the check scored 1.00 too, and the final check accepts their replies.

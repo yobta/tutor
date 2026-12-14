@@ -1,4 +1,6 @@
 /** A stand-in for the project, Git and Claude Code below the mod. */
+import { mock } from 'claude-code/testing'
+
 export const ROOT = '/work'
 
 const CHECKOUT = 'git rev-parse --show-toplevel --git-common-dir'
@@ -10,8 +12,10 @@ export type Project = {
   files: Record<string, string>
   /** Symlinks: path to target. */
   links?: Record<string, string>
-  /** The error of the disk for a path, such as `EACCES`. A directory can still be found, but not listed. */
+  /** The error of the disk for a path, such as `EACCES`. A directory can still be found, but nothing in it. */
   errors?: Record<string, string>
+  /** How many milliseconds each answer about a path takes. For `.git` this includes the answers of Git. */
+  delays?: Record<string, number>
   /** What Git does in the project. */
   git?: 'repository' | 'no repository' | 'missing' | 'failing' | 'too slow'
   /** Checkouts other than the project: their root to the directory that holds their repository. */
@@ -22,6 +26,8 @@ export type Project = {
   cwd?: string
   /** Claude Code fails to answer the hook. */
   broken?: true
+  /** The Skill tool reports an error. */
+  failed?: true
   /** Another hook stops commands and compactions. */
   stopped?: true
   /** The ID of the session. */
@@ -80,11 +86,17 @@ const disk = (project: Project) => {
     }
     return place
   }
-  return { files, links, errors, kind, follow }
+  /** The error for a path and everything below it. */
+  const refusal = (path: string) =>
+    [...errors].find(([place]) => path === place || path.startsWith(place + '/'))?.[1]
+  return { files, links, errors, kind, follow, refusal }
 }
 
-/** Register all stand-ins. Call it before the first event of a test. `received` collects the input of each skill. */
-export const open = (on: any, project: Project, received: unknown[] = []): Seen => {
+/**
+ * Register all stand-ins. Call it before the first event of a test. `received` collects the input of each skill.
+ * Time stands still unless the test moves the clock.
+ */
+export const open = (on: any, project: Project, received: unknown[] = [], clock = mock.clock(on)): Seen => {
   const seen: Seen = { context: [], warnings: [], ran: 0 }
 
   const stored = project.store instanceof Map ? project.store : new Map<string, unknown>()
@@ -118,7 +130,8 @@ export const open = (on: any, project: Project, received: unknown[] = []): Seen 
   })
   on('session.cwd', () => project.broken ? { deny: 'no session' } : { value: absolute(project.cwd ?? '') })
   on('session.root', () => ({ value: ROOT }))
-  on('process.run', ($: any, e: any) => {
+  on('process.run', async ($: any, e: any) => {
+    await wait('.git')
     if (e.init?.timeoutMs === undefined || e.init.timeoutMs > 5000) return { deny: 'Git may take too long' }
     if (project.git === 'missing') return { deny: 'failed to start: ENOENT: Executable not found in $PATH: "git"' }
     if (project.git === 'failing') return exited(128, '', 'fatal: bad config line 1 in file .git/config\n')
@@ -143,22 +156,31 @@ export const open = (on: any, project: Project, received: unknown[] = []): Seen 
     }
     return { deny: 'unexpected command: ' + command }
   })
-  on('fs.stat', ($: any, e: any) => {
-    const { links, kind, follow } = disk(project)
+  const wait = async (path: string) => {
+    const delay = table(project.delays).get(absolute(path))
+    if (delay) await clock.sleep(delay)
+  }
+  on('fs.stat', async ($: any, e: any) => {
+    await wait(e.path)
+    const { links, errors, kind, follow, refusal } = disk(project)
     const isLink = links.has(absolute(e.path))
     const target = follow(e.path)
+    const error = errors.has(target ?? '') ? undefined : refusal(target ?? absolute(e.path))
+    if (error) return { deny: `fs.stat(${e.path}) failed: ${error}` }
     if (target !== undefined && kind(target)) {
       return { value: { kind: kind(target), size: 1, mtimeMs: 0, isLink, realPath: target } }
     }
     return isLink ? { value: { kind: 'other', size: 0, mtimeMs: 0, isLink } } : { deny: `fs.stat(${e.path}) failed: ENOENT` }
   })
-  on('fs.read', ($: any, e: any) => {
+  on('fs.read', async ($: any, e: any) => {
+    await wait(e.path)
     const { files, errors, kind, follow } = disk(project)
     const target = follow(e.path) ?? ''
     const error = errors.get(target) ?? (files.has(target) ? undefined : kind(target) ? 'EISDIR' : 'ENOENT')
     return error ? { deny: `fs.read(${e.path}) failed: ${error}` } : { value: files.get(target) }
   })
-  on('fs.list', ($: any, e: any) => {
+  on('fs.list', async ($: any, e: any) => {
+    await wait(e.path)
     const { files, links, errors, kind, follow } = disk(project)
     const target = follow(e.path) ?? ''
     const error = errors.get(target) ?? (kind(target) === 'dir' ? undefined : kind(target) ? 'ENOTDIR' : 'ENOENT')
@@ -184,7 +206,7 @@ export const open = (on: any, project: Project, received: unknown[] = []): Seen 
   on('tool.call', ($: any, e: any) => {
     seen.ran++
     received.push(e)
-    return { result: 'skill ran' }
+    return project.failed ? { result: 'skill failed', isError: true } : { result: 'skill ran' }
   })
   return seen
 }
