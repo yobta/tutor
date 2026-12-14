@@ -3,6 +3,7 @@
 ## Pre
 
 - Read the spec, its tickets, their blocking relationships and the project's integration rules.
+- Find the project's branching strategy. If there is one, follow it throughout the work.
 
 ## Run
 
