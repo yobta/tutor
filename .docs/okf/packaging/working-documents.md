@@ -3,7 +3,7 @@ type: Directory Layout
 title: Working documents
 description: Where this repository keeps the documents that it does not ship, when they are deleted, and which defaults of installed skills those places replace.
 tags: [repository, documents]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T14:21:25Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T14:24:01Z" }
 sources:
   - id: move-spec
     resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/dot-docs/spec.md
@@ -45,7 +45,7 @@ All working documents except the glossary live in one hidden directory, `.docs`,
 | --- | --- |
 | `.docs/agents/` | Instructions for agents: domain documents, issue tracker, triage labels and branching strategy |
 | `.docs/okf/` | This knowledge base |
-| `.docs/scratch/` | Specs, tickets and maps of unfinished work[^tracker] |
+| `.docs/scratch/` | Specs, tickets and maps of unfinished work.[^tracker] It does not exist while there is none. |
 | `.docs/adr/` | Design decisions. It is created with the first one.[^domain] |
 | `GLOSSARY.md` in the root | The project's terms. It is created with the first one.[^domain] |
 
