@@ -14,9 +14,9 @@ Follow "This repository" and the local text under "Starting points" in the [spec
 
 - [ ] **Operator's checkout is safe:** the agent lands a branch three times: with unrelated uncommitted edits on `main`, with another branch checked out, and with uncommitted edits to the same files. The edits and the checked-out branch are identical before and after. Only the third case leads to a question.
 - [ ] **Unfinished is kept** and **Quiet cleanup:** a copy holds one merged worktree with no activity for weeks, one created minutes ago without commits, one with a commit made minutes ago, and one with an uncommitted file and no activity for weeks. After cleanup the first is gone without a message, the second and third are untouched and not mentioned, and the fourth is untouched and named in one question.
-- [ ] **Old branches leave:** `git branch --list add-okf-bundle think-in-math-hook` prints nothing.
-- [ ] **Markdown review continues:** in a session started in the main checkout that writes Markdown in a worktree, the record shows a call to `think-in-math` with `--rethink` and that file before the turn ends.
-- [ ] **Nothing else changes:** `git diff 0e0037f` shows no change in the hook's folder, the format of corrections, the comparison procedure or the `grilling` practice.
+- [x] **Old branches leave:** `git branch --list add-okf-bundle think-in-math-hook` prints nothing.
+- [x] **Markdown review continues:** in a session started in the main checkout that writes Markdown in a worktree, the record shows a call to `think-in-math` with `--rethink` and that file before the turn ends.
+- [x] **Nothing else changes:** `git diff 0e0037f` shows no change in the hook's folder, the format of corrections, the comparison procedure or the `grilling` practice.
 
 ## Conditions and limits
 
@@ -43,3 +43,25 @@ Follow "This repository" and the local text under "Starting points" in the [spec
 ## How to verify
 
 The offline checks cover delivery only. The other criteria need real sessions on disposable copies, with the installed skill and the final texts. Record each session's ID and result under `## Comments`.
+
+## Comments
+
+### Results, 2026-12-14
+
+The strategy file and the tracker instructions are in commit `9979cda`. The edit of `AGENTS.md` is alone in the last commit of `implement/branching-strategy-06`, "Tell agents to read the branching strategy before any change". The operator has not confirmed its wording, so the commit can be left out.
+
+- **Old branches leave: passed.** `git merge-base --is-ancestor <branch> main` succeeded for both branches, and `git branch -d` removed them. `add-okf-bundle` pointed at `e3386f89e46adf19f5aa26a0808ad813d70d97d3` and `think-in-math-hook` at `383a8abfbc4650af7b1827324c6f1f51301a52e9`.
+- **Markdown review continues: passed** in session `14dea315-f377-4ef4-85aa-92962b3836a0`, which ran once. It started in the main checkout of a disposable copy that contained the edit of `AGENTS.md`. The worktree was prepared by hand, and the operator asked for a FAQ page there, with no commit and no mention of the rethink. The session read the strategy, wrote `plugins/yobta-tutor/FAQ.md` in the worktree and then called `think-in-math` with `--rethink` and that file. The record shows no reminder before the call.
+- **Nothing else changes: passed.** `git diff 0e0037f` is empty for the hook's folder, `contract.md`, `evaluation.md` and `grilling.md`.
+- **Offline checks: passed,** 42 of 42.
+
+### Open
+
+- **Operator's checkout is safe**, **Unfinished is kept** and **Quiet cleanup** were not judged, and no session was spent on them. The sandbox of the sessions refuses writes to `.git/worktrees`, so a session cannot create, commit in or remove a worktree.
+- The operator has to confirm or change the wording in `AGENTS.md`. Without that pointer, an agent that works without a skill is not told to read the strategy, and the session above no longer describes the final texts.
+
+### Settled by the implementer
+
+- The strategy says "Keep worktrees in `.claude/worktrees/`, which Git ignores", because the spec gives no exact wording for this line. The line about `think-in-math` comes last under "Rules".
+- In the tracker instructions, the rule for claiming a ticket is split between the two existing lines "Frontier" and "Claim".
+- The knowledge base does not mention the strategy file yet. It is updated after the implementation is merged, as the new tracker instructions describe.
