@@ -13,6 +13,7 @@
 ### Changes
 
 - Before changing any file, read `.docs/agents/branching-strategy.md` and follow it.
+- Never use a global Python. Run a tool that needs Python with `uv run`, and never install packages with `pip`.
 
 ### Language
 

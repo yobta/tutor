@@ -1,4 +1,4 @@
-# Checks
+# Evals and hook tests
 
 These checks show whether the plugin works. Clients do not get them.
 
@@ -39,3 +39,13 @@ The stand-in is outside `cases/`, because `claude plugin eval` accepts a plugin 
 - A check must be able to fail. Try it on a wrong result before you trust it.
 - Check files and tool calls by rule, and use a judge only for what the reply says. `files` and `file_exists` see only files that Claude created. For "nothing is changed", allow 0 calls of `Write` and `Edit`.
 - A judge gets nothing but the reply and the rubric, so put the facts it needs into the rubric. It can also reject a correct reply. Read the reply before you blame the skill.
+
+## Hook tests
+
+```sh
+sh tests/hooks.sh
+```
+
+The script copies the plugin and `tests/` into a temporary directory, runs `claude plugin test` there and deletes the copy. It starts no session and takes about a second. The tests stay outside the plugin, because clients receive everything in its directory.
+
+`tests/project.ts` stands in for Claude Code, Git and the disk. A test describes a project by its files, then types a command or calls a skill, and checks what the model and the operator see. The stand-in answers the search command without running Git, so after a change of that command, try it on real directories too.

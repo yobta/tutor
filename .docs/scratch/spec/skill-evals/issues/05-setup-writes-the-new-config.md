@@ -95,6 +95,8 @@ Each run is one session with the skill. "Both" also ran once without it. Red mea
 | | Second version, both | 1.00 | |
 | | Final, 3 runs | 1.00 | The proof |
 
+After the merge of tickets 02 and 03, which replaced the hook, `first-correction` and `broken-config` ran once more each and scored 1.00.
+
 The skill was repaired once. Its second version told setup to propose only places where the hook finds the config, and setup never opened `.gitignore`. The final text tells it to read the project's ignore rules first.
 
 ### Repaired checks
