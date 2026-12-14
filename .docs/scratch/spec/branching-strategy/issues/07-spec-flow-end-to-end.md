@@ -26,6 +26,7 @@ This ticket proves the combined outcome and fixes what stands in its way. See "F
 
 ## Conditions and limits
 
+- **Merges only:** work in a worktree on `implement/branching-strategy-07`, cut from `implement/branching-strategy`, and follow the local text under "Starting points" in the spec until the strategy file exists.
 - Run everything on disposable copies of this repository, never on the repository itself.
 - **Operator starts each phase** (expectation): the installed skills do not let an agent call `/to-spec`, `/to-tickets`, `/implement` or `/implement-spec`. In the sessions, the implementer types them in the operator's place.
 - A ticket that the operator closed as `wontfix` does not hold the merge of an implementation. An unanswered critical question does.

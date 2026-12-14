@@ -19,6 +19,7 @@ Use the exact changes to `implement` and `implement-spec` under "Practice texts"
 
 ## Conditions and limits
 
+- **Merges only:** work in a worktree on `implement/branching-strategy-04`, cut from `implement/branching-strategy`, and follow the local text under "Starting points" in the spec until the strategy file exists.
 - A question is critical only in the three cases the spec lists. A check that fails outside the change and a resolved failure that returns belong to the third.
 - The old line that stops the whole run is replaced in both files.
 - The strategy line in the same files belongs to ticket 02.

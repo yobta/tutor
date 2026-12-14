@@ -18,6 +18,7 @@ Use the exact changes to `to-tickets` under "Practice texts" in the [spec](../sp
 
 ## Conditions and limits
 
+- **Merges only:** work in a worktree on `implement/branching-strategy-03`, cut from `implement/branching-strategy`, and follow the local text under "Starting points" in the spec until the strategy file exists.
 - The text in `main` at `0e0037f` is the starting point. Every line that the spec does not name stays as it is.
 - The new rule overrides the step of the installed skill that asks the operator to approve the breakdown.
 - A question is critical only in the three cases the spec lists. A tracker with other labels uses its own equivalent of `needs-info`.
