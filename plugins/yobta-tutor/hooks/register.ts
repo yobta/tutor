@@ -185,7 +185,6 @@ const warn = ($: EngineInterface, error: unknown) => {
 
 /** The correction to deliver with a skill. Whatever is wrong becomes a line for the operator, so the skill always runs. */
 const correction = async ($: EngineInterface, skill: string) => {
-  if (!SKILL.test(skill)) return undefined
   try {
     const found = await findCorrections($)
     return found && await readCorrection($, found.root, found.directory, skill)
@@ -195,16 +194,100 @@ const correction = async ($: EngineInterface, skill: string) => {
   }
 }
 
+/** How many sessions have their list kept. */
+const SESSIONS = 1000
+
+/** The skills whose corrections return after a compaction, in the order of their first use. */
+const readList = async ($: EngineInterface, session: string) =>
+  (await $.store.get(session) ?? []) as string[]
+
+const writeList = async ($: EngineInterface, session: string, skills: string[]) => {
+  await $.store.set(session, skills)
+  const sessions = await $.store.keys()
+  for (const old of sessions.slice(0, Math.max(0, sessions.length - SESSIONS))) await $.store.delete(old)
+}
+
+type Change = (skills: string[]) => string[] | Promise<string[]>
+
+/** The changes of the list so far. One starts when the one before is done, so that no two overwrite each other. */
+let changes = Promise.resolve()
+
+/** Change the list of this session in the background, because a skill must not wait for the disk. */
+const changeList = ($: EngineInterface, change: Change, text?: string) => {
+  changes = changes.then(async () => {
+    const session = await $.session.id()
+    const skills = await readList($, session)
+    const changed = await change(skills)
+    if (changed.join() !== skills.join()) await writeList($, session, changed)
+  }).catch(() => {
+    if (text) warn($, new Fault('the correction may not be restored after compaction: the list of used skills could not be stored'))
+  })
+}
+
+/** Only these senders give a command the operator typed. A schedule or another plugin gives one too. */
+const OPERATOR = ['composer', 'bridge', 'sdk']
+
+/** Whether a command is part of Claude Code, such as `/init`. */
+const isBuiltIn = async ($: EngineInterface, name: string) =>
+  (await $.command.list()).some(command => command.name === name && command.source === 'builtin')
+
+/** Send the corrections of the listed skills again, each as a message of its own. */
+const restore = async ($: EngineInterface) => {
+  await changes
+  const skills = await readList($, await $.session.id()).catch(() => {
+    throw new Fault('the corrections could not be restored after compaction: the list of used skills could not be read')
+  })
+  const found = skills.length > 0 && await findCorrections($)
+  if (!found) return
+  const texts = new Set<string>()
+  const failures: Unreadable[] = []
+  for (const skill of skills) {
+    try {
+      const text = await readCorrection($, found.root, found.directory, skill)
+      if (text) texts.add(text)
+    } catch (error) {
+      if (!(error instanceof Unreadable)) throw error
+      failures.push(error)
+    }
+  }
+  for (const text of texts) await $.session.append({ message: { type: 'user', content: [{ type: 'text', text }] } })
+  if (failures.length === 1) throw failures[0]
+  if (failures.length) {
+    throw new Fault(`corrections could not be read: ${failures.map(({ file, reason }) => `${file} (${reason})`).join('; ')}`)
+  }
+}
+
 export const register: Register = on => {
   on('prompt.submit', async ($, e, next) => {
-    const text = e.command && await correction($, e.command.name)
-    return text ? next({ ...e, context: [...(e.context ?? []), text] }) : next(e)
+    const skill = e.command?.name
+    if (skill === undefined || !SKILL.test(skill)) return next(e)
+    const text = await correction($, skill)
+    let before: string[] | undefined
+    // Before the turn starts, because the turn can begin with a compaction.
+    changeList($, async skills => {
+      before = skills
+      if (!text && await isBuiltIn($, skill)) return skills
+      return OPERATOR.includes(e.origin.kind) ? [skill] : [...new Set([...skills, skill])]
+    }, text)
+    const answer = await (text ? next({ ...e, context: [...(e.context ?? []), text] }) : next(e))
+    if (answer.drop !== undefined) changeList($, skills => before ?? skills)
+    return answer
   })
 
   on('tool.call', { tool: 'Skill' }, async ($, e, next) => {
     const answer = await next(e)
-    if (answer.deny !== undefined) return answer
+    if (answer.deny !== undefined || !SKILL.test(e.skill)) return answer
     const text = await correction($, e.skill)
+    if (!e.agentId) changeList($, skills => [...new Set([...skills, e.skill])], text)
     return text ? { ...answer, context: [...(answer.context ?? []), text] } : answer
+  })
+
+  on('session.compact', async ($, e, next) => {
+    const answer = await next(e)
+    // A summary made ahead of time is not in use yet, and a sub-agent has its own conversation.
+    if (answer.skip === undefined && e.trigger !== 'precompute' && !e.agentId) {
+      await restore($).catch(error => warn($, error))
+    }
+    return answer
   })
 }
