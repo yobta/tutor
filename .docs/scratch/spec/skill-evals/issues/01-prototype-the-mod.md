@@ -48,7 +48,7 @@ Observed on 2026-12-14 with Claude Code 2.1.346, `claude-opus-5-5` and Git 2.39.
 | A-OUTSIDE | Yes | A case in `evals/` at the repository root named both plugins by path and scored 1.00 with them and 0.00 without. |
 | A-COPY | Yes | Three hook tests ran and passed in a temporary copy of the mod. |
 
-### Open for the operator: how corrections return after compaction
+### Settled: how corrections return after compaction
 
 Three ways were compared. None has every property.
 
@@ -58,15 +58,19 @@ Three ways were compared. None has every property.
 | `additionalContext` from `classic.SessionStart` with the source `compact` | No, all entries become one message | After the summary | Kept | Not checked |
 | Messages added to the result of `session.compact` | Yes | After the summary | Kept | Every correction in full, drawn like a prompt they typed |
 
-The prototype uses the first way, and it is recommended: it fits R-SEPARATE, does not fill the operator's screen, and tells the model that the text comes from the plugin and not from the user. Its gap is narrow. Between `/compact` and the next prompt the message only waits, and it is lost if the session ends in that time. The list of used skills survives, so the next compaction sends the corrections again.
+Ticket 04 uses the first way, as the prototype did. It is the only one of the three that keeps the corrections separate (R-SEPARATE), does not fill the operator's screen and tells the model that the text comes from the plugin and not from the user.
+
+A-COMPACT counts as true: the messages are sent after the compaction and reach the model next to the summary, not inside it. Whether they stand before or after the summary in the request changes nothing that a requirement promises.
+
+The gap is narrow and accepted. Between `/compact` and the next prompt the messages only wait, and they are lost if the session ends in that time. The list of used skills survives, so the next compaction sends the corrections again.
 
 ### For tickets 02 and 04
 
 - **Typed command:** in `prompt.submit`, `e.command.name` is the full skill name, such as `proto-vendor:alpha`. `next({ ...e, context: [...(e.context ?? []), text] })` delivers the text. `/compact` raised no `prompt.submit`. Whether other built-in commands do was not tried, so the hook must not rely on it.
 - **Call by the model:** in `tool.call` with `{ tool: 'Skill' }`, run `next(e)` first and return its answer with `context` extended. `e.skill` is the name.
 - **Compaction:** in `session.compact`, run `next(e)` first. Do nothing if the result has `skip`, the trigger is `precompute` or `e.agentId` is set. The last two conditions come from the type declarations and were not tried.
-- **List of used skills:** `$.state.set(ref, value, { lasts: 'transcript' })` kept the list when the session was resumed in a new process. According to the changelog this option exists since 2.1.333, but R-NODEPS promises 2.1.299. Ticket 04 needs another store, such as `$.store` under the session ID, or the operator raises the minimum version.
-- **Line for the operator:** `$.ui.log(text)` puts the plugin's name in front by itself. `yobta-tutor:` in the text would appear twice.
+- **List of used skills:** `$.state.set(ref, value, { lasts: 'transcript' })` kept the list when the session was resumed in a new process. According to the changelog this option exists since 2.1.333, but R-NODEPS promises 2.1.299. The minimum version stays, so ticket 04 uses another store, such as `$.store` under the session ID.
+- **Line for the operator:** `$.ui.log(text)` puts the plugin's name in front by itself. `yobta-tutor:` in the text would appear twice. AC-WARN is about the line the operator sees, so the text passed to `$.ui.log` leaves the name out.
 - **Observing a session:** the transcript `~/.claude/projects/<project>/<session>.jsonl` holds every request in rows of the types `api-request` and `api-request-blob`. `tail` lists the hashes of the messages in the order sent, and `keep` counts those reused from the previous request. Corrections are rows of the type `attachment`: `hook_additional_context` from the first two events and `plugin_note` after compaction. A `plugin_note` with `heldContent` is still waiting, and the one with `sentAs` was sent.
 - **Where `/compact` works:** in an interactive session, in `claude -p` with several prompts through `--input-format stream-json`, and in `claude -p --resume <session> /compact`. Only in the last way does the process end before the corrections are sent.
 - **Flags of the live sessions:** `--model claude-opus-5-5 --plugin-dir <mod> --plugin-dir <vendor> --tools Skill --allowedTools Skill --setting-sources project,local`. The last flag keeps the operator's own plugins and hooks out, if the session runs outside this repository.
