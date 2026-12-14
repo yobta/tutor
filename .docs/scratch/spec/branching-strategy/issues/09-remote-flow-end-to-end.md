@@ -21,6 +21,7 @@ This ticket proves the combined outcome and fixes what stands in its way. See th
 
 ## Conditions and limits
 
+- **Merges only:** work in a worktree on `implement/branching-strategy-09`, cut from `implement/branching-strategy`, and follow the local text under "Starting points" in the spec until the strategy file exists.
 - Use a disposable project with a local bare repository as `origin`. Never push to the real `origin` of this repository.
 - Ticket branches are merged by the agent. Only the base branch is reserved for people.
 - Merges from the base branch may come between the commits of an implementation, and commits made after review follow them. A project without a knowledge base has no third kind of commit.

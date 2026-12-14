@@ -19,6 +19,7 @@ Use the exact texts under "Practice texts" in the [spec](../spec.md): the strate
 
 ## Conditions and limits
 
+- **Merges only:** work in a worktree on `implement/branching-strategy-02`, cut from `implement/branching-strategy`, and follow the local text under "Starting points" in the spec until the strategy file exists.
 - The eight practices are `wayfinder`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `code-review`, `domain-modeling` and `okf`. `grilling` does not get the line.
 - The offline checks expect `domain-modeling`, find the line in all eight practices and confirm that `grilling` lacks it.
 - Without a strategy, a skill follows the project's other rules or its installed behavior. It neither stops nor recommends setup.

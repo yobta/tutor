@@ -22,6 +22,7 @@ Follow "Starting points" and "Setup skill" in the [spec](../spec.md). The two st
 
 ## Conditions and limits
 
+- **Merges only:** work in a worktree on `implement/branching-strategy-05`, cut from `implement/branching-strategy`, and follow the local text under "Starting points" in the spec until the strategy file exists.
 - Setup does not raise the strategy in a project without Git, or in one that already has a strategy when the operator did not ask to change it.
 - If the operator declines, setup writes neither the file nor the pointer.
 - The skill's line about granting no permission to publish, merge or delete gains one exception: permissions stated in the strategy the operator chose.

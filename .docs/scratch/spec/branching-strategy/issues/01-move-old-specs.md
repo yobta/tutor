@@ -19,6 +19,7 @@ Follow "The old specs" and "The Tutor spec" under "This repository" in the [spec
 
 ## Conditions and limits
 
+- **Merges only:** work in a worktree on `implement/branching-strategy-01`, cut from `implement/branching-strategy`, and follow the local text under "Starting points" in the spec until the strategy file exists.
 - Sources that name a file of these specs point at commit `0e0037f`.
 - The release procedure and the version policy exist in full only in the Tutor spec. They move into the release playbook and the packaging concept.
 - The playbooks for release, vendor modules and checks, and the packaging concept, state the content themselves and stop sending the reader to the Tutor spec.

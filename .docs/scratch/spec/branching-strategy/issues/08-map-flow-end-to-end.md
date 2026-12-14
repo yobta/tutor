@@ -19,6 +19,7 @@ This ticket proves the combined outcome and fixes what stands in its way. See th
 
 ## Conditions and limits
 
+- **Merges only:** work in a worktree on `implement/branching-strategy-08`, cut from `implement/branching-strategy`, and follow the local text under "Starting points" in the spec until the strategy file exists.
 - Run everything on disposable copies of this repository.
 - If several specs grow from one map, the last one deletes it. If none does, the knowledge base update after the map does.
 - Until the map lands, its new terms and ADRs are not visible in `main`. The operator accepted this.

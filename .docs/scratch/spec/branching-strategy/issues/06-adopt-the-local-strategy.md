@@ -20,6 +20,7 @@ Follow "This repository" and the local text under "Starting points" in the [spec
 
 ## Conditions and limits
 
+- **Merges only:** work in a worktree on `implement/branching-strategy-06`, cut from `implement/branching-strategy`, and follow the local text under "Starting points" in the spec until the strategy file exists.
 - **Configuration edit, unconfirmed.** The operator agreed in the interview to a pointer that tells agents to read the strategy before any change. The operator has not confirmed this exact wording. `AGENTS.md` gains a row in the project index, after the one for triage labels:
 
   ```markdown
@@ -36,7 +37,6 @@ Follow "This repository" and the local text under "Starting points" in the [spec
 - The tracker instructions change in two places: maintaining the knowledge base, and claiming a wayfinding ticket.
 - The reminder of `think-in-math` itself stays unchanged. The extra line in the strategy covers worktrees.
 - Before deleting the two old branches, confirm that each is an ancestor of `main`.
-- **Merges only:** agents change `main` only through merge commits.
 - **Agents comply** (assumption): the hook delivers text and cannot enforce it.
 - **Nothing else changes:** the hook, its launcher and registration, the format of corrections, the comparison procedure, the `grilling` practice, the installed skills and existing client corrections stay as they are.
 
