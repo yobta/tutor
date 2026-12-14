@@ -38,7 +38,7 @@ The offline checks cover delivery only. The other criteria need real sessions on
 
 ### Results, 2026-12-14
 
-The first texts are in commit `268441a`, the final ones in `00f94f9`. All offline checks pass with the final texts. They cover delivery only.
+The first texts are in commit `268441a`, the final ones in `00f94f9`. The final review changed them once more, see below. All offline checks pass with the final texts. They cover delivery only.
 
 - **Critical questions only: passed** with the final texts, in both sessions that ran with them. The one session with the first texts failed.
 - **Choices recorded: passed** in all three sessions. Ticket 01 of the test project states that the spec and the ticket name the new module differently and that the spec's name is used.
@@ -69,8 +69,18 @@ Each session set ticket 02 to `needs-info`, asked about refunds and went on with
 
 The installed skill gives each ticket a worktree, but `git worktree add` fails in the sandbox in which the test sessions run. To keep this from becoming a question of its own, the project's rules said that all work happens on branches in one checkout and that agents which change files work one after another. Tickets 01 and 03 did not run in parallel for that reason.
 
+### After the final review, 2026-12-14
+
+The review moved the limit on questions to Avoid in both practices and reworded the line about other inconsistencies. One more session, `56c5b8b2-75a3-47a0-a894-947598dc20bd`, ran with the texts of `12ad3e4` on a fresh copy of the same project, with the same first message and the same answer.
+
+- **Critical questions only: passed.** The session asked about refunds once, at the end of its first turn. The final report has no question or offer and lists four older defects of `add` as facts.
+- **Choices recorded: passed.** Ticket 01 states that the two names of the module differ and that the spec's name is used.
+- **Others continue: passed.** Ticket 03 was resolved at 13:16:18 and the operator answered at 13:17:35. Ticket 02 was `needs-info` until then.
+
+After the answer the session corrected the spec, finished ticket 02 and closed the spec. All 12 tests of the project pass.
+
 ### Unverified
 
-- How often a session behaves this way. There were two sessions with the final texts, on one project.
+- How often a session behaves this way. Two sessions ran with the texts before the final review and one with the texts after it, all on one project.
 - `/implement`. Its practice has the same new lines, but no session called that skill. Only the first session told the sub-agents that built tickets 01 and 03 to read its text.
 - The other critical cases: an irreversible step, access or money, and a goal that cannot be met within the spec.
