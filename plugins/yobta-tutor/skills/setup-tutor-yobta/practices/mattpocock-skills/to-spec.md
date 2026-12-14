@@ -4,6 +4,7 @@
 
 - Read the project rules, and the map and tickets behind the spec, if any.
 - Resolve conflicting or missing product decisions with the operator before writing.
+- Find the project's branching strategy. If there is one, follow it throughout the work.
 
 ## Run
 
