@@ -53,7 +53,7 @@ Setup starts with the config.
 
 It then writes each correction where the hook looks for it. If it finds a correction elsewhere in the project, it proposes moving it and waits for your answer. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. Repeating a request changes nothing. Each correction works on its own as a single Markdown file. Practices for one vendor can be used without installing another.
 
-In a project with Git, setup also offers a branching strategy: one file that tells every agent how work moves through branches, worktrees and merges. It does so when it creates the config and whenever you ask about branching.
+In a project with Git, setup also offers a branching strategy: one file that tells every agent how work moves through branches, worktrees and merges. It does so when it creates the config, unless the project already has a strategy, and whenever you ask about branching.
 
 | | [Local](skills/setup-tutor-yobta/strategies/local.md) | [Remote](skills/setup-tutor-yobta/strategies/remote.md) |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ In a project with Git, setup also offers a branching strategy: one file that tel
 | Knowledge base update | In its own worktree after the merge | The last commit of the same pull request |
 | A worktree is removed | After the merge | After the pull request is opened |
 
-Setup recommends one and waits. Once you choose, it adapts the text with you, writes `branching-strategy.md` next to the project's other instructions for agents and points to it from `AGENTS.md` or `CLAUDE.md`. It also adds a line to the corrections, so that the skills look for the file. The file belongs to the project and states what agents may merge, push and delete without asking. If you decline, setup writes neither the file nor the pointer. A plugin update never changes your corrections. To adopt a strategy in a project that was set up earlier, ask for one.
+Setup recommends one and waits. Once you choose, it adapts the text with you, writes `branching-strategy.md` next to the project's other instructions for agents and points to it from `AGENTS.md` or `CLAUDE.md`. It also adds a line to the corrections, creating those that are missing, so that the skills look for the file. The file belongs to the project and states what agents may merge, push and delete without asking. If you decline, setup writes neither the file nor the pointer. A plugin update never changes your corrections. To adopt a strategy in a project that was set up earlier, ask for one.
 
 The hook supplies current instructions on a typed command or a call through the Skill tool. A compacted session reloads previously used rules from the active checkout. `yobta-tutor` stores the names of used skills in its Claude plugin data directory. It never runs a project-provided command. Ordinary skill permissions still apply. If the config or the directory is missing or wrong, or a correction cannot be read, the skill still runs and Claude Code shows a one-line warning that starts with `yobta-tutor:` and says what to fix. With a working config, a skill without a correction gives no warning.
 

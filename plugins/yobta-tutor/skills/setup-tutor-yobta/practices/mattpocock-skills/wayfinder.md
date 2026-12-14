@@ -17,7 +17,7 @@
 - Each decision names what users need to achieve, preserve or prevent, and rests on a comparison of alternatives against the same goals and constraints, in normal and exceptional cases.
 - When a recorded case disproves an assumption behind a settled decision, the LLM reopens that decision.
 - If feedback changes expected behavior, the LLM replays the affected case with the operator on the revised prototype.
-- Where the project requires map commits, each charting or resolution step commits only the map's changed paths.
+- Where the project requires map commits, each charting or resolution step commits only the paths that this step changed.
 
 ## Post
 

@@ -35,9 +35,9 @@
 
 ### Avoid
 
-- The LLM never asks the operator anything, including approval of the breakdown.
+- The LLM never asks the operator about the spec, the breakdown or its approval.
 - The LLM never makes independent tickets block one another.
-- The LLM never introduces a product decision in a ticket.
+- The LLM never introduces a product decision in a ticket, except to settle a minor inconsistency.
 - The LLM never adds a change outside the agreed scope.
 
 ## Post

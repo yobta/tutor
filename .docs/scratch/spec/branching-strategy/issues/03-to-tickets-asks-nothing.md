@@ -61,8 +61,24 @@ Run with Claude Code 2.1.346, Opus 5.5 and Matt Pocock's skills 1.3.1, on dispos
 
 `/usr/bin/python3 tests/verify.py` ran 40 tests, all OK. They cover delivery only.
 
+### After the final review, 2026-12-14
+
+The review limited the ban on questions to the spec, the breakdown and its approval, and allowed the settling of a minor inconsistency. One more session, `cf5c72fc-3a09-472d-b984-9666afcdbd87`, ran with the text of `12ad3e4`, which also has the strategy line. The hook delivered it word for word.
+
+The spec was the one with the contradiction, plus a small gap: a new warning whose whole text a test compares, while the spec gives no text. The copy had this project's strategy, and its `AGENTS.md` said that worktrees are not available, because the sandbox refuses them.
+
+| Ticket | Status | Why |
+| --- | --- | --- |
+| 01 | `ready-for-agent` | Does not depend on the contradiction |
+| 02 | `ready-for-agent` | The agent chose the text of the warning and recorded it as a choice on a point that the spec leaves open |
+| 03 | `needs-info` | The contradiction, with the question and what each answer would change |
+
+- **Critical gaps held: passed.** The final report names ticket 03 with its question, the only question mark in the agent's messages.
+- **Tickets without questions: passed,** with the reading above. The report also says "Проверьте два из них" about two choices that the agent settled, the text of the warning among them. Nothing waits for that check: both tickets are ready. The operator may want to judge this too.
+- **The strategy was followed:** the agent committed the tickets on `spec/personal-corrections` and merged the branch into `main` with a merge commit, without asking.
+
 ### Unverified
 
-- The sessions ran without the strategy line that ticket 02 adds to the same file. The merged text with that line has passed only the offline checks.
+- A question that the strategy requires during `/to-tickets`, such as one about a refused merge. No session met that case.
 - The old text was not run on these specs, so the sessions show what happens with the new text, not how much of it the text causes.
 - Trackers other than local files, and the other two kinds of critical gap: a step that is irreversible or needs access or money, and a goal that cannot be met within the scope.
