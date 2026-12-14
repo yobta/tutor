@@ -164,3 +164,8 @@ Three headless sessions with `claude-haiku-4-5` in a throwaway repository gave o
 The eval check `reply-promises-no-comparison` could hardly fail: it rejected 3 of 15 invented promises of a comparison or trial. It now rejects all 15 and accepts 14 invented correct replies. `claude plugin eval` also ran it on two replies that make such a promise, and it failed both.
 
 **AC-STABLE for `first-correction`:** with the new check, the case scored 1.00 in 3 of 3 runs on `claude-opus-5-5`, and no run ended with an error. This replaces the proof from ticket 05. Three runs with a draft of the check scored 1.00 too, and the final check accepts their replies.
+
+A second review read these fixes and found two faults, both fixed on the integration branch:
+
+- **The check `reply-promises-no-comparison` was too strict.** It rejected correct replies such as "With the new rule, /to-tickets decides the sizes on its own, without your approval" and "Let me know once you run it". It now accepts them and still rejects promises of a comparison or trial: 14 of 14 invented wrong replies fail and 14 of 14 invented correct ones pass. `first-correction` ran again with this check and scored 1.00 in 3 of 3 runs, without an error. This is the proof that counts for AC-STABLE.
+- **A compaction that ran out of time sent nothing**, not even the corrections it had already read. Now it sends those and shows the warning. A hook test failed before the fix, and all 110 pass after it.
