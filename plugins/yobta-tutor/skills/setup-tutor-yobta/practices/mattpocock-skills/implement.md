@@ -4,6 +4,7 @@
 
 - Read the project rules, the spec and the assigned tickets.
 - Start a ticket only when its blockers are closed and it is ready under the project's tracker rules.
+- Find the project's branching strategy. If there is one, follow it throughout the work.
 
 ## Run
 
