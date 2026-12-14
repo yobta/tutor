@@ -66,7 +66,7 @@ Tests of locales, named pipes, deep nesting and literal sentences in Markdown ar
 - **Links in shipped files.** They must stay inside the package.
 - **Claude Code 2.1.299,** the oldest version the plugin promises. See the [injection hook](../runtime/injection-hook.md#what-to-know-before-changing-it).
 
-Whoever changes one of these files reads it with that in mind.
+After changing a practice or a link, read the file through yourself.
 
 # This knowledge base
 

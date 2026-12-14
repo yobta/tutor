@@ -40,7 +40,7 @@ Compaction can drop corrections that were delivered earlier in a conversation. T
 | A schedule or another plugin sends a command | Joins the list |
 | A sub-agent calls a skill | None |
 | A Skill call fails, or another hook stops the command | None |
-| The operator types a command that ships with Claude Code | None, unless the project has a correction for it. Then the list starts anew. |
+| Anyone sends a command that ships with Claude Code | None, unless the project has a correction for it. Then it counts like any other command. |
 
 "Types" covers the terminal, Remote Control, `claude -p` and the SDK. If the operator has typed no command of a skill, the list starts with the conversation.[^hook] A command typed during a running turn counts when its own turn starts.[^compaction]
 
