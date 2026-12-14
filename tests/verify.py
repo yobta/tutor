@@ -17,6 +17,12 @@ TYPED = "UserPromptExpansion"
 CALLED = "PreToolUse"
 START = "SessionStart"
 FAILED = "yobta-tutor: the hook could not run, so no project corrections were applied."
+PRACTICES = [
+    "mattpocock-skills/grilling", "mattpocock-skills/wayfinder", "mattpocock-skills/to-spec",
+    "mattpocock-skills/to-tickets", "mattpocock-skills/implement",
+    "mattpocock-skills/implement-spec", "mattpocock-skills/code-review",
+    "mattpocock-skills/domain-modeling", "okf-skills/okf",
+]
 
 
 def read_json(path):
@@ -26,25 +32,21 @@ def read_json(path):
 class Package(unittest.TestCase):
     def test_vendor_coverage(self):
         library = SETUP / "practices"
-        paths = list(library.glob("*/*.md"))
-        supplied = {str(p.relative_to(library)) for p in paths}
-        wanted = {"mattpocock-skills/" + name + ".md" for name in
-                  ("grilling", "wayfinder", "to-spec", "to-tickets", "implement",
-                   "implement-spec", "code-review", "domain-modeling")}
-        self.assertLessEqual(wanted | {"okf-skills/okf.md"}, supplied)
+        supplied = {str(p.relative_to(library)) for p in library.glob("*/*.md")}
+        self.assertLessEqual({f"{name}.md" for name in PRACTICES}, supplied)
 
     def test_practices_find_the_branching_strategy(self):
         line = ("- Find the project's branching strategy. "
                 "If there is one, follow it throughout the work.")
-        library = SETUP / "practices"
-        for name in ("mattpocock-skills/wayfinder", "mattpocock-skills/to-spec",
-                     "mattpocock-skills/to-tickets", "mattpocock-skills/implement",
-                     "mattpocock-skills/implement-spec", "mattpocock-skills/code-review",
-                     "mattpocock-skills/domain-modeling", "okf-skills/okf"):
+        for name in PRACTICES:
             with self.subTest(practice=name):
-                self.assertIn(line, (library / f"{name}.md").read_text().splitlines())
-        grilling = (library / "mattpocock-skills/grilling.md").read_text()
-        self.assertNotIn("branching strategy", grilling)
+                text = (SETUP / f"practices/{name}.md").read_text()
+                if name == "mattpocock-skills/grilling":
+                    self.assertNotIn("branching strategy", text)
+                    continue
+                pre = re.search(r"^## Pre\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+                self.assertIsNotNone(pre, "no Pre section")
+                self.assertIn(line, pre[1].splitlines())
 
     def test_setup_links_both_branching_strategies(self):
         links = re.findall(r"\]\(([^)]+)\)", (SETUP / "SKILL.md").read_text())
