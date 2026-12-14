@@ -3,7 +3,7 @@ type: Playbook
 title: Release Tutor
 description: Steps for publishing a new version of the plugin, checking that it arrives and rolling it back.
 tags: [release, packaging]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:50:03Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:58:45Z" }
 sources:
   - id: spec
     resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/tutor/spec.md
@@ -28,7 +28,7 @@ sources:
    - The installed version and the list of commands are the expected ones.
    - A client's correction is the same before and after the upgrade. For the first release there is nothing to upgrade, so a fresh install is the baseline.
 5. Publish the reviewed revision of this repository, tag that same revision `v<version>` and provide the release notes. The tag keeps each earlier version reproducible.
-6. Install the published version in a client repository, or update it there:
+6. Install the published version in a client repository:
 
    ```sh
    claude plugin marketplace add yobta/tutor
@@ -45,7 +45,7 @@ Release a corrected version with a higher number that restores the earlier compa
 
 # Watch out for
 
-- Claude Code reads an installation from a local directory straight from the working tree, although it also keeps a copy. Such an installation cannot show that published updates arrive.[^spec] It also breaks when the plugin's directory moves: uninstall the plugin before the move and install it again afterwards.[^rename]
+- Installing from a local directory puts a copy in the profile,[^checks] but Claude Code reads the plugin from the working tree. Such an installation therefore cannot show that published updates arrive.[^spec] It also breaks when the plugin's directory moves: uninstall the plugin before the move and install it again afterwards.[^rename]
 - Third-party marketplaces update in the background only after a user or an administrator [enables it](https://code.claude.com/docs/en/plugins/host-marketplace#keep-users-up-to-date).[^spec]
 - Publishing in Anthropic's public directory is a separate step. It needs a decision about the license and has its own submission checks.[^spec]
 

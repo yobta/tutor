@@ -3,15 +3,11 @@ type: Playbook
 title: Revise a practice
 description: Steps for changing a bundled practice without losing a rule, and what a comparison of two texts can and cannot show.
 tags: [practices, contributing, testing]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:50:03Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:58:45Z" }
 sources:
   - id: boundaries
     resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/practice-boundaries/spec.md
     title: Practice boundaries spec
-    last_modified: "2026-12-14T12:14:29Z"
-  - id: wayfinder-runs
-    resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/practice-boundaries/issues/02-wayfinder.md
-    title: Wayfinder sessions
     last_modified: "2026-12-14T12:14:29Z"
   - id: evaluation
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/evaluation.md
@@ -42,15 +38,9 @@ Follow the comparison procedure: the same command in fresh sessions on isolated 
 - Choose a task that exercises the changed rules. For an interview, prepare the facts first and answer every session from them. Include two needs that conflict, a condition that depends on a person and a fact that the project already states.
 - Compare with a session that has no practice at all. Comparing only an old text with a new one never shows what the skill gets wrong by itself.
 - If you compare two texts, do not read much into a few runs, because two sessions with the same text also differ. Suppose a rule counts as lost when at least two of three new runs break it and at most one of three old runs does. If both texts in fact break the rule in 40% of sessions, this test still calls it lost in 23% of comparisons.
+- Try the practice also through the skills that call its skill. `/grill-with-docs` and `/wayfinder` both start an interview with `grilling`, and only a `/grill-with-docs` session showed that the file ban in `grilling` stopped the glossary from being written.
 - Report every run, and name what no session exercised.
 
-# What is known about the current texts
-
-The operator adopted the shorter texts of `grilling`, `to-spec` and `wayfinder` on 2026-12-14 and kept the earlier text of `to-tickets`.[^boundaries] For `wayfinder` it is not shown that nothing got worse: in two of three sessions with the new text and in one of three with the old, the agent used a number that it had not checked against records.[^wayfinder-runs] This is weak evidence, because it rests on the same three runs of each text.
-
-`to-tickets` assumes that a spec exists. The operator also wants to go from a conversation straight to tickets when a task is small, but the text that covered this route was part of the one not adopted.[^boundaries]
-
 [^boundaries]: Practice boundaries spec
-[^wayfinder-runs]: Wayfinder sessions
 [^evaluation]: Comparison procedure
 [^config]: Config of this repository

@@ -4,7 +4,7 @@ title: Practice library
 description: Vendor-specific starting points that setup adapts into project corrections, what each planning practice is responsible for, and why some rules read as they do.
 resource: https://github.com/yobta/tutor/tree/main/plugins/yobta-tutor/skills/setup-tutor-yobta/practices
 tags: [setup, practices]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:50:03Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:58:45Z" }
 sources:
   - id: inject
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/inject.py
@@ -49,7 +49,7 @@ The files themselves are the reference for their rules.[^practices] To change on
 
 # Who is responsible for what
 
-A practice says only what its skill would not do without it. Each of the four planning practices covers one part of the work:[^boundaries]
+New text in a practice says only what its skill would not do without it. Most of `to-tickets` is older than this rule, so it still repeats its skill in places, for example that each ticket lists its blockers. Each of the four planning practices covers one part of the work:[^boundaries]
 
 | Practice | Responsible for | What happens to a gap |
 | --- | --- | --- |
@@ -71,6 +71,12 @@ Three overlaps are deliberate:[^boundaries]
 - **Some rules are absent because the installed skill has them.** In version 1.3.1 of Matt Pocock's skills, `grilling` works through the open decisions and does not act before the operator confirms. `wayfinder` keeps the map and tickets in the tracker and links research findings. `to-spec` synthesizes the conversation, uses the project's vocabulary and has a template for the problem, the solution and what is out of scope. If a later version drops one of these, the practice needs the rule.[^boundaries]
 
 Whether agents need a rule about priorities is undecided.[^boundaries]
+
+# What is not known about the planning practices
+
+- **What each skill gets wrong by itself.** The sessions compared old texts with new ones. The current texts were never compared with no practice at all.[^boundaries]
+- **Whether the shorter `wayfinder` is worse than the old one.** Three sessions with each text did not settle it.[^boundaries]
+- **How to cut tickets without a spec.** `to-tickets` assumes that there is one. The operator also wants to go from a conversation straight to tickets when a task is small.[^boundaries]
 
 # Boundaries
 

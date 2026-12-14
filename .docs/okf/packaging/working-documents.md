@@ -1,9 +1,9 @@
 ---
 type: Directory Layout
 title: Working documents
-description: Where this repository keeps the documents that it does not ship, and why those places win over the defaults written in installed skills.
+description: Where this repository keeps the documents that it does not ship, and which defaults of installed skills those places replace.
 tags: [repository, documents]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:50:03Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:58:45Z" }
 sources:
   - id: move-spec
     resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/dot-docs/spec.md
@@ -45,14 +45,12 @@ Version 1.3.1 of Matt Pocock's skills names other places by default:[^move-spec]
 | `.scratch/` | `to-tickets`, `ask-matt` | `.docs/scratch/` |
 | `docs/` and `.scratch/`, when looking for specs | `code-review` | `.docs/scratch/` |
 
-The paths above, which the project instructions also list,[^index] replace those defaults. Leave the installed skills unedited, and create neither `docs` nor `.scratch`.[^move-spec]
+The paths under "Places" replace those defaults. The project instructions list them, except for `.docs/scratch/`,[^index] which the issue tracker instructions name.[^tracker] Neither file says that they win over an installed skill. Leave the installed skills unedited, and create neither `docs` nor `.scratch`.[^move-spec]
 
 # Watch out for
 
-- `rg` skips hidden directories, so a plain search misses these documents. Use `rg --hidden` or `git grep`.
-- `/setup-matt-pocock-skills` looks for `docs/agents/` and could create it again. If you rerun it, point it at `.docs/agents/`.
-
-Both notes date from the move of these documents to `.docs`.[^move-spec]
+- `rg` skips hidden directories, so a plain search misses these documents. Use `rg --hidden` or `git grep`.[^move-spec]
+- `/setup-matt-pocock-skills` looks for `docs/agents/` and could create it again. If you rerun it, point it at `.docs/agents/`.[^move-spec]
 
 [^move-spec]: Docs move spec
 [^index]: Project instructions
