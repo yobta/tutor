@@ -61,7 +61,7 @@ Setup starts with the config.
 
 If you name a place that Git ignores, setup says that the config would not be found there and waits for another choice. `.claude` is a possible place, but Claude Code protects it and may ask you before setup writes there.
 
-Setup then writes each correction where the hook looks for it. If it finds a correction elsewhere in the project, it proposes moving it and waits for your answer. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. Repeating a request changes nothing. Each correction works on its own as a single Markdown file. Practices for one vendor can be used without installing another.
+Setup then writes each correction where the hook looks for it. If it finds a correction elsewhere in the project, it proposes moving it and waits for your answer. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. Repeating a request changes nothing, and a plugin update never changes your corrections.
 
 In a project with Git, setup also offers a branching strategy: one file that tells every agent how work moves through branches, worktrees and merges. It does so when it creates the config, unless the project already has a strategy, and whenever you ask about branching.
 
@@ -71,9 +71,9 @@ In a project with Git, setup also offers a branching strategy: one file that tel
 | Knowledge base update | In its own worktree after the merge | The last commit of the same pull request |
 | A worktree is removed | After the merge | After the pull request is opened |
 
-Setup recommends one and waits. Once you choose, it adapts the text with you, writes `branching-strategy.md` next to the project's other instructions for agents and points to it from `AGENTS.md` or `CLAUDE.md`. It also adds a line to the corrections, creating those that are missing, so that the skills look for the file. The file belongs to the project and states what agents may merge, push and delete without asking. If you decline, setup writes neither the file nor the pointer. A plugin update never changes your corrections. To adopt a strategy in a project that was set up earlier, ask for one.
+Setup recommends one and waits. Once you choose, it adapts the text with you, writes `branching-strategy.md` next to the project's other instructions for agents and points to it from `AGENTS.md` or `CLAUDE.md`. It also adds a line to the corrections, creating those that are missing, so that the skills look for the file. The file belongs to the project and states what agents may merge, push and delete without asking. If you decline, setup writes neither the file nor the pointer.
 
-The hook supplies current instructions on a typed command or a call through the Skill tool. It never runs a project-provided command. Ordinary skill permissions still apply.
+The hook delivers the correction for a skill when you type its command or the model calls it. The typed command of a skill that runs as a fork gets no correction, because Claude Code does not report it to the hook. The hook never runs a command that the project provides, and the permissions of the skill stay as they are.
 
 A fault never stops a skill. The skill runs without the correction, and Claude Code shows you a one-line warning that starts with `yobta-tutor:` and names the problem. This happens if the config or the directory is missing or wrong, a correction cannot be read, or Git fails or takes longer than five seconds. The warning names the file or directory at fault but never quotes what a file contains, and the model does not receive it. With a working config, a skill without a correction gives no warning.
 
@@ -87,4 +87,4 @@ The list is still there when you resume the session. Claude Code stores it for t
 
 Setup ends with a message that names each file it wrote. Run the chosen skill on a representative task. If behavior is unchanged, check that the plugin is enabled and that the file's path matches the exact skill name. Remove any duplicate legacy injector only after reviewing its other responsibilities.
 
-To stop using a correction, remove its project file and start a fresh session. To turn off the plugin for the project, run `claude plugin disable yobta-tutor@yobta-tutor --scope project`. Previously injected text can remain in an open conversation.
+To turn off the plugin for the project, run `claude plugin disable yobta-tutor@yobta-tutor --scope project`. Start a fresh session after that or after deleting a correction, because text that was already delivered can remain in an open conversation.
