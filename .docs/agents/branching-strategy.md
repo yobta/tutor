@@ -17,7 +17,7 @@ The agent merges finished work into `main`. Only the operator pushes.
 | Work | Branch | Cut from and merged into | Merged when |
 | --- | --- | --- | --- |
 | Spec and tickets | `spec/<slug>` | `main` | The spec and all its tickets are written |
-| Implementation | `implement/<slug>` | `main` | Every ticket is resolved, checks pass and the final review has no open findings |
+| Implementation | `implement/<slug>` | `main` | Every ticket is resolved or dropped by the operator, checks pass and the final review has no open findings |
 | Ticket | `implement/<slug>-<NN>` | `implement/<slug>` | The ticket is done |
 | New map | `map/<slug>` | `main` | The map and its first tickets are written |
 | Work on a map | `map/<slug>` | `main` | No ticket is open and nothing is left to specify |
@@ -27,10 +27,10 @@ The agent merges finished work into `main`. Only the operator pushes.
 
 ## From one phase to the next
 
-- The first glossary or ADR change of an interview opens `spec/<slug>`. The spec and its tickets continue in that branch. An interview about a map ticket writes in the ticket's branch.
+- The first glossary or ADR change of an interview opens `spec/<slug>`. The spec and its tickets continue in that branch. An interview about a new map writes in the map's branch instead, and one about a map ticket in the ticket's branch.
 - Implementation of a spec whose branch is not merged yet merges that branch first.
 - A spec without tickets is implemented directly in `implement/<slug>`.
-- A spec that grew from a map deletes the map's folder in its own branch and cites the map by commit. If several specs grow from one map, the last one deletes it. If none does, the knowledge base update does.
+- A spec that grew from a map deletes the map's folder in its own branch and cites the map by commit. If several specs grow from one map, the last one deletes it. If the map's destination is not a spec, the knowledge base update deletes it.
 - When an implementation is merged, continue with the knowledge base without waiting for a command.
 - A finished spec whose folder is still in `main` has an unfinished knowledge base update. Finish it before other work, unless another session is doing so.
 

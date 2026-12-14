@@ -68,7 +68,7 @@ Every requirement comes from the grilling session of 2026-12-14, unless its row 
 | --- | --- | --- | --- |
 | **Strategy followed** | A skill with one of the eight practices under "Practice texts" finds the project's branching strategy and follows it throughout its work. | Without a strategy, the skill follows the project's other rules or its own installed behavior. It neither stops nor recommends setup. | Order |
 | **No opinion** | No bundled practice prescribes or forbids a branch, worktree, merge, push or pull request of its own. | A practice may refer to the project's own rules. | Freedom |
-| **Tickets without questions** | `to-tickets` asks the operator nothing, from its start until the tickets are written. | None. | Automation |
+| **Tickets without questions** | `to-tickets` asks the operator nothing, from its start until the tickets are written. | A question that the project's branching strategy requires, such as one about a refused merge. | Automation |
 | **Critical gaps held** | `to-tickets` marks a ticket with a critical gap as `needs-info` and states the question in it. | A tracker with other labels uses its own equivalent. | Automation |
 | **Critical questions only** | `implement` and `implement-spec` ask the operator only about a critical question, as defined below. | None. | Automation |
 | **Choices recorded** | The agent records each inconsistency that it settles itself in the affected ticket. | None. | Automation |
@@ -105,7 +105,7 @@ A question is **critical** in three cases only:
 | **Prototype in history** | The commit that holds a prototype is reachable from `main` after its map is merged, and the files of `main` never contain the prototype. | None. | No loss, No garbage |
 | **Knowledge follows** | After an implementation is merged, the agent updates the knowledge base in a new worktree without a new command. | If the update is interrupted, the next skill that follows the strategy finishes it. | Automation |
 | **Specs leave** | The branch that updates the knowledge base deletes the folder of the finished spec. | None. | No garbage |
-| **Maps leave** | The branch of a spec that grew from a map deletes the map's folder. | If several specs grow from one map, the last one deletes it. If none does, the knowledge base update after the map does. | No garbage |
+| **Maps leave** | The branch of a spec that grew from a map deletes the map's folder. | If several specs grow from one map, the last one deletes it. If the map's destination is not a spec, the knowledge base update after the map does. | No garbage |
 | **Self-sufficient knowledge** | Every concept can be understood and used without opening a spec, ticket or map, and a source that names such a file points at a commit that contains it. | None. | Own knowledge |
 | **Old specs leave** | The specs `dot-docs`, `practice-boundaries`, `project-config` and `tutor` are deleted after every rule in them that still applies is in the knowledge base or in a shipped file. | None. | No garbage, Own knowledge |
 | **Old branches leave** | The branches `add-okf-bundle` and `think-in-math-hook`, both already in `main`, are removed. | None. | No garbage |
@@ -162,14 +162,15 @@ The wording is the decision, so it is quoted in full. All other lines stay as th
 - Find the project's branching strategy. If there is one, follow it throughout the work.
 ```
 
-**`to-tickets`** changes in four places:
+**`to-tickets`** changes in five places:
 
 | Section | Old line | New text |
 | --- | --- | --- |
 | Pre | The LLM gets every open question in the spec resolved before splitting the work. | Removed |
 | Achieve | If the breakdown exposes a gap in the spec, the LLM flags the gap for resolution in the spec. | The three lines below |
 | Maintain | The LLM holds each ticket affected by a gap until the spec resolves that gap. | The LLM holds each ticket affected by a critical gap until that gap is resolved. |
-| Avoid | Once the breakdown is delegated, the LLM never asks the operator to approve sizes or blockers. | The LLM never asks the operator anything, including approval of the breakdown. |
+| Avoid | Once the breakdown is delegated, the LLM never asks the operator to approve sizes or blockers. | The LLM never asks the operator about the spec, the breakdown or its approval. |
+| Avoid | The LLM never introduces a product decision in a ticket. | The LLM never introduces a product decision in a ticket, except to settle a minor inconsistency. |
 
 ```markdown
 - The LLM settles each minor inconsistency and records the choice in the affected ticket.
@@ -186,9 +187,8 @@ Post gains one line, so that the operator learns about a held ticket without bei
 **`implement` and `implement-spec`** share these changes. In Achieve, the line that starts with "If a check fails outside the change" is replaced, because it stops the whole run:
 
 ```markdown
-- From the start to the final report, the operator is asked only if the spec contradicts itself in a way users would notice and the project does not settle it, if a step is irreversible or needs access or money, or if the goal cannot be met within the spec.
 - If a check fails outside the change, a fix would exceed scope or break a project rule, or a resolved failure or finding recurs, the goal cannot be met within the spec and work on that ticket stops.
-- Every other inconsistency is settled by the LLM and recorded in the ticket.
+- Each inconsistency that needs no question to the operator is settled by the LLM and recorded in the ticket.
 - If any ticket stopped, the run ends with one report to the operator that names each of them and the reason.
 ```
 
@@ -196,6 +196,12 @@ In Maintain, one line is added:
 
 ```markdown
 - Independent tickets continue while one waits for an answer.
+```
+
+In Avoid, one line is added:
+
+```markdown
+- From the start to the final report, the operator receives no question unless the spec contradicts itself in a way users would notice and the project does not settle it, a step is irreversible or needs access or money, or the goal cannot be met within the spec.
 ```
 
 Post gains one line at the end:
@@ -208,6 +214,12 @@ Post gains one line at the end:
 
 ```markdown
 - Each research brief states that decision, the three evidence rules above and any branching rules that apply to the research, because the sub-agent does not receive this contract.
+```
+
+Its line about map commits becomes:
+
+```markdown
+- Where the project requires map commits, each charting or resolution step commits only the paths that this step changed.
 ```
 
 Without a strategy, research then follows the installed skill, which pushes a `research/<name>` branch. That is the accepted price of **No opinion**.
@@ -237,7 +249,7 @@ The agent merges finished work into `<base>`. Only the operator pushes.
 | Work | Branch | Cut from and merged into | Merged when |
 | --- | --- | --- | --- |
 | Spec and tickets | `spec/<slug>` | `<base>` | The spec and all its tickets are written |
-| Implementation | `implement/<slug>` | `<base>` | Every ticket is resolved, checks pass and the final review has no open findings |
+| Implementation | `implement/<slug>` | `<base>` | Every ticket is resolved or dropped by the operator, checks pass and the final review has no open findings |
 | Ticket | `implement/<slug>-<NN>` | `implement/<slug>` | The ticket is done |
 | New map | `map/<slug>` | `<base>` | The map and its first tickets are written |
 | Work on a map | `map/<slug>` | `<base>` | No ticket is open and nothing is left to specify |
@@ -247,10 +259,10 @@ The agent merges finished work into `<base>`. Only the operator pushes.
 
 ## From one phase to the next
 
-- The first glossary or ADR change of an interview opens `spec/<slug>`. The spec and its tickets continue in that branch. An interview about a map ticket writes in the ticket's branch.
+- The first glossary or ADR change of an interview opens `spec/<slug>`. The spec and its tickets continue in that branch. An interview about a new map writes in the map's branch instead, and one about a map ticket in the ticket's branch.
 - Implementation of a spec whose branch is not merged yet merges that branch first.
 - A spec without tickets is implemented directly in `implement/<slug>`.
-- A spec that grew from a map deletes the map's folder in its own branch and cites the map by commit. If several specs grow from one map, the last one deletes it. If none does, the knowledge base update does.
+- A spec that grew from a map deletes the map's folder in its own branch and cites the map by commit. If several specs grow from one map, the last one deletes it. If the map's destination is not a spec, the knowledge base update deletes it.
 - When an implementation is merged, continue with the knowledge base without waiting for a command.
 - A finished spec whose folder is still in `<base>` has an unfinished knowledge base update. Finish it before other work, unless another session is doing so.
 
@@ -297,7 +309,7 @@ The agent opens pull requests into `<base>`. A person reviews and merges them.
 | Work | Branch | Cut from | Goes to | Ready when |
 | --- | --- | --- | --- | --- |
 | Spec and tickets | `spec/<slug>` | `<base>` | Pull request | The spec and all its tickets are written |
-| Implementation | `implement/<slug>` | `<base>` | Pull request | Every ticket is resolved, checks pass, the final review has no open findings and the knowledge base is updated |
+| Implementation | `implement/<slug>` | `<base>` | Pull request | Every ticket is resolved or dropped by the operator, checks pass, the final review has no open findings and the knowledge base is updated |
 | Ticket | `implement/<slug>-<NN>` | `implement/<slug>` | One commit in `implement/<slug>` | The ticket is done |
 | New map | `map/<slug>` | `<base>` | Pull request | The map and its first tickets are written |
 | Work on a map | `map-work/<slug>` | `<base>` | Pull request | No ticket is open and nothing is left to specify |
@@ -306,10 +318,10 @@ The agent opens pull requests into `<base>`. A person reviews and merges them.
 
 ## From one phase to the next
 
-- The first glossary or ADR change of an interview opens `spec/<slug>`. The spec and its tickets continue in that branch. An interview about a map ticket writes in the ticket's branch.
+- The first glossary or ADR change of an interview opens `spec/<slug>`. The spec and its tickets continue in that branch. An interview about a new map writes in the map's branch instead, and one about a map ticket in the ticket's branch.
 - If the pull request of a spec or map is still open, start the next phase from its branch instead of `<base>`.
 - A spec without tickets is implemented directly in `implement/<slug>`.
-- A spec that grew from a map deletes the map's folder in its own branch and cites the map by commit. If several specs grow from one map, the last one deletes it. If none does, the last commit of the work on the map updates the knowledge base and deletes the folder.
+- A spec that grew from a map deletes the map's folder in its own branch and cites the map by commit. If several specs grow from one map, the last one deletes it. If the map's destination is not a spec, the last commit of the work on the map updates the knowledge base and deletes the folder.
 
 ## Commits of an implementation
 
@@ -391,7 +403,7 @@ Before `implement/<slug>` is merged, tick the spec's acceptance criteria and set
 4. Call the `okf-skills:validate` skill with `.docs/okf --strict` and fix all it reports.
 5. Delete the spec's folder and commit everything together. If no concept changed, say so in the message.
 
-A map that led to no spec goes through the same steps after `map/<slug>` is merged.
+A map whose destination is not a spec goes through the same steps after the work on it is merged.
 
 Never use `okf-skills:backfill`: it rebuilds the whole bundle, in `.okf/`.
 ```
@@ -474,7 +486,7 @@ Acceptance criteria:
 
 - **Order:** the file states the way, **Strategy followed** brings it to every skill that writes, and the pointer in the instructions covers work without a skill. **Merges only** and **Taken is visible** can be checked in Git.
 - **Freedom:** the practices hold one neutral line. Everything specific is in a file that the project owns, and setup writes it only after the operator's choice.
-- **Automation:** the spec is the last approval. `to-tickets` asks nothing, implementation asks only what is critical, and merging, cleanup and the knowledge base follow without a command.
+- **Automation:** the spec is the last approval. `to-tickets` asks nothing about it, implementation asks only what is critical, and merging, cleanup and the knowledge base follow without a command.
 - **No garbage:** every branch in the table has a moment when it is removed, and every spec and map has a branch that deletes it. Interrupted work is found by the next cleanup or the next skill.
 - **No loss:** unfinished work is deleted only after an answer, merges leave other checkouts alone, and Git history keeps deleted specs, maps and prototypes.
 - **Own knowledge:** concepts take over what still applies before a spec is deleted, and sources point at a commit that still contains it.
@@ -504,6 +516,6 @@ Acceptance criteria:
 ## Further Notes
 
 - **Added while writing.** Three things were not discussed in the interview: the line in the final report of `to-tickets`, the line about `think-in-math` in this repository's strategy, and the branch name `map-work/<slug>` in the remote strategy. The first two keep the operator informed and an existing review working. The third avoids two branches with one name.
-- **Changed wording.** The operator approved the meaning of the lines for `to-tickets`, `implement` and `implement-spec`. The final lines also say what counts as critical in `to-tickets`, because each practice is delivered alone. They replace the old line that stopped a whole run, because it contradicted **Others continue**. During implementation, a test session finished its work and then offered to create a ticket for old defects. The line about questions therefore names the final report, and a line under Post covers such defects.
+- **Changed wording.** The operator approved the meaning of the lines for `to-tickets`, `implement` and `implement-spec`. The final lines also say what counts as critical in `to-tickets`, because each practice is delivered alone. They replace the old line that stopped a whole run, because it contradicted **Others continue**. During implementation, a test session finished its work and then offered to create a ticket for old defects. The line about questions therefore names the final report, and a line under Post covers such defects. The final code review corrected lines that did not fit their place or their cases. The limit on questions during implementation is a ban, so it moved to Avoid. The ban in `to-tickets` no longer covers questions that the strategy requires, and settling a minor inconsistency is not a forbidden product decision. `wayfinder` no longer forbids committing glossary changes and prototypes. The strategies now cover dropped tickets, interviews about a new map, and maps whose destination is not a spec.
 - **The text of `to-tickets`.** The `practice-boundaries` spec closed without its new `to-tickets` text, because that text lost three old rules. This spec therefore edits the text that is in `main` and leaves every line alone that it does not name.
 - **First use.** This spec was written in a worktree on `spec/branching-strategy`, as the local strategy describes. Its tickets and its implementation follow the same text from this spec, because the strategy file does not exist until the implementation is merged.

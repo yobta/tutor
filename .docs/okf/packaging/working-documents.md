@@ -3,7 +3,7 @@ type: Directory Layout
 title: Working documents
 description: Where this repository keeps the documents that it does not ship, and which defaults of installed skills those places replace.
 tags: [repository, documents]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:58:45Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T13:12:27Z" }
 sources:
   - id: move-spec
     resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/dot-docs/spec.md
@@ -23,9 +23,11 @@ sources:
     last_modified: "2026-12-13T18:22:09Z"
 ---
 
-# Places
+# Overview
 
 All working documents except the glossary live in one hidden directory, `.docs`, so the repository root stays clear of them.[^move-spec] None of them is part of the [package](tutor-plugin.md).
+
+# Places
 
 | Path | Holds |
 | --- | --- |
