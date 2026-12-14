@@ -6,7 +6,7 @@
 
 **Blocked by:** 01 (needs the new `grilling` text, which hands control back to a calling skill)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Interfaces:** the correction delivered to `mattpocock-skills:wayfinder`.
 
@@ -26,6 +26,10 @@
 - [x] **Nothing else changes:** this ticket's diff changes no hook, setup, format or comparison file, and the only practice it changes is `wayfinder`.
 
 ## Comments
+
+### 2026-12-14: closed with one criterion open
+
+The operator adopted the new text although "No worse than before" is not met. The spec's "Outcome" says why that criterion proves little.
 
 ### 2026-12-14: final text in place, five criteria pass, "No worse than before" stays open
 

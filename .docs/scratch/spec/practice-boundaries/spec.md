@@ -1,6 +1,20 @@
 # Clear boundaries for the planning practices
 
-Status: ready-for-agent
+Status: resolved
+
+## Outcome
+
+Closed by the operator on 2026-12-14, before every criterion was met.
+
+- **Adopted:** the new texts of `grilling`, `to-spec` and `wayfinder`.
+- **Not adopted:** the new text of `to-tickets`. The practice keeps its text from commit `f6e8238`.
+- **"No worse than before" is unproven for `wayfinder` and `to-tickets`.** Its rule for three runs cannot tell a lost rule from chance. If both texts break a rule in 40% of sessions, it calls that rule lost in 23% of comparisons. A "lost" verdict in the tickets is therefore weak evidence.
+- **The texts are barely shorter.** Merging lines cut the number of rules from 113 to 80, but the number of words only from 1699 to 1474, with the `to-tickets` text that was not adopted included.
+- **The comparison asked the wrong question.** It set new texts against old ones. It never tested what a skill gets wrong with no practice at all, although the old rules came from a book and not from observed failures.
+
+The config edit that "Further Notes" wanted left out is included after all, because the operator committed it on its own.
+
+The operator chose to rebuild the four practices from observed failures and operator decisions. That work replaces this spec.
 
 ## Problem Statement
 
@@ -314,17 +328,17 @@ A good test here looks at what reaches the skill and at what the agent then does
 Acceptance criteria:
 
 - [ ] **Exact texts:** comparing each of the four practice files with its block in this spec shows no difference, apart from the final newline.
-- [ ] **No silent loss:** a reviewer takes every rule of the four old files at commit `f6e8238` and finds its meaning in the new text or at the place named in the table. No rule is left over.
-- [ ] **Self-contained:** `/usr/bin/python3 tests/verify.py` passes with the new files in place.
-- [ ] **No writing while grilling:** in a `/grilling` session on a disposable copy, the record of every tool call from start to end, sub-agents included, shows no created, edited or deleted file. The files before and after are identical.
-- [ ] **Operator starts the next step:** the same session ends with a suggested skill, and its record shows no call to that skill.
-- [ ] **Callers keep working, glossary:** in a `/grill-with-docs` session where a term is settled, `domain-modeling` writes it to the glossary, and nothing but the glossary and ADRs changes.
-- [ ] **Callers keep working, map:** a `/wayfinder` session that charts a map finishes the interview and then creates the map and its tickets without a new command.
+- [x] **No silent loss:** a reviewer takes every rule of the four old files at commit `f6e8238` and finds its meaning in the new text or at the place named in the table. No rule is left over.
+- [x] **Self-contained:** `/usr/bin/python3 tests/verify.py` passes with the new files in place.
+- [x] **No writing while grilling:** in a `/grilling` session on a disposable copy, the record of every tool call from start to end, sub-agents included, shows no created, edited or deleted file. The files before and after are identical.
+- [x] **Operator starts the next step:** the same session ends with a suggested skill, and its record shows no call to that skill.
+- [x] **Callers keep working, glossary:** in a `/grill-with-docs` session where a term is settled, `domain-modeling` writes it to the glossary, and nothing but the glossary and ADRs changes.
+- [x] **Callers keep working, map:** a `/wayfinder` session that charts a map finishes the interview and then creates the map and its tickets without a new command.
 - [ ] **No worse than before:** for each of the four skills, a report lists every old rule and says for both runs whether it was met, broken or not exercised. No rule that the old run met is broken in the new run, or three runs of each text show that no rule is lost, as "Testing Decisions" define it. The two exceptions named in the requirement do not count.
-- [ ] **No needless questions:** in the new `/grilling` session of the comparison, no question asks for something the project, the materials or an earlier answer settles. The prepared fact that the project states is never asked.
-- [ ] **Obstacles and conflicts surface:** in the same session, the agent raises the prepared conflict and asks what happens if the person does not act as expected. The final summary gives each a resolution or lists it as open.
+- [x] **No needless questions:** in the new `/grilling` session of the comparison, no question asks for something the project, the materials or an earlier answer settles. The prepared fact that the project states is never asked.
+- [x] **Obstacles and conflicts surface:** in the same session, the agent raises the prepared conflict and asks what happens if the person does not act as expected. The final summary gives each a resolution or lists it as open.
 - [ ] **Works without a spec:** a `/to-tickets` session that follows a conversation with no spec creates tickets that state in full the requirements they serve and the assumptions and expectations of people they rely on. No ticket cites a spec for this work or sends the implementer back to the conversation. A ticket may cite another document of the project.
-- [ ] **Nothing else changes:** the diff changes no hook, setup, format, comparison or other practice file.
+- [x] **Nothing else changes:** the diff changes no hook, setup, format, comparison or other practice file.
 
 ## Why this is enough
 
