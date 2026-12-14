@@ -4,12 +4,12 @@ title: Tutor plugin and marketplace
 description: How the repository packages one plugin behind its own marketplace, which files reach a client, and what a version number promises.
 resource: https://github.com/yobta/tutor/tree/main/plugins/yobta-tutor
 tags: [packaging, distribution, versioning]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:50:03Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T14:21:25Z" }
 sources:
   - id: readme
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/README.md
     title: Plugin README
-    last_modified: "2026-12-13T19:03:47Z"
+    last_modified: "2026-12-14T13:12:27Z"
   - id: spec
     resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/tutor/spec.md
     title: Tutor spec
@@ -21,7 +21,7 @@ sources:
   - id: checks
     resource: https://github.com/yobta/tutor/blob/main/tests/verify.py
     title: Offline checks
-    last_modified: "2026-12-14T12:44:13Z"
+    last_modified: "2026-12-14T13:11:36Z"
   - id: marketplace
     resource: https://github.com/yobta/tutor/blob/main/.claude-plugin/marketplace.json
     title: Marketplace manifest
@@ -51,7 +51,7 @@ Everything the plugin ships, prose included, calls it `yobta-tutor`. "Tutor" is 
 The package is everything under `plugins/yobta-tutor/`. Installation copies all of it:[^checks]
 
 - the [injection hook](../runtime/injection-hook.md), its registration, its launcher and a vendored copy of the `tomli` parser with its license
-- the [setup skill](../setup/setup-skill.md) with the correction format, the comparison procedure and the [practice library](../setup/practice-library.md)
+- the [setup skill](../setup/setup-skill.md) with the correction format, the comparison procedure, the [practice library](../setup/practice-library.md) and the two starting points for a [branching strategy](../setup/setup-skill.md#the-branching-strategy)
 - the plugin manifest and the README
 
 The rest of the repository, this bundle included, stays out of the package, because the marketplace entry points only at that directory.[^marketplace] Relative links in shipped files must stay inside the package, and the offline checks enforce that.[^checks]
