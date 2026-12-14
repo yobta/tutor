@@ -4,7 +4,7 @@ title: Practice library
 description: Vendor-specific starting points that setup adapts into project corrections.
 resource: https://github.com/yobta/tutor/tree/main/plugins/yobta-tutor/skills/setup-tutor-yobta/practices
 tags: [setup, practices]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-13T19:06:55Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T12:13:31Z" }
 sources:
   - id: inject
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/inject.py
@@ -17,7 +17,11 @@ sources:
   - id: practices
     resource: https://github.com/yobta/tutor/tree/main/plugins/yobta-tutor/skills/setup-tutor-yobta/practices
     title: Bundled practices
-    last_modified: "2026-12-13T18:11:01Z"
+    last_modified: "2026-12-14T10:22:31Z"
+  - id: config
+    resource: https://github.com/yobta/tutor/blob/main/yobta-tutor.toml
+    title: Config of this repository
+    last_modified: "2026-12-14T11:01:04Z"
   - id: spec
     resource: https://github.com/yobta/tutor/blob/main/.docs/scratch/spec/tutor/spec.md
     title: Tutor spec
@@ -41,7 +45,8 @@ The files themselves are the reference for their rules.[^practices]
 
 # Boundaries
 
-- The hook never reads this library. A practice takes effect only after setup has adapted it into a file in the project's corrections directory.[^inject]
+- The hook reads only the corrections directory that the project's config names.[^inject] A practice therefore takes effect in a project once setup has adapted it into a file there.[^skill]
+- This repository is the exception. Its config names the library itself, so the hook delivers the bundled practices here unadapted, and an edit to a practice takes effect on the next call.[^config]
 - Updating the plugin does not change corrections already in a project.[^spec]
 - A module does not require its vendor to be installed, and a practice brings in another vendor only when the project or the operator asks for it.[^skill]
 
@@ -50,4 +55,5 @@ To extend the library, see [Add a vendor module](../playbooks/add-vendor-module.
 [^inject]: Hook implementation
 [^skill]: Setup skill
 [^practices]: Bundled practices
+[^config]: Config of this repository
 [^spec]: Tutor spec
