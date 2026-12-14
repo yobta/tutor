@@ -44,9 +44,9 @@ The four folders are deleted on `implement/branching-strategy-01`. The rules tha
 | Self-sufficient knowledge, addresses | Passed | The search prints nothing. `git cat-file -e` succeeds for all 8 files of the old specs that sources name at `0e0037f`. |
 | Self-sufficient knowledge, content | Passed | A sub-agent that had only a copy of the knowledge base and the plugin stated every release step and the whole version policy. It found no sentence in either that sends the reader to a spec, ticket or map of this repository. It also found four inexact statements, which were corrected afterwards. |
 | Old specs leave | **Open** | The folders are gone on this branch and the offline checks pass. The review by somebody who did not move the rules has not been done yet, and `main` can be checked only after the merge. |
-| Nothing else changes | Passed | `git diff 0e0037f` shows no change under `plugins/`, where the hook, the format, the comparison procedure and the practices live. |
+| Nothing else changes | Passed | `git diff 0e0037f` shows no change in the hook's folder, the format, the comparison procedure or the `grilling` practice. This ticket's own commit changes nothing under `plugins/`. |
 
-**Offline checks.** With the Tutor spec deleted, `/usr/bin/python3 tests/verify.py` failed in `test_links_survive_install`. After the link check stopped reading that file, all 40 tests pass. `okf-skills:validate` with `.docs/okf --strict` reports no issues.
+**Offline checks.** With the Tutor spec deleted, `/usr/bin/python3 tests/verify.py` failed in `test_links_survive_install`. After the link check stopped reading that file, all 40 tests pass, and so do the 41 after merging ticket 02. `okf-skills:validate` with `.docs/okf --strict` reports no issues.
 
 **Settled while working**
 
