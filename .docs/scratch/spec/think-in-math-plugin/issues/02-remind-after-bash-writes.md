@@ -12,13 +12,13 @@
 
 ## Acceptance criteria
 
-- [ ] **AC-WATCH:** In hook tests, these give a reminder for a listed file:
+- [x] **AC-WATCH:** In hook tests, these give a reminder for a listed file:
   - a finished `Write`, `Edit`, `MultiEdit` and `NotebookEdit`;
   - a `Bash` call, whether or not it ended with an error;
   - a `Write` inside a sub-agent.
 
   A denied call gives none. A `Write` that ended with an error gives none.
-- [ ] **AC-WRITTEN:** In hook tests, each of these `Bash` calls gives a reminder that names exactly the written files:
+- [x] **AC-WRITTEN:** In hook tests, each of these `Bash` calls gives a reminder that names exactly the written files:
   - a call that creates `new.md`;
   - a call that writes again to `dirty.md`, which was already changed before the call;
   - a call that writes `a.md` and `b.md`;
@@ -26,11 +26,11 @@
   - a call that appends to `fresh/dir/y.md`, which is still untracked.
 
   A call that changes no listed file gives none.
-- [ ] **AC-NOBLOCK:** In hook tests with a failing Git while the config is looked up, a failing Git while a `Bash` call is looked at, an unreadable disk, a look that exceeds 5,000 ms and an error thrown inside the hook, every tool call runs exactly once and returns its own result unchanged.
-- [ ] **AC-WARN:** In hook tests with the key set, a failing Git while a `Bash` call is looked at, an unreadable disk, a look that exceeds 5,000 ms and an error thrown inside the hook give the operator one line starting with `yobta-tutor:` for the whole session, without text from a file. The model gets no part of it. A failing Git while the config is looked up gives no line for the reminder.
-- [ ] The listing command, run on real directories, names a file in a new untracked directory, an append to an untracked file and a second write to a changed tracked file. It names no file that Git ignores.
-- [ ] The README states the exceptions for `Bash` listed below.
-- [ ] The hook tests and `claude plugin validate --strict` on both manifests pass.
+- [x] **AC-NOBLOCK:** In hook tests with a failing Git while the config is looked up, a failing Git while a `Bash` call is looked at, an unreadable disk, a look that exceeds 5,000 ms and an error thrown inside the hook, every tool call runs exactly once and returns its own result unchanged.
+- [x] **AC-WARN:** In hook tests with the key set, a failing Git while a `Bash` call is looked at, an unreadable disk, a look that exceeds 5,000 ms and an error thrown inside the hook give the operator one line starting with `yobta-tutor:` for the whole session, without text from a file. The model gets no part of it. A failing Git while the config is looked up gives no line for the reminder.
+- [x] The listing command, run on real directories, names a file in a new untracked directory, an append to an untracked file and a second write to a changed tracked file. It names no file that Git ignores.
+- [x] The README states the exceptions for `Bash` listed below.
+- [x] The hook tests and `claude plugin validate --strict` on both manifests pass.
 
 ## Listing command
 
@@ -68,3 +68,20 @@ git status --porcelain -z --untracked-files=all
 - **Unchanged:** the delivery of corrections and its tests.
 - **Prohibited:** blocking, changing or repeating a tool call, delaying it past the time limit, and any runtime besides Git.
 - **A-GUARD** (assumption): the built-in guard on Team and Enterprise plans leaves `tool.call` running.
+
+## Comments
+
+Inconsistencies settled during the implementation:
+
+- **A deleted file.** Git lists a file that the call deletes, so by the letter of the conditions it would be named. A file that is gone after the call was not written, so it gets no reminder. The README says so.
+- **An empty list.** `"lintWithMath": []` sets the key but lists no extension. A `Bash` call then gets no look, as without the key, because no file could match.
+- **The config of a `Bash` call** is read once, from the session's current directory, in the first look. Every file the call can name is in that checkout, so R-WHICH picks the same config. A change of the key during the call counts from the next call.
+- **Two time limits.** The first look and the look after the call each stop after five seconds. The command runs between them, so one limit for both would include the command's own time.
+- **The order of the files** in a `Bash` reminder is by path. The hook does not rely on Git's order, and the stand-in answers in reverse.
+- **A rename.** `git mv` makes Git list the new name and, in the next entry, the old one. The hook skips the old one. The real-directory check showed this. The stand-in does not model renames.
+- **A directory reached through a symlink.** Git answers with real paths. A file inside the session's directory is therefore named from there, whether its path starts with the directory's own spelling or with its real path. Each agent's list for R-ONCE still keeps the two spellings apart, so a `Write` through the link and a `Bash` write of the same file can each bring a reminder in one prompt.
+- **An error inside the hook before the key** of a `Bash` call is a failing `$.session.cwd()` in the first look. R-OFF keeps it silent. After the key, an error gives the session's one line.
+- **The prefix** `yobta-tutor:` is the plugin's name, which Claude Code puts in front of each line of `$.ui.log`. The hook tests check the line that follows it.
+- **The lines** of R-WARN for `Bash` start with `no reminder to rethink a written file:`, as those of ticket 01. A failing listing names the checkout's root and, if Git ran, its exit code. An unreadable file names only the checkout's root, not the file.
+- **The stand-in** in `tests/project.ts` now also answers the listing command. A project describes its last commit, its ignored paths, the modification times, a failing or slow listing, what a `Bash` call writes and what other processes write during any call. A `Bash` call answers `command ran` or `command failed` and writes in both cases, as P-ERROR showed. A denied `Bash` call runs no command, though other processes can still write during it.
+- **The real-directory check** ran `git status --porcelain -z --untracked-files=all` in a throwaway repository with Git 2.39.5 on macOS. It named `fresh/dir/y.md` in a new untracked directory. An append to it and a second `sed -i` on the changed tracked `dirty.md` each changed the modification time while the entry stayed the same. Ignored `build/page.md` and `debug.log.md` were absent. From a subdirectory, the paths were still relative to the root.
