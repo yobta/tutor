@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'claude-code/testing'
-import { bash, open, put, type Project } from './project'
+import { bash, open, put, say, write, type Project } from './project'
 
 const CONFIG = '.docs/.yobta/tutor.json'
 
@@ -53,3 +53,79 @@ for (const [what, shell, change] of [
     expect(seen).toEqual({ context: [], warnings: [], ran: 1 })
   })
 }
+
+test('a Bash call that ended with an error still brings the reminder and keeps its result', async ($, on) => {
+  const seen = open(on, project(it => put(it, 'new.md', 'new'), { failed: true }))
+  expect(await bash($)).toEqual({ result: 'command failed', isError: true, context: [reminder('new.md')] })
+  expect(seen).toEqual({ context: [], warnings: [], ran: 1 })
+})
+
+test('a denied Bash call gives nothing, though another process writes meanwhile, and the command does not run', async ($, on) => {
+  const seen = open(on, project(it => put(it, 'new.md', 'new'), { denied: true, others: it => put(it, 'other.md', 'other') }))
+  expect(await bash($)).toEqual({ deny: 'denied' })
+  expect(seen).toEqual({ context: [], warnings: [], ran: 0 })
+})
+
+test('a Bash call inside a sub-agent brings the reminder from the sub-agent\'s list', async ($, on) => {
+  const where = project(it => put(it, 'new.md', `${it.files['new.md']}+`))
+  open(on, where)
+  expect((await bash($)).context).toEqual([reminder('new.md')])
+  expect((await bash($, { agentId: 'a1' })).context).toEqual([reminder('new.md')])
+  expect((await bash($, { agentId: 'a1' })).context).toBeUndefined()
+})
+
+test('a sub-agent in a worktree of its own sees the writes there and names them from there', async ($, on) => {
+  const tree = '/tree/.yobta/tutor.json'
+  const where = project(it => put(it, '/tree/docs/a.md', 'a'), {
+    cwd: '/tree', checkouts: { '/tree': '/work/.git' }, files: { [tree]: '{"lintWithMath": [".md"]}' },
+  })
+  open(on, where)
+  expect((await bash($, { agentId: 'a1' })).context).toEqual([reminder('docs/a.md')])
+})
+
+test('a file is named once per prompt of the operator, whichever tool wrote it', async ($, on) => {
+  const where = project(it => put(it, 'docs/a.md', `${it.files['docs/a.md'] ?? ''}+`))
+  open(on, where)
+  expect((await write($, 'docs/a.md')).context).toEqual([reminder('docs/a.md')])
+  expect((await bash($)).context).toBeUndefined()
+  where.shell = it => { put(it, 'docs/a.md', 'again'); put(it, 'docs/b.md', 'b') }
+  expect((await bash($)).context).toEqual([reminder('docs/b.md')])
+  await say($)
+  expect((await bash($)).context).toEqual([reminder('docs/a.md docs/b.md')])
+})
+
+for (const config of ['{}', '{"lintWithMath": []}']) {
+  test(`with ${config} in the active checkout, a Bash call does not ask Git for the changes`, async ($, on) => {
+    // A failing listing would show the operator a line.
+    const seen = open(on, project(it => put(it, 'new.md', 'new'), { files: { [CONFIG]: config }, listing: 'failing' }))
+    expect(await bash($)).toEqual({ result: 'command ran' })
+    expect(seen).toEqual({ context: [], warnings: [], ran: 1 })
+  })
+}
+
+for (const [what, change] of [
+  ['a file outside the active checkout', { checkouts: { '/tree': '/work/.git' }, shell: (it: Project) => put(it, '/tree/a.md', 'a') }],
+  ['a file in a nested repository', { checkouts: { '/work/lib': '/work/lib/.git' }, shell: (it: Project) => put(it, 'lib/a.md', 'a') }],
+  ['a file in a project without Git', { git: 'missing', shell: (it: Project) => put(it, 'a.md', 'a') }],
+  ['a file in a directory that is no repository', { git: 'no repository', shell: (it: Project) => put(it, 'a.md', 'a') }],
+] as [string, Partial<Project>][]) {
+  test(`a Bash call does not see ${what}, and the operator gets no line`, async ($, on) => {
+    const seen = open(on, project(() => {}, change))
+    expect(await bash($)).toEqual({ result: 'command ran' })
+    expect(seen).toEqual({ context: [], warnings: [], ran: 1 })
+  })
+}
+
+test('a background command\'s write is named by the Bash call during which it lands, and only then', async ($, on) => {
+  const where = project(() => {})
+  open(on, where)
+  expect(await bash($, { run_in_background: true })).toEqual({ result: 'command ran' })
+  put(where, 'late.md', 'between two calls')
+  where.shell = it => put(it, 'later.md', 'during a call')
+  expect((await bash($)).context).toEqual([reminder('later.md')])
+})
+
+test('a Bash call also names a file that another process writes during the call', async ($, on) => {
+  open(on, project(it => put(it, 'new.md', 'new'), { others: it => put(it, 'other.md', 'other') }))
+  expect((await bash($)).context).toEqual([reminder('new.md other.md')])
+})

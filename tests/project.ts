@@ -33,6 +33,8 @@ export type Project = {
   listing?: 'failing' | number
   /** What a `Bash` call does to the project while it runs. */
   shell?: (project: Project) => void
+  /** What other processes do to the project while any tool call is decided or runs. */
+  others?: (project: Project) => void
   /** The directory in which the session works now. */
   cwd?: string
   /** Claude Code fails to answer the hook. */
@@ -238,6 +240,7 @@ export const open = (on: any, project: Project, received: unknown[] = [], clock 
   })
   on('tool.call', ($: any, e: any) => {
     received.push(e)
+    project.others?.(project)
     if (project.denied) return { deny: 'denied' }
     seen.ran++
     if (e.tool === 'Bash') project.shell?.(project)
