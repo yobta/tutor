@@ -95,7 +95,17 @@ To have the model rethink files without being asked, list their extensions under
 
 Only an array turns the reminder on. An entry counts if it is a string that starts with a dot, and it matches the end of a file name, case included. Other entries are skipped.
 
-The reminder follows a write through `Write`, `Edit`, `MultiEdit` or `NotebookEdit`. A refused call and one that ended with an error bring none. You do not see the reminder. A sub-agent gets the reminder for the files it writes. Each agent is reminded of a file once between two of your prompts, so the fix from a rethink starts no second one.
+The reminder follows a write through `Write`, `Edit`, `MultiEdit`, `NotebookEdit` or `Bash`. A refused call brings none. A call of the first four tools that ended with an error brings none either, while a `Bash` call counts in any case. You do not see the reminder. A sub-agent gets the reminder for the files it writes. Each agent is reminded of a file once between two of your prompts, so the fix from a rethink starts no second one.
+
+For `Bash`, Git lists the changed and untracked files of the checkout the session works in, before and after the command. A file counts as written if it is new in the list or if its state or modification time changed during the command. A file that the command deletes is not named. The hook asks Git only if that checkout's config lists an extension. What the hook sees of a `Bash` call has these limits:
+
+- Files that Git ignores are not seen.
+- Files outside that checkout are not seen.
+- Without Git, no file is seen.
+- A write of a background command is seen only if it lands during a later `Bash` call. That call's reminder names it.
+- A file that another process writes during the command is named as well.
+
+If the look before the command takes longer than five seconds, the command runs without it and brings no reminder.
 
 The config that counts is the one the hook finds from the directory of the written file, so each worktree follows its own. A file in a repository unrelated to the one the session was started in gets no reminder. A missing or broken config and a fault while the hook looks it up give no reminder and no warning. Once the hook has read the key, a fault or a look that takes longer than five seconds gives one warning per session that starts with `yobta-tutor:`. The tool call runs once in every case and keeps its result.
 
