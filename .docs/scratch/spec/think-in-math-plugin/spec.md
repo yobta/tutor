@@ -298,7 +298,7 @@ There are two seams, both existing:
 - [ ] **AC-SHIP** (R-SHIP, R-FILES): After installation into a temporary profile, the list of skills contains `yobta-tutor:think-in-math`. The installed copy of the skill holds exactly `SKILL.md`, `EXAMPLES.md` and `rethink/RETHINK.md`. Both manifests pass `claude plugin validate --strict` and carry the descriptions quoted above.
 - [ ] **AC-NOFRONTHOOKS** (R-NOFRONTHOOKS): The frontmatter of the shipped `SKILL.md` has no `hooks` key.
 - [ ] **AC-SKILLTEXT** (R-SKILLTEXT, R-ANYFILE): The shipped `SKILL.md` names `lintWithMath` and says that without it no reminder arrives. It contains neither "Stop hook" nor "Codex". `RETHINK.md` takes named files of any extension and keeps `.md` for a rethink without named files.
-- [ ] **AC-NOSOURCE** (R-NOSOURCE): `git grep -i 'vf-skills'` prints nothing.
+- [ ] **AC-NOSOURCE** (R-NOSOURCE): `git grep -i 'vf-skills' -- ':!.docs/scratch'` prints nothing. The spec and its tickets are left out, because the criterion itself quotes the name. They are deleted with the knowledge base update.
 
 ### The key
 
