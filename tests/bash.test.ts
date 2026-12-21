@@ -129,3 +129,69 @@ test('a Bash call also names a file that another process writes during the call'
   open(on, project(it => put(it, 'new.md', 'new'), { others: it => put(it, 'other.md', 'other') }))
   expect((await bash($)).context).toEqual([reminder('new.md other.md')])
 })
+
+const SECRET = 'a secret of the project'
+const missed = (problem: string) => `no reminder to rethink a written file: ${problem}`
+
+test('a failing Git while the config is looked up costs the Bash call nothing and gives no line', async ($, on) => {
+  const received: any[] = []
+  const seen = open(on, project(it => put(it, 'new.md', SECRET), { git: 'failing' }), received)
+  expect(await bash($)).toEqual({ result: 'command ran' })
+  expect(seen).toEqual({ context: [], warnings: [], ran: 1 })
+  expect(received.map(e => e.command)).toEqual(['make docs'])
+})
+
+test('an error inside the hook before the key is read costs the Bash call nothing and gives no line', async ($, on) => {
+  const seen = open(on, project(it => put(it, 'new.md', SECRET), { broken: true }))
+  expect(await bash($)).toEqual({ result: 'command ran' })
+  expect(seen).toEqual({ context: [], warnings: [], ran: 1 })
+})
+
+for (const [fault, change, line] of [
+  ['a failing Git before the call', { listing: 'failing' }, missed('git failed with exit code 128 in /work')],
+  ['a failing Git after the call', { shell: it => { put(it, 'new.md', SECRET); it.listing = 'failing' } }, missed('git failed with exit code 128 in /work')],
+  ['an unreadable file before the call', { files: { 'docs/old.md': SECRET }, errors: { docs: 'EACCES' } },
+    missed('a changed file could not be read in /work (Permission denied)')],
+  ['an unreadable file after the call', { shell: it => { put(it, 'docs/a.md', SECRET); it.errors = { docs: 'EACCES' } } },
+    missed('a changed file could not be read in /work (Permission denied)')],
+  ['an error inside the hook after the key is read', { shell: it => { put(it, 'new.md', SECRET); it.broken = true } }, missed('the hook could not run')],
+] as [string, Partial<Project>, string][]) {
+  test(`${fault} costs no Bash call and gives one line for the session, without text from a file`, async ($, on) => {
+    const received: any[] = []
+    const seen = open(on, project(it => put(it, 'new.md', SECRET), change), received)
+    expect(await bash($)).toEqual({ result: 'command ran' })
+    expect(await bash($)).toEqual({ result: 'command ran' })
+    expect(seen).toEqual({ context: [], warnings: [line], ran: 2 })
+    expect(received.map(e => e.command)).toEqual(['make docs', 'make docs'])
+  })
+}
+
+for (const [look, change] of [
+  ['first', { listing: 12_000 }],
+  ['second', { shell: it => { put(it, 'new.md', SECRET); it.listing = 12_000 } }],
+] as [string, Partial<Project>][]) {
+  test(`a ${look} look that exceeds five seconds lets the Bash call return its result then, with one line and no reminder`, async ($, on) => {
+    const clock = mock.clock(on)
+    const received: any[] = []
+    const seen = open(on, project(it => put(it, 'new.md', SECRET), change), received, clock)
+    const calling = bash($)
+    let done = false
+    calling.then(() => { done = true })
+    await clock.advance(4999)
+    expect(done).toBe(false)
+    await clock.advance(1)
+    expect(await calling).toEqual({ result: 'command ran' })
+    await clock.advance(60_000)
+    expect(seen).toEqual({ context: [], warnings: [missed('Git or the disk did not answer within 5 seconds')], ran: 1 })
+    expect(received.map(e => e.command)).toEqual(['make docs'])
+  })
+}
+
+test('faults of Bash and Write calls give one line for the whole session', async ($, on) => {
+  const where = project(it => put(it, 'new.md', SECRET), { listing: 'failing' })
+  const seen = open(on, where)
+  expect(await bash($)).toEqual({ result: 'command ran' })
+  where.broken = true
+  expect(await write($, 'docs/b.md')).toEqual({ result: 'file ran' })
+  expect(seen.warnings).toEqual([missed('git failed with exit code 128 in /work')])
+})
