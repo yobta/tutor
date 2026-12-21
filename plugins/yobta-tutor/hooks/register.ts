@@ -332,8 +332,14 @@ const isListed = (file: string, extensions: string[]) => {
   return extensions.some(extension => name.endsWith(extension))
 }
 
-/** A file inside the session's current directory by its path from there, any other by its absolute path. */
-const nameOf = (file: string, cwd: string) => file.startsWith(`${cwd}/`) ? file.slice(cwd.length + 1) : file
+/**
+ * A file inside the session's current directory by its path from there, any other by its absolute path.
+ * The directory counts by its own spelling and by its real path, which Git answers with.
+ */
+const nameOf = (file: string, cwds: string[]) => {
+  const cwd = cwds.find(place => file.startsWith(`${place}/`))
+  return cwd ? file.slice(cwd.length + 1) : file
+}
 
 /** Whether the key was read, and whether the time is up. */
 type State = { on: boolean; late: boolean }
@@ -353,6 +359,7 @@ const keepListed = async ($: EngineInterface, files: string[], state: State) => 
 const readReminder = async ($: EngineInterface, agent: string, listed: string[], state: State) => {
   if (!listed.length) return undefined
   const cwd = await $.session.cwd()
+  const cwds = [cwd, await follow($, cwd).catch(() => cwd)]
   // After the time is up, no file counts as reminded.
   if (state.late) return undefined
   const list = reminded.get(agent) ?? new Set<string>()
@@ -360,7 +367,7 @@ const readReminder = async ($: EngineInterface, agent: string, listed: string[],
   // Checked only now, so that two calls at the same time do not both name a file.
   const fresh = listed.filter(file => !list.has(file))
   for (const file of fresh) list.add(file)
-  return fresh.length ? reminder(fresh.map(file => nameOf(file, cwd))) : undefined
+  return fresh.length ? reminder(fresh.map(file => nameOf(file, cwds))) : undefined
 }
 
 /** The beginning of every line about a reminder that could not be given. */

@@ -195,3 +195,8 @@ test('faults of Bash and Write calls give one line for the whole session', async
   expect(await write($, 'docs/b.md')).toEqual({ result: 'file ran' })
   expect(seen.warnings).toEqual([missed('git failed with exit code 128 in /work')])
 })
+
+test('a session that works in the project through a symlink names the written files from its directory', async ($, on) => {
+  open(on, project(it => put(it, 'docs/a.md', 'a'), { cwd: '/link', links: { '/link': '/work' } }))
+  expect((await bash($)).context).toEqual([reminder('docs/a.md')])
+})
