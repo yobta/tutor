@@ -37,7 +37,7 @@ No project can turn the reminders off, and no project can choose which files the
 
 ## Decisions of the operator
 
-Source of the requirements: the interview of 2026-12-21, its rounds named in brackets. In round 3 the operator handed the design of D11 to the LLM. After it was proposed, the operator moved on to the spec. The operator will revise the spec once the prototype is done.
+Source of the requirements: the interview of 2026-12-21, its rounds named in brackets. In round 3 the operator handed the design of D11 to the LLM. After it was proposed, the operator moved on to the spec. The prototype then revised R-WRITTEN and R-ONCE.
 
 | Name | Decision |
 | --- | --- |
@@ -120,33 +120,37 @@ Each requirement names its source and the need it serves.
 
 ### The reminder
 
-- **R-WATCH** (D10; N-OPTIN, N-WHERE): The hook looks at every finished call of `Write`, `Edit`, `MultiEdit`, `NotebookEdit` and `Bash`, in the main conversation and in sub-agents. Exceptions:
+- **R-WATCH** (D10, P-SUBAGENT, P-ERROR, P-MULTIEDIT; N-OPTIN, N-WHERE): The hook looks at every finished call of `Write`, `Edit`, `MultiEdit`, `NotebookEdit` and `Bash`, in the main conversation and in sub-agents. Exceptions:
   - A denied call gets nothing.
   - A call of `Write`, `Edit`, `MultiEdit` or `NotebookEdit` that ended with an error gets nothing.
   - A `Bash` call counts whether or not it ended with an error.
-- **R-WRITTEN** (D10, D11; N-OPTIN): The written files of a call are:
+- **R-WRITTEN** (D10, D11, P-GIT, P-MTIME, P-BACKGROUND; N-OPTIN): The written files of a call are:
   - for `Write`, `Edit` and `MultiEdit`, the file in `file_path`;
   - for `NotebookEdit`, the file in `notebook_path`;
-  - for `Bash`, each file in the active checkout that is in the version control's list of changes after the call and was not in it before the call;
+  - for `Bash`, each file in the active checkout that Git lists as changed or untracked after the call and did not list before the call;
   - for `Bash`, also each file in that list whose state or modification time changed during the call.
+
+  Git lists every untracked file on its own, also inside an untracked directory.
 
   Exceptions for `Bash`:
   - files that Git ignores are not seen;
   - files outside the active checkout are not seen;
-  - writes that happen after the call returned, as with a background command, are not seen.
+  - without Git, no file is seen;
+  - a write that lands after its call returned, as with a background command, is seen only if it lands during a later `Bash` call, and that call's reminder names it;
+  - a file that another process writes during the call is named as well.
 - **R-MATCH** (D8; N-OPTIN): A written file counts if its name ends with one of the extensions.
-- **R-REMIND** (D10, D11; N-OPTIN): For a call with counted files, the model reads one reminder after the tool's result. The operator does not see it. Its text is the following, with the files separated by spaces:
+- **R-REMIND** (D10, D11, P-CONTEXT; N-OPTIN): For a call with counted files, the model reads one reminder after the tool's result. The operator does not see it. Its text is the following, with the files separated by spaces:
 
   ```
   You have just written <files>. Before you end this turn, call the Skill tool: yobta-tutor:think-in-math with --rethink and these files. Skip it only if this write was itself the fix from a rethink. The hook started this rethink: write only the files the command of this turn lets you write, and give the proposed text for the rest.
   ```
 
 - **R-PATH** (D11; N-WHERE): A file inside the session's current directory is named by its path from there. Any other file is named by its absolute path.
-- **R-ONCE** (D11; N-OPTIN): A file is named in at most one reminder per agent between two prompts that start or enter the main conversation. A sub-agent keeps its own list for as long as it runs.
+- **R-ONCE** (D11, P-PROMPT; N-OPTIN): A file is named in at most one reminder per agent between two prompts of the operator. A prompt of the operator is one typed, sent over Remote Control or sent through the SDK. A task notification or a plugin's prompt does not count. A sub-agent keeps its own list for as long as it runs.
 - **R-NOFILTER** (D12; N-OPTIN): The hook applies no filter beyond R-WATCH, R-WRITTEN, R-MATCH and R-ONCE.
 - **R-NOBLOCK** (D11; N-SAFE): The hook never prevents, changes or repeats a tool call. The tool's result reaches the model unchanged, with at most the reminder added.
 - **R-TIME** (D11; N-SAFE): The hook stops finding the files and the config of one call after five seconds. That call then gets no reminder. A `Bash` call whose first look at the changes runs out of time is run without it.
-- **R-WARN** (D11; N-SAFE): After the hook has read the key, a fault that keeps a reminder from being given shows the operator one line per session. The line starts with `yobta-tutor:`, names the problem and never quotes a file. The model does not receive it. A fault is a failing version control or disk, the time limit or an error inside the hook.
+- **R-WARN** (D11; N-SAFE): After the hook has read the key, a fault that keeps a reminder from being given shows the operator one line per session. The line starts with `yobta-tutor:`, names the problem and never quotes a file. The model does not receive it. A fault is a failing Git or disk, the time limit or an error inside the hook.
 - **R-CORRECTIONS** (D5; N-SAFE): The delivery of corrections, its warnings and its tests stay as they are.
 
 ### Setup
@@ -173,16 +177,21 @@ Each requirement names its source and the need it serves.
 
 ## Assumptions
 
-The prototype checks these before anything is built on them. If one proves false, the work stops at that point and the operator decides. The implementer builds no workaround.
-
-- **A-CONTEXT:** A `context` that a mod adds to the result of `tool.call` for `Write`, `Edit` and `Bash` reaches the model of the main conversation. The [type declarations](https://github.com/anthropics/claude-code/blob/main/mods/types/claude-code.d.ts) say so for any tool. The project has seen it only for `Skill`.
-- **A-SUBAGENT:** The same holds inside a sub-agent. `agentId` is set there. In a sub-agent with a worktree of its own, `$.session.cwd()` names that worktree.
-- **A-VCS:** `$.vcs.status` lists untracked files and leaves out ignored ones. It answers for a worktree of the session's repository. How long it takes in this repository is measured and reported. No limit is set before the measurement.
-- **A-MTIME:** `$.fs.stat` gives a modification time that changes when a file already in the list is written again.
-- **A-MULTIEDIT:** Naming `MultiEdit` in the hook does no harm, whether or not the tool still exists.
-- **A-BACKGROUND:** A background `Bash` call returns before its command writes anything.
-- **A-PROMPT:** `prompt.submit` fires for every prompt that starts or enters the main conversation, plain prompts included.
 - **A-GUARD:** The built-in guard on Team and Enterprise plans and with managed settings leaves `tool.call` running. The [administration page](https://code.claude.com/docs/en/plugins/mods/admin.md) does not list it among the switched-off hooks. Nobody can try this on this machine.
+
+## What the prototype showed
+
+The prototype is commit `3b07c6a2f86d9a7fe8e11856639d500bad9e8abb` of this branch. It was seen with Claude Code 2.1.354 in `claude -p` sessions, in a throwaway repository and in a worktree of this one. Each name is cited by the requirements that rely on it.
+
+- **P-CONTEXT:** A `context` added to the result of `tool.call` reaches the model after `Write`, `Edit` and `Bash`. The model quoted each marker.
+- **P-SUBAGENT:** Inside a sub-agent the same holds, and `agentId` is set. In the main conversation it is absent. In a sub-agent with a worktree of its own, `$.session.cwd()` names that worktree, and `$.session.root()` still names the session's directory.
+- **P-GIT:** `git status --porcelain -z --untracked-files=all`, run through `$.process.run`, names each untracked file, also inside untracked directories. It leaves out ignored files. It took 10–32 ms per call.
+- **P-VCS:** `$.vcs.status` names an untracked directory as one entry, such as `notes/`. It therefore misses an append to a file inside an untracked directory. It took 41–76 ms per call, in this repository too.
+- **P-MTIME:** The modification time from `$.fs.stat` changed when `sed -i` wrote again to a file that was already changed.
+- **P-ERROR:** A `Bash` call that exits with 1 has `isError` set. The file it wrote is in Git's list.
+- **P-BACKGROUND:** A background `Bash` call returned before its write. The write showed up in the list of the next `Bash` call that was running when it landed.
+- **P-PROMPT:** `prompt.submit` fires for the operator's prompt, with origin `sdk` in `claude -p`, and for a task notification, with origin `task-notification`.
+- **P-MULTIEDIT:** `MultiEdit` is not among the tools of 2.1.354. A matcher that names it loads and works.
 
 ## Expectations of people
 
@@ -191,9 +200,9 @@ The prototype checks these before anything is built on them. If one proves false
 
 ## Implementation Decisions
 
-- **Order.** The prototype comes first and settles the assumptions. The old capsule is deleted only in the change that brings the working reminder, so this repository never works without one.
+- **Order.** The old capsule is deleted only in the change that brings the working reminder, so this repository never works without one.
 - **One mod.** The reminder joins the existing module. It shares the existing search for the config, starting from the directory of the written file rather than the session's current directory.
-- **Finding Bash writes** uses the version control's view of the working copy through the mod's own API rather than running `git status`. Claude Code then answers for the repository and its worktrees.
+- **Finding Bash writes** runs `git status --porcelain -z --untracked-files=all` in the active checkout before and after the call, and compares the modification times of the listed files. `$.vcs.status` was rejected, because it misses writes inside untracked directories and is slower (P-GIT, P-VCS).
 - **Lists of reminded files** live in the mod's memory, one per agent. A prompt clears the main conversation's list. Nothing is stored on disk.
 - **The warning of R-WARN** is remembered for the session, so that it shows once.
 - **The look at the changes for `Bash`** happens only when the key is set in the active checkout. Projects without the key pay nothing.
@@ -264,11 +273,11 @@ There are two seams, both existing:
 
 1. **Events of the mod**, through `claude plugin test`. The stand-in in `tests/project.ts` grows answers for:
    - the calls of `Write`, `Edit`, `MultiEdit`, `NotebookEdit` and `Bash`;
-   - the version control's list of changes and the modification time of a file;
+   - the command of R-WRITTEN that lists changed and untracked files, and the modification time of a file;
    - a sub-agent's `agentId`;
-   - a typed prompt.
+   - a prompt of the operator and a task notification.
 
-   The prototype's observations set what the stand-in answers.
+   The stand-in answers as the prototype showed. After a change of the listing command, try it on real directories too.
 2. **A request to the model**, through `claude plugin eval`. Whether the model calls the rethink after a reminder can be seen only here, by its call of the `Skill` tool.
 
 **Prior art:**
@@ -282,7 +291,7 @@ There are two seams, both existing:
 
 ### Prototype
 
-- [ ] **AC-PROTO** (A-CONTEXT, A-SUBAGENT, A-VCS, A-MTIME, A-MULTIEDIT, A-BACKGROUND, A-PROMPT): In live sessions with a throwaway mod, the ticket records the Claude Code version and what was seen for each assumption. That includes the measured time of `$.vcs.status` in this repository. A-GUARD is recorded as untried. The prototype is committed, deleted in the next commit, and the ticket gives the hash.
+- [x] **AC-PROTO** (P-CONTEXT to P-MULTIEDIT): In live sessions with a throwaway mod, the section on what the prototype showed records the Claude Code version and what was seen. A-GUARD is recorded as untried. The prototype is committed, deleted in the next commit, and the spec gives the hash.
 
 ### The skill in the plugin
 
@@ -308,13 +317,15 @@ There are two seams, both existing:
 - [ ] **AC-WRITTEN** (R-WRITTEN): In hook tests, each of these `Bash` calls gives a reminder that names exactly the written files:
   - a call that creates `new.md`;
   - a call that writes again to `dirty.md`, which was already changed before the call;
-  - a call that writes `a.md` and `b.md`.
+  - a call that writes `a.md` and `b.md`;
+  - a call that creates `fresh/dir/y.md` in a new directory;
+  - a call that appends to `fresh/dir/y.md`, which is still untracked.
 
   A call that changes no listed file gives none.
 - [ ] **AC-REMIND** (R-REMIND, R-PATH): In a hook test, the model reads exactly the text quoted in R-REMIND, with `docs/a.md` for a file in the session's directory and the absolute path for a file in another worktree. The operator sees nothing.
-- [ ] **AC-ONCE** (R-ONCE): In a hook test, a second `Write` of `a.md` in the same prompt gives no reminder. The same `Write` after a new prompt does give one. In a sub-agent, a file that the main conversation was already reminded of gets its own reminder.
-- [ ] **AC-NOBLOCK** (R-NOBLOCK, R-TIME): In hook tests with a failing version control, a failing Git, an unreadable disk, a look that exceeds 5,000 ms and an error thrown inside the hook, every tool call runs exactly once and returns its own result unchanged.
-- [ ] **AC-WARN** (R-WARN, R-OFF): In hook tests with the key set, a failing version control, an unreadable disk, a look that exceeds 5,000 ms and an error thrown inside the hook give the operator one line starting with `yobta-tutor:` for the whole session, without text from a file. The model gets no part of it. A failing Git while the config is looked up gives no line for the reminder.
+- [ ] **AC-ONCE** (R-ONCE): In a hook test, a second `Write` of `a.md` in the same prompt gives no reminder. The same `Write` after a new prompt of the operator does give one, and after a task notification it gives none. In a sub-agent, a file that the main conversation was already reminded of gets its own reminder.
+- [ ] **AC-NOBLOCK** (R-NOBLOCK, R-TIME): In hook tests with a failing Git while the config is looked up, a failing Git while a `Bash` call is looked at, an unreadable disk, a look that exceeds 5,000 ms and an error thrown inside the hook, every tool call runs exactly once and returns its own result unchanged.
+- [ ] **AC-WARN** (R-WARN, R-OFF): In hook tests with the key set, a failing Git while a `Bash` call is looked at, an unreadable disk, a look that exceeds 5,000 ms and an error thrown inside the hook give the operator one line starting with `yobta-tutor:` for the whole session, without text from a file. The model gets no part of it. A failing Git while the config is looked up gives no line for the reminder.
 - [ ] **AC-CORRECTIONS** (R-CORRECTIONS): All hook tests that exist before this work pass unchanged.
 
 ### Setup
@@ -334,7 +345,7 @@ The situations are eval cases.
 - [ ] **AC-OWN** (R-OWN): `.claude/skills/think-in-math/` is gone. `.docs/.yobta/tutor.json` is the text quoted above. In a live session in this repository, a `Write` of a Markdown file brings the reminder of R-REMIND.
 - [ ] **AC-STRATEGY** (R-STRATEGY): `.docs/agents/branching-strategy.md` lacks the removed line and is otherwise unchanged.
 - [ ] **AC-NONODE** (R-NONODE): `.tool-versions` contains no `nodejs` line. `git ls-files '*.mjs' '*.js'` prints nothing.
-- [ ] **AC-DOCS** (R-KEY, R-WRITTEN, R-SHIP, R-SETUPTEXT): The README names both skills, describes `lintWithMath` with its default of no reminder and states the three exceptions of R-WRITTEN. Neither the README nor the setup skill says that `corrections` is the only setting. The setup skill names `lintWithMath`.
+- [ ] **AC-DOCS** (R-KEY, R-WRITTEN, R-SHIP, R-SETUPTEXT): The README names both skills, describes `lintWithMath` with its default of no reminder and states the exceptions of R-WRITTEN. Neither the README nor the setup skill says that `corrections` is the only setting. The setup skill names `lintWithMath`.
 - [ ] **AC-KB** (R-SHIP, R-KEY, R-WATCH, R-CHANGED): After the knowledge base update, its concepts describe the skill, the key, the reminder and the new cases. The validator passes in strict mode, started with `uv run`. This criterion is checked in the knowledge base update and does not hold up the merge of the implementation.
 
 ## Prohibited outcomes
@@ -366,7 +377,7 @@ The situations are eval cases.
   - R-ONCE keeps it from looping. R-OFFER and R-ONREQUEST make the key easy to set.
 
   The model can still ignore a reminder. The operator accepted that when choosing a reminder over a block (D10).
-- **N-WHERE:** R-WHICH reads the config where the file is. R-WATCH covers sub-agents, given A-SUBAGENT. R-STRATEGY removes the manual rule. Bash writes outside the active checkout remain unseen (R-WRITTEN), and the README says so.
+- **N-WHERE:** R-WHICH reads the config where the file is. R-WATCH covers sub-agents, as P-SUBAGENT showed. R-STRATEGY removes the manual rule. Bash writes outside the active checkout remain unseen (R-WRITTEN), and the README says so.
 - **N-SAFE:** R-NOBLOCK and R-TIME keep every call running. R-WARN makes a fault visible once. A-GUARD makes the reminder work on every plan.
 - **N-GOALS:** R-GOALS and R-SETUPGOALS cover every goal, and R-CHANGED keeps later changes cheap.
 
@@ -382,10 +393,10 @@ The requirements do not contradict each other:
 - Codex and any harness other than Claude Code
 - Blocking the end of a turn until a rethink is done
 - Changes to how the skill models, translates or finds defects
-- Seeing `Bash` writes outside the active checkout or after a background command returns
+- Seeing `Bash` writes outside the active checkout, without Git, or of a background command after it returned
 - Releasing the plugin or changing its version
 - Windows
 
 ## Further Notes
 
-- The prototype was started before this spec and paused at the operator's request. Its files are in the worktree of this branch and are not committed. The first ticket finishes it, and this spec is revised from its results.
+- The prototype was committed as `3b07c6a` and deleted in the next commit. It probed the API and is no starting point for the implementation.
