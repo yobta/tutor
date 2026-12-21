@@ -415,9 +415,9 @@ const readChanges = async ($: EngineInterface, root: string, extensions: string[
   return changes
 }
 
-/** The files that a call wrote: new in the list, or with another state or modification time than before. */
+/** The files that a call wrote, by name: new in the list, or with another state or modification time than before. */
 const compare = (before: Changes, after: Changes) =>
-  [...after].filter(([file, state]) => state && before.get(file) !== state).map(([file]) => file)
+  [...after].filter(([file, state]) => state && before.get(file) !== state).map(([file]) => file).sort()
 
 /** What the active checkout's changes are before a `Bash` call, or `undefined` if the reminder is off there. */
 const lookBefore = ($: EngineInterface) => guard($, async state => {
