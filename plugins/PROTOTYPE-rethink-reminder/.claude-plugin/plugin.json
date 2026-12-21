@@ -1,6 +1,0 @@
-{
-  "name": "prototype-rethink-reminder",
-  "version": "0.0.0",
-  "description": "PROTOTYPE, delete me: probes the mod API for the think-in-math rethink reminder.",
-  "engines": { "claude-code": ">=2.1.299" }
-}
