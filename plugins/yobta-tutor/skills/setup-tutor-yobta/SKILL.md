@@ -17,7 +17,7 @@ description: >-
   | Config | What to do |
   | --- | --- |
   | Missing | Create `tutor.json` with the content `{}` in a `.yobta` directory where the hook finds it: at the place the request names, else in the `.yobta` directory the project already has, even if only another plugin uses it. Choose among several as above. If there is neither, read the project's ignore rules, propose places that Git does not ignore, recommend one, and write nothing until the operator has chosen. Suitable places are the root, the directory with the project's instructions for agents and `.claude`. If the operator names a place where the hook would not find the config, say so and wait for another choice. |
-  | Usable | Keep the file as it is, except for `lintWithMath`, which changes only as the operator agrees or asks. A directory that does not exist yet is created with its first correction. |
+  | Usable | Keep the file as it is, except for `lintWithMath`, which changes only when the operator agrees to the reminder or asks for a change. A directory that does not exist yet is created with its first correction. |
   | Broken: invalid JSON, not an object, or `corrections` is not the path of a directory inside the project | Name the problem and the smallest edit that repairs it. Leave every file untouched until the operator agrees. Then make only that edit and continue with the request. |
 
 - Inspect existing hooks, and search the whole project for correction files. Verify each match by reading the file; a vendor's own skill file is never a correction. Check for shared files and flag duplicate injection. Ask only if an unresolved choice affects the result.
