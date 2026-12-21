@@ -105,7 +105,7 @@ For `Bash`, Git lists the changed and untracked files of the checkout the sessio
 - A write of a background command is seen only if it lands during a later `Bash` call. That call's reminder names it.
 - A file that another process writes during the command is named as well.
 
-If Git's first answer takes longer than five seconds, the command runs without it and brings no reminder.
+If the look before the command takes longer than five seconds, the command runs without it and brings no reminder.
 
 The config that counts is the one the hook finds from the directory of the written file, so each worktree follows its own. A file in a repository unrelated to the one the session was started in gets no reminder. A missing or broken config and a fault while the hook looks it up give no reminder and no warning. Once the hook has read the key, a fault or a look that takes longer than five seconds gives one warning per session that starts with `yobta-tutor:`. The tool call runs once in every case and keeps its result.
 
