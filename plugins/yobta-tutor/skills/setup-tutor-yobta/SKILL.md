@@ -24,7 +24,7 @@ description: >-
 - For each correction outside the configured directory, propose moving it to the path that follows from its skill name, and move it once the operator agrees. A file that is also linked, loaded or meant for people stays in place: propose copying only its rules for the skill. Until the operator answers, write no correction for that skill.
 - Read the matching practice under `${CLAUDE_SKILL_DIR}/practices/<plugin>/<skill>.md` if available. Keep only rules that address the request and change the installed behavior. Take paths, checks, tools and delivery rules from this project. With no matching practice, derive the correction from the request.
 - If the config was missing or the operator asks about branching, offer two branching strategies, [local](strategies/local.md) and [remote](strategies/remote.md). Skip this without Git, or if the project already has a strategy and the operator did not ask to change it. Show how the two differ: who merges, when the knowledge base is updated and when a worktree is removed. Recommend the remote one if the project already works through pull requests or several people push to it, and the local one otherwise. Settle the base branch, who merges and, without a knowledge base, what happens to finished specs.
-- If the config was missing, offer the reminder: say in one or two sentences what `lintWithMath` does, recommend `[".md"]` and wait for the operator's choice.
+- If the config was missing, or the operator asks for the reminder without naming extensions, offer the reminder: say in one or two sentences what `lintWithMath` does, recommend `[".md"]` and wait for the operator's choice.
 
 Write each correction inside the configured directory at the path that follows from the exact skill name. The hook looks nowhere else, so this path overrides the project's naming conventions.
 
@@ -43,7 +43,8 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 - Once the operator chooses a strategy, its agreed text is in `branching-strategy.md` next to the project's other instructions for agents, or in `docs/agents/` if there is no such place. The base branch replaces `<base>`, and rows and lines for things the project does not have, such as maps or a knowledge base, are left out.
 - With that file, `AGENTS.md` or `CLAUDE.md`, whichever holds the project's instructions, tells agents to read it before any change. If neither exists, setup creates `CLAUDE.md`.
 - With that file, each installed skill whose practice has the line about the branching strategy has a correction with that line, copied word for word, at the end of Pre.
-- Once the operator agrees to the reminder, the config has `lintWithMath` with the extensions the operator chose, each a string that starts with a dot.
+- Once the operator agrees to the reminder, or asks to turn it on or to change its extensions, the config has `lintWithMath` with the extensions the operator chose, each a string that starts with a dot.
+- Once the operator asks to turn the reminder off, the config has no `lintWithMath`.
 
 ### Maintain
 
