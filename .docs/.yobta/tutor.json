@@ -1,3 +1,4 @@
 {
-  "corrections": "plugins/yobta-tutor/skills/setup-tutor-yobta/practices"
+  "corrections": "plugins/yobta-tutor/skills/setup-tutor-yobta/practices",
+  "lintWithMath": [".md"]
 }

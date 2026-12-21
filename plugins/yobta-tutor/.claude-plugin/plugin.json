@@ -1,7 +1,7 @@
 {
   "name": "yobta-tutor",
   "version": "0.0.2",
-  "description": "Set up and apply project-specific instructions for installed Claude Code skills.",
+  "description": "Set up and apply project-specific instructions for installed Claude Code skills, and think in math before writing.",
   "author": {
     "name": "yobta"
   },
