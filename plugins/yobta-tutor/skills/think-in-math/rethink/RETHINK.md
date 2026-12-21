@@ -11,7 +11,7 @@ R       = S \ History
 C       = ⋃_{s∈R} (module(s) ∪ { g ∈ MD | s links to g ∨ g links to s }) \ R \ History
 ```
 
-`MD` are the project's .md files git does not ignore and no script generated, a generated page being one that opens with a title and a `Rendered from` notice; `module(s)` is the skill or feature directory `s` lies in. A file named in the arguments is rethought whatever its extension; a rethink without arguments and its neighbours `C` take .md files alone. Outside git, `S` is the paths of the arguments alone. The files of `R` are rethought whole; the neighbours `C` are read, to find clashes with `R`. Done when `R` and `C` are written down; with `R = ∅` the reply says there is nothing to rethink, and the rethink ends.
+`MD` are the project's .md files git does not ignore and no script generated, a generated page being one that opens with a title and a `Rendered from` notice; `module(s)` is the skill or feature directory `s` lies in. A file named in the arguments is rethought whatever its extension. Without arguments, `S` holds .md files alone, and the neighbours `C` are .md files in every case. Outside git, `S` is the paths of the arguments alone. The files of `R` are rethought whole; the neighbours `C` are read, to find clashes with `R`. Done when `R` and `C` are written down; with `R = ∅` the reply says there is nothing to rethink, and the rethink ends.
 
 ## 2. Model each file from scratch
 

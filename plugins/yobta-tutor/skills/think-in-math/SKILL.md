@@ -21,7 +21,7 @@ output(P)     = x in the reply;  F(x) in the reasoning, or where the caller asks
 
 ## Rethink
 
-`rethink(P) ⇔ --rethink ∈ args(P)`. With it, follow [RETHINK.md](rethink/RETHINK.md): it finds the files to rethink, rebuilds each one's model by the full path below, and rewrites a file from that model when the file has a defect and the command lets you write it. The plugin's hook starts a rethink by itself: after you write a file whose extension the key `lintWithMath` of the project's `tutor.json` lists, it reminds you to rethink that file. Without the key no reminder arrives, and a rethink called by name works either way.
+`rethink(P) ⇔ --rethink ∈ args(P)`. With it, follow [RETHINK.md](rethink/RETHINK.md): it finds the files to rethink, rebuilds each one's model by the full path below, and rewrites a file from that model when the file has a defect and the command lets you write it. The plugin's hook starts a rethink by itself: after you write a file whose extension the key `lintWithMath` of the project's `tutor.json` lists, it reminds you to rethink that file. Without the key no reminder arrives, and a rethink that you or the operator call works with or without it.
 
 ## Light path
 

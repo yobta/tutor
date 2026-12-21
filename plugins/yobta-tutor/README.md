@@ -1,6 +1,6 @@
 # yobta-tutor
 
-`yobta-tutor` adapts installed Claude Code skills to the current project. Its [setup skill](skills/setup-tutor-yobta/SKILL.md) turns a request into short project-owned Markdown corrections. The plugin includes practices for Matt Pocock Skills and OKF Skills. Each project chooses which apply. Neither vendor is bundled or required. Its second skill, [think-in-math](skills/think-in-math/SKILL.md), has the model build a formal model before it decides, writes Markdown or replies, and rethinks written files.
+`yobta-tutor` adapts installed Claude Code skills to the current project. Its [setup skill](skills/setup-tutor-yobta/SKILL.md) turns a request into short project-owned Markdown corrections. The plugin includes practices for Matt Pocock Skills and OKF Skills. Each project chooses which apply. Neither vendor is bundled or required. The plugin's second skill, [think-in-math](skills/think-in-math/SKILL.md), has the model build a formal model before it decides, writes Markdown or replies, and rethinks written files.
 
 ## Try a checkout
 
@@ -87,7 +87,7 @@ The list is still there when you resume the session. Claude Code stores it for t
 
 Run `/yobta-tutor:think-in-math --rethink` with the files to rethink. The model rebuilds the model of each file from scratch and fixes the gaps, clashes, filler and mechanical sentences it finds. Without files, it takes the Markdown files that changed since the last commit or are new.
 
-To have the model rethink files without being asked, list their extensions under `lintWithMath` in the config. Without the key, no reminder arrives.
+To have the model rethink files without being asked, list their extensions under `lintWithMath` in the config. The hook then reminds the model to rethink each file it writes with a listed extension. Without the key, no reminder arrives.
 
 ```json
 { "lintWithMath": [".md"] }
@@ -95,7 +95,7 @@ To have the model rethink files without being asked, list their extensions under
 
 Only an array turns the reminder on. An entry counts if it is a string that starts with a dot, and it matches the end of a file name, case included. Other entries are skipped.
 
-After the model writes a file with a listed extension through `Write`, `Edit`, `MultiEdit` or `NotebookEdit`, the hook reminds it to rethink that file. You do not see the reminder. A sub-agent gets the reminder for the files it writes. Each agent is reminded of a file once between two of your prompts, so the fix from a rethink starts no second one.
+The reminder follows a write through `Write`, `Edit`, `MultiEdit` or `NotebookEdit`. A refused call and one that ended with an error bring none. You do not see the reminder. A sub-agent gets the reminder for the files it writes. Each agent is reminded of a file once between two of your prompts, so the fix from a rethink starts no second one.
 
 The config that counts is the one the hook finds from the directory of the written file, so each worktree follows its own. A file in a repository unrelated to the one the session was started in gets no reminder. A missing or broken config and a fault while the hook looks it up give no reminder and no warning. Once the hook has read the key, a fault or a look that takes longer than five seconds gives one warning per session that starts with `yobta-tutor:`. The tool call runs once in every case and keeps its result.
 
