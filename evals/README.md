@@ -15,10 +15,10 @@ Run the checks in this table and no others. A release needs none.
 | A bundled practice | No eval |
 | Anything else | No eval |
 
-This command lists the goals of every case. A case of `think-in-math` names the skill at the start of its `description`, and every other case is one of setup. Compare the goals by meaning, because a case may word a goal differently from the skill:
+This command lists the goals of every case. A case whose name starts with `think-` or `rethink-` belongs to `think-in-math`, and every other case belongs to setup. Compare the goals by meaning, because a case may word a goal differently from the skill:
 
 ```sh
-grep -E '^  (- |`think-in-math)' evals/cases/*/prompt.md
+grep '^  - ' evals/cases/*/prompt.md
 ```
 
 ## Evals
