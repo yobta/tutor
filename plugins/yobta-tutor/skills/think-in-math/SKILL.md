@@ -1,15 +1,6 @@
 ---
 name: think-in-math
 description: Model first, before any decision, any .md you write, or any reply to the operator — build a formal model, show its witness, then translate it 1:1 into natural speech of the operator's language. With `--rethink`, re-model written .md files from scratch and fix their gaps, clashes, water and mechanical sentences.
-hooks:
-  UserPromptSubmit:
-    - hooks:
-        - type: command
-          command: 'capsule="${CLAUDE_PLUGIN_ROOT}/skills/think-in-math"; [ -d "$capsule" ] || capsule="${CLAUDE_PLUGIN_ROOT}"; sh "$capsule/rethink/with-runtimes.sh" "$capsule/rethink/rethink-written-md.mjs"'
-  Stop:
-    - hooks:
-        - type: command
-          command: 'capsule="${CLAUDE_PLUGIN_ROOT}/skills/think-in-math"; [ -d "$capsule" ] || capsule="${CLAUDE_PLUGIN_ROOT}"; sh "$capsule/rethink/with-runtimes.sh" "$capsule/rethink/rethink-written-md.mjs"'
 ---
 
 A **model** `F(x)` of a problem `P` has three parts written in one **dialect**: the **definitions** (one per symbol), the **frame** (the problem's entities and the constraints over them) and the **solution** (the formula that settles the unknown). The text `x` a reader receives — a reply, an ADR, a spec, an issue, a skill — is the **translation** of its model: `x = τ(F(x) \ Meta)`, where `τ` is a bijection «formula ↔ sentence» and `Meta` is the model's bookkeeping (step 7). Build the model first; write `x` from it. Every check is your own judgement, written in your reasoning.
@@ -30,7 +21,7 @@ output(P)     = x in the reply;  F(x) in the reasoning, or where the caller asks
 
 ## Rethink
 
-`rethink(P) ⇔ --rethink ∈ args(P)`. With it, follow [RETHINK.md](rethink/RETHINK.md): it finds the .md files to rethink, rebuilds each one's model by the full path below, and rewrites a file from that model when the file has a defect and the command lets you write it. The skill's Stop hook starts a rethink by itself: a turn whose own tool calls wrote a .md ends only after the reason the hook gives — an instruction naming those files — has been followed. A file a subagent or another session changed is not the turn's write, and a spec or ticket whose `Status:` line says resolved or closed is history; the hook names neither. Where the harness gives the hook no transcript it can read, the hook names every .md changed during the turn. On Claude Code the hook is active from the first call of the skill in a session; on Codex it is active for as long as the plugin is installed. Where a harness runs no hooks, the duty stays: after writing a .md in a session that called this skill, rethink it.
+`rethink(P) ⇔ --rethink ∈ args(P)`. With it, follow [RETHINK.md](rethink/RETHINK.md): it finds the files to rethink, rebuilds each one's model by the full path below, and rewrites a file from that model when the file has a defect and the command lets you write it. The plugin's hook starts a rethink by itself: after you write a file whose extension the key `lintWithMath` of the project's `tutor.json` lists, it reminds you to rethink that file. Without the key no reminder arrives, and a rethink called by name works either way.
 
 ## Light path
 

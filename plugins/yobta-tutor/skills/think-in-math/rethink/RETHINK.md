@@ -1,6 +1,6 @@
 # Rethink
 
-A **rethink** rebuilds the model of a written .md from scratch, holds the text against it and rewrites the text from the model. It is the full path of [SKILL.md](../SKILL.md), run once per file, with the file's own claims as data.
+A **rethink** rebuilds the model of a written file from scratch, holds the text against it and rewrites the text from the model. It is the full path of [SKILL.md](../SKILL.md), run once per file, with the file's own claims as data.
 
 ## 1. Pick the files
 
@@ -11,7 +11,7 @@ R       = S \ History
 C       = ⋃_{s∈R} (module(s) ∪ { g ∈ MD | s links to g ∨ g links to s }) \ R \ History
 ```
 
-`MD` are the project's .md files git does not ignore and no script generated, a generated page being one that opens with a title and a `Rendered from` notice; `module(s)` is the skill or feature directory `s` lies in. Outside git, `S` is the paths of the arguments alone. The files of `R` are rethought whole; the neighbours `C` are read, to find clashes with `R`. Done when `R` and `C` are written down; with `R = ∅` the reply says there is nothing to rethink, and the rethink ends.
+`MD` are the project's .md files git does not ignore and no script generated, a generated page being one that opens with a title and a `Rendered from` notice; `module(s)` is the skill or feature directory `s` lies in. A file named in the arguments is rethought whatever its extension; a rethink without arguments and its neighbours `C` take .md files alone. Outside git, `S` is the paths of the arguments alone. The files of `R` are rethought whole; the neighbours `C` are read, to find clashes with `R`. Done when `R` and `C` are written down; with `R = ∅` the reply says there is nothing to rethink, and the rethink ends.
 
 ## 2. Model each file from scratch
 
@@ -65,7 +65,7 @@ allowed(a rethink the hook started)    = the files the command of the turn lets 
 
 `glossaries` are the project's root and capsule glossaries: a rethink writes one only when its command names it, and a gap never makes it add a term, since terms are added by `domain-modeling`.
 
-The hook says it started a rethink in the reason it gives. The command of the turn lets you write the files it tells to write: `/implement` the files its spec calls to change, `/to-spec` its spec, a conversation none. A file outside `allowed(c)` gets its proposed text in the reply. A file with no defect is not written.
+The hook says it started a rethink in the reminder it gives. The command of the turn lets you write the files it tells to write: `/implement` the files its spec calls to change, `/to-spec` its spec, a conversation none. A file outside `allowed(c)` gets its proposed text in the reply. A file with no defect is not written.
 
 Done when `defects(x'(g)) \ undecided(g) = ∅` for every written file: a second rethink of `x'(g)` changes nothing.
 
