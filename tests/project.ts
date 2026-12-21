@@ -5,6 +5,7 @@ export const ROOT = '/work'
 
 const CHECKOUT = 'git rev-parse --show-toplevel --git-common-dir'
 const SEARCH = 'git ls-files -z -co --exclude-standard --full-name :(top,glob)**/.yobta/tutor.json'
+const STATUS = 'git status --porcelain -z --untracked-files=all'
 
 /** Every path below is relative to the project's root or absolute. */
 export type Project = {
@@ -22,6 +23,16 @@ export type Project = {
   checkouts?: Record<string, string>
   /** Files that Git still tracks although they are gone from the disk. */
   deleted?: string[]
+  /** The content of each file in the last commit. Every other file of the disk is untracked. */
+  committed?: Record<string, string>
+  /** Files and directories that Git ignores. */
+  ignored?: string[]
+  /** The modification time of a file, 0 unless given. */
+  times?: Record<string, number>
+  /** The listing of changed files fails, or takes this many milliseconds. Other answers of Git are unchanged. */
+  listing?: 'failing' | number
+  /** What a `Bash` call does to the project while it runs. */
+  shell?: (project: Project) => void
   /** The directory in which the session works now. */
   cwd?: string
   /** Claude Code fails to answer the hook. */
@@ -156,6 +167,25 @@ export const open = (on: any, project: Project, received: unknown[] = [], clock 
         .filter(file => file.startsWith(root + '/') && file.endsWith('/.yobta/tutor.json'))
       return exited(0, found.sort().reverse().map(file => file.slice(root.length + 1) + '\0').join(''))
     }
+    // Like Git, which names each untracked file on its own, from the root of the checkout and without ignored ones.
+    if (command === STATUS) {
+      if (typeof project.listing === 'number') await clock.sleep(project.listing)
+      if (project.listing === 'failing') return exited(128, '', 'fatal: unable to read the index\n')
+      const { files } = disk(project)
+      const committed = table(project.committed)
+      const ignored = (project.ignored ?? []).map(absolute)
+      const nested = Object.keys(repositories).filter(other => other.startsWith(root + '/'))
+      const inside = (file: string) => file.startsWith(root + '/') && !file.startsWith(`${root}/.git/`)
+        && !nested.some(other => file.startsWith(other + '/'))
+      const stateOf = (file: string) => {
+        if (!files.has(file)) return ' D'
+        if (committed.has(file)) return committed.get(file) === files.get(file) ? undefined : ' M'
+        return ignored.some(place => file === place || file.startsWith(place + '/')) ? undefined : '??'
+      }
+      const entries = [...new Set([...files.keys(), ...committed.keys()])].filter(inside)
+        .flatMap(file => stateOf(file) ? [`${stateOf(file)} ${file.slice(root.length + 1)}\0`] : [])
+      return exited(0, entries.sort().reverse().join(''))
+    }
     return { deny: 'unexpected command: ' + command }
   })
   const wait = async (path: string) => {
@@ -170,7 +200,8 @@ export const open = (on: any, project: Project, received: unknown[] = [], clock 
     const error = errors.has(target ?? '') ? undefined : refusal(target ?? absolute(e.path))
     if (error) return { deny: `fs.stat(${e.path}) failed: ${error}` }
     if (target !== undefined && kind(target)) {
-      return { value: { kind: kind(target), size: 1, mtimeMs: 0, isLink, realPath: target } }
+      const mtimeMs = table(project.times).get(target) ?? 0
+      return { value: { kind: kind(target), size: 1, mtimeMs, isLink, realPath: target } }
     }
     return isLink ? { value: { kind: 'other', size: 0, mtimeMs: 0, isLink } } : { deny: `fs.stat(${e.path}) failed: ENOENT` }
   })
@@ -209,7 +240,8 @@ export const open = (on: any, project: Project, received: unknown[] = [], clock 
     received.push(e)
     if (project.denied) return { deny: 'denied' }
     seen.ran++
-    const done = e.tool === 'Skill' ? 'skill' : 'file'
+    if (e.tool === 'Bash') project.shell?.(project)
+    const done = e.tool === 'Skill' ? 'skill' : e.tool === 'Bash' ? 'command' : 'file'
     return project.failed ? { result: `${done} failed`, isError: true } : { result: `${done} ran` }
   })
   return seen
@@ -232,6 +264,15 @@ export const WRITERS = { Write: 'file_path', Edit: 'file_path', MultiEdit: 'file
 /** The model writes a file with a tool, `Write` unless named. A path from the project's root is made absolute. */
 export const write = ($: any, file: string, tool: keyof typeof WRITERS = 'Write', change: object = {}) =>
   $.tool.call({ tool, [WRITERS[tool]]: file.startsWith('/') ? file : `${ROOT}/${file}`, ...change })
+
+/** The model runs a command with `Bash`, which does what the project's `shell` says. */
+export const bash = ($: any, change: object = {}) => $.tool.call({ tool: 'Bash', command: 'make docs', ...change })
+
+/** A program writes a file: its content and its modification time change. */
+export const put = (project: Project, file: string, text: string) => {
+  project.files[file] = text
+  project.times = { ...project.times, [file]: (project.times?.[file] ?? 0) + 1 }
+}
 
 /** A prompt that is no command, from the operator unless another sender gives it. */
 export const say = ($: any, sender = 'composer') =>

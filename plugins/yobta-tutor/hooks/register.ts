@@ -81,15 +81,18 @@ const inTime = <T>($: EngineInterface, work: Promise<T>,
   work.then(resolve, reject).finally(() => timer.cancel())
 })
 
-/** What Git prints, or `undefined` if the program is missing or the directory belongs to no repository. */
-const askGit = async ($: EngineInterface, cwd: string, command: string[]) => {
+/**
+ * What Git prints, or `undefined` if the program is missing or the directory belongs to no repository.
+ * A fault names the problem first.
+ */
+const askGit = async ($: EngineInterface, cwd: string, command: string[], problem = 'config could not be looked up') => {
   const answer = await $.process.run(command, { cwd, timeoutMs: LIMIT, env: { LC_ALL: 'C' } }).catch(error => {
     if (codeOf(error) === 'ENOENT') return undefined
-    throw new Fault(`config could not be looked up: git could not be run or took longer than 5 seconds in ${cwd}`)
+    throw new Fault(`${problem}: git could not be run or took longer than 5 seconds in ${cwd}`)
   })
   if (!answer || answer.stderr.startsWith('fatal: not a git repository (or any')) return undefined
   if (answer.exitCode === 0) return answer.stdout
-  throw new Fault(`config could not be looked up: git failed with exit code ${answer.exitCode} in ${cwd}`)
+  throw new Fault(`${problem}: git failed with exit code ${answer.exitCode} in ${cwd}`)
 }
 
 /** The root of the checkout around a directory and the repository it shares with its other worktrees. */
@@ -311,15 +314,16 @@ const reminder = (files: string[]) => `You have just written ${files.join(' ')}.
   + 'write only the files the command of this turn lets you write, and give the proposed text for the rest.'
 
 /**
- * The extensions that `lintWithMath` lists in the config for a directory, or `undefined` if the reminder is off there.
- * Only an array turns it on, and only its strings that start with a dot count.
+ * The root of the checkout around a directory and the extensions that `lintWithMath` lists in its config,
+ * or `undefined` if the reminder is off there. Only an array turns it on, and only its strings that start with a dot count.
  */
 const readExtensions = async ($: EngineInterface, directory: string) => {
   const found = await findConfig($, directory)
   if (!found) return undefined
   const setting = await readSetting($, found.root, `${found.root}/${found.config}`, 'lintWithMath')
   if (!Array.isArray(setting)) return undefined
-  return setting.filter((item): item is string => typeof item === 'string' && item.startsWith('.'))
+  const extensions = setting.filter((item): item is string => typeof item === 'string' && item.startsWith('.'))
+  return { root: found.root, extensions }
 }
 
 /** Whether a file's name ends with one of the extensions, case included. */
@@ -334,15 +338,19 @@ const nameOf = (file: string, cwd: string) => file.startsWith(`${cwd}/`) ? file.
 /** Whether the key was read, and whether the time is up. */
 type State = { on: boolean; late: boolean }
 
-/** The reminder for the files a call of an agent wrote, or `undefined` if none of them needs one. */
-const readReminder = async ($: EngineInterface, agent: string, files: string[], state: State) => {
+/** The files whose own config lists their extension. A fault while a config is looked up keeps it off without a line. */
+const keepListed = async ($: EngineInterface, files: string[], state: State) => {
   const listed: string[] = []
   for (const file of files) {
-    // A fault while the config is looked up keeps the reminder off without a line.
-    const extensions = await readExtensions($, file.slice(0, file.lastIndexOf('/')) || '/').catch(() => undefined)
-    if (extensions) state.on = true
-    if (extensions && isListed(file, extensions)) listed.push(file)
+    const found = await readExtensions($, file.slice(0, file.lastIndexOf('/')) || '/').catch(() => undefined)
+    if (found) state.on = true
+    if (found && isListed(file, found.extensions)) listed.push(file)
   }
+  return listed
+}
+
+/** The reminder for the listed files a call of an agent wrote, or `undefined` if none of them needs one. */
+const readReminder = async ($: EngineInterface, agent: string, listed: string[], state: State) => {
   if (!listed.length) return undefined
   const cwd = await $.session.cwd()
   // After the time is up, no file counts as reminded.
@@ -355,22 +363,71 @@ const readReminder = async ($: EngineInterface, agent: string, files: string[], 
   return fresh.length ? reminder(fresh.map(file => nameOf(file, cwd))) : undefined
 }
 
-/** The reminder within the time limit. Once the key is read, a fault shows the operator one line per session. */
-const remindOrWarn = async ($: EngineInterface, agent: string, files: string[]) => {
-  const state: State = { on: false, late: false }
-  const late = 'no reminder to rethink a written file: Git or the disk did not answer within 5 seconds'
-  return inTime($, readReminder($, agent, files, state), late).catch(async error => {
+/** The beginning of every line about a reminder that could not be given. */
+const MISSED = 'no reminder to rethink a written file'
+
+/**
+ * Some work for a reminder within the time limit, or `undefined` after a fault.
+ * Once the key is read, a fault shows the operator one line per session.
+ */
+const guard = async <T>($: EngineInterface, work: (state: State) => Promise<T>, on = false) => {
+  const state: State = { on, late: false }
+  const late = `${MISSED}: Git or the disk did not answer within 5 seconds`
+  return inTime($, work(state), late).catch(async error => {
     state.late = true
     if (!state.on) return undefined
     const session = await $.session.id().catch(() => '')
     if (!warned.has(session)) {
       warned.add(session)
-      $.ui.log(error instanceof Fault ? error.message : 'no reminder to rethink a written file: the hook could not run')
+      $.ui.log(error instanceof Fault ? error.message : `${MISSED}: the hook could not run`)
     }
     return undefined
   })
 }
 
+/** The reminder for the files a call of an agent wrote, within the time limit. */
+const remindOrWarn = ($: EngineInterface, agent: string, files: string[]) =>
+  guard($, async state => readReminder($, agent, await keepListed($, files, state), state))
+
+/** The command that names each changed and each untracked file of a checkout, also inside an untracked directory. */
+const STATUS = ['git', 'status', '--porcelain', '-z', '--untracked-files=all']
+
+/** The files with a listed extension that Git names in a checkout, each with its state and modification time. */
+type Changes = Map<string, string>
+
+/** What Git names in a checkout, or `undefined` without Git. */
+const readChanges = async ($: EngineInterface, root: string, extensions: string[]): Promise<Changes | undefined> => {
+  const answer = await askGit($, root, STATUS, MISSED)
+  if (answer === undefined) return undefined
+  const changes: Changes = new Map()
+  const entries = answer.split('\0')
+  for (let at = 0; at < entries.length; at++) {
+    const entry = entries[at] ?? ''
+    if (entry.length < 4) continue
+    // A rename or a copy names its source in the next entry.
+    if (/[RC]/.test(entry.slice(0, 2))) at++
+    const file = `${root}/${entry.slice(3)}`
+    if (!isListed(file, extensions)) continue
+    const stat = await look($, file).catch(blame(`${MISSED}: a changed file could not be read in ${root}`))
+    // A file that is gone was not written.
+    changes.set(file, stat ? `${entry.slice(0, 2)} ${stat.mtimeMs}` : '')
+  }
+  return changes
+}
+
+/** The files that a call wrote: new in the list, or with another state or modification time than before. */
+const compare = (before: Changes, after: Changes) =>
+  [...after].filter(([file, state]) => state && before.get(file) !== state).map(([file]) => file)
+
+/** What the active checkout's changes are before a `Bash` call, or `undefined` if the reminder is off there. */
+const lookBefore = ($: EngineInterface) => guard($, async state => {
+  const found = await readExtensions($, await $.session.cwd()).catch(() => undefined)
+  // Projects without the key pay nothing more.
+  if (!found?.extensions.length) return undefined
+  state.on = true
+  const changes = await readChanges($, found.root, found.extensions)
+  return changes && { ...found, changes }
+})
 export const register: Register = on => {
   on('prompt.submit', async ($, e, next) => {
     // Only the operator's own prompt starts a new list. A task notification or a plugin's prompt does not.
@@ -405,6 +462,20 @@ export const register: Register = on => {
     const file = (e as Record<string, unknown>)[WRITERS[e.tool as keyof typeof WRITERS]]
     if (typeof file !== 'string' || !file.startsWith('/')) return answer
     const text = await remindOrWarn($, e.agentId ?? MAIN, [file])
+    return text ? { ...answer, context: [...(answer.context ?? []), text] } : answer
+  })
+
+  on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+    // A first look that runs out of time lets the command run without it.
+    const before = await lookBefore($)
+    const answer = await next(e)
+    // A command counts whether or not it ended with an error.
+    if (answer.deny !== undefined || !before) return answer
+    const { root, extensions, changes } = before
+    const text = await guard($, async state => {
+      const after = await readChanges($, root, extensions)
+      return readReminder($, e.agentId ?? MAIN, after ? compare(changes, after) : [], state)
+    }, true)
     return text ? { ...answer, context: [...(answer.context ?? []), text] } : answer
   })
 
