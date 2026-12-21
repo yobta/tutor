@@ -16,25 +16,25 @@
 
 ## Acceptance criteria
 
-- [ ] **AC-NOFRONTHOOKS:** The frontmatter of the shipped `SKILL.md` has no `hooks` key.
-- [ ] **AC-SKILLTEXT:** The shipped `SKILL.md` names `lintWithMath` and says that without it no reminder arrives. It contains neither "Stop hook" nor "Codex". `RETHINK.md` takes named files of any extension and keeps `.md` for a rethink without named files.
-- [ ] **AC-NOSOURCE:** `git grep -i 'vf-skills' -- ':!.docs/scratch'` prints nothing. The spec and its tickets are left out, because the criterion itself quotes the name. They are deleted with the knowledge base update.
-- [ ] **AC-KEY:** In hook tests, `"lintWithMath": [".md", 1, "mdx", ".mdx"]` gives a reminder for `a.md` and `b.mdx`, and none for `c.MD` or `d.txt`. `[]` gives none.
-- [ ] **AC-OFF:** In hook tests, a `Write` of `a.md` gives the model nothing and the operator no line in each of these cases: no config, a config that is not JSON, `{}`, `"lintWithMath": true` and `"lintWithMath": ".md"`.
-- [ ] **AC-WHICH:** In hook tests, a file in another worktree of the same repository follows that worktree's config. A file in an unrelated repository gets no reminder, though the session's config sets the key.
-- [ ] **AC-REMIND:** In a hook test, the model reads exactly the text quoted below, with `docs/a.md` for a file in the session's directory and the absolute path for a file in another worktree. The operator sees nothing.
-- [ ] **AC-ONCE:** In a hook test, a second `Write` of `a.md` in the same prompt gives no reminder. The same `Write` after a new prompt of the operator does give one, and after a task notification it gives none. In a sub-agent, a file that the main conversation was already reminded of gets its own reminder.
-- [ ] **AC-CORRECTIONS:** All hook tests that exist before this work pass unchanged.
-- [ ] **AC-STRATEGY:** `.docs/agents/branching-strategy.md` lacks the removed line and is otherwise unchanged.
-- [ ] **AC-NONODE:** `.tool-versions` contains no `nodejs` line. `git ls-files '*.mjs' '*.js'` prints nothing.
-- [ ] In hook tests, these give a reminder for a listed file:
+- [x] **AC-NOFRONTHOOKS:** The frontmatter of the shipped `SKILL.md` has no `hooks` key.
+- [x] **AC-SKILLTEXT:** The shipped `SKILL.md` names `lintWithMath` and says that without it no reminder arrives. It contains neither "Stop hook" nor "Codex". `RETHINK.md` takes named files of any extension and keeps `.md` for a rethink without named files.
+- [x] **AC-NOSOURCE:** `git grep -i 'vf-skills' -- ':!.docs/scratch'` prints nothing. The spec and its tickets are left out, because the criterion itself quotes the name. They are deleted with the knowledge base update.
+- [x] **AC-KEY:** In hook tests, `"lintWithMath": [".md", 1, "mdx", ".mdx"]` gives a reminder for `a.md` and `b.mdx`, and none for `c.MD` or `d.txt`. `[]` gives none.
+- [x] **AC-OFF:** In hook tests, a `Write` of `a.md` gives the model nothing and the operator no line in each of these cases: no config, a config that is not JSON, `{}`, `"lintWithMath": true` and `"lintWithMath": ".md"`.
+- [x] **AC-WHICH:** In hook tests, a file in another worktree of the same repository follows that worktree's config. A file in an unrelated repository gets no reminder, though the session's config sets the key.
+- [x] **AC-REMIND:** In a hook test, the model reads exactly the text quoted below, with `docs/a.md` for a file in the session's directory and the absolute path for a file in another worktree. The operator sees nothing.
+- [x] **AC-ONCE:** In a hook test, a second `Write` of `a.md` in the same prompt gives no reminder. The same `Write` after a new prompt of the operator does give one, and after a task notification it gives none. In a sub-agent, a file that the main conversation was already reminded of gets its own reminder.
+- [x] **AC-CORRECTIONS:** All hook tests that exist before this work pass unchanged.
+- [x] **AC-STRATEGY:** `.docs/agents/branching-strategy.md` lacks the removed line and is otherwise unchanged.
+- [x] **AC-NONODE:** `.tool-versions` contains no `nodejs` line. `git ls-files '*.mjs' '*.js'` prints nothing.
+- [x] In hook tests, these give a reminder for a listed file:
   - a finished `Write`, `Edit`, `MultiEdit` and `NotebookEdit`;
   - a `Write` inside a sub-agent.
 
   A denied call gives none, and a `Write` that ended with an error gives none. This is the part of AC-WATCH that needs no `Bash`. Ticket 02 checks the whole criterion.
-- [ ] In hook tests with a failing Git while the config is looked up and with an error thrown inside the hook after it has read the key, a `Write` runs exactly once and returns its own result unchanged. The failing Git gives no line. The error gives one `yobta-tutor:` line for the session. This is the part of AC-NOBLOCK and AC-WARN that needs no `Bash`. Ticket 02 checks both whole.
-- [ ] `claude plugin validate --strict .` and `claude plugin validate --strict plugins/yobta-tutor` pass, and the hook tests pass.
-- [ ] In a live session in this repository, a `Write` of a Markdown file brings the reminder, and the skill list contains `yobta-tutor:think-in-math`. Ticket 06 repeats this as AC-OWN with the finished plugin.
+- [x] In hook tests with a failing Git while the config is looked up and with an error thrown inside the hook after it has read the key, a `Write` runs exactly once and returns its own result unchanged. The failing Git gives no line. The error gives one `yobta-tutor:` line for the session. This is the part of AC-NOBLOCK and AC-WARN that needs no `Bash`. Ticket 02 checks both whole.
+- [x] `claude plugin validate --strict .` and `claude plugin validate --strict plugins/yobta-tutor` pass, and the hook tests pass.
+- [x] In a live session in this repository, a `Write` of a Markdown file brings the reminder, and the skill list contains `yobta-tutor:think-in-math`. Ticket 06 repeats this as AC-OWN with the finished plugin.
 
 ## The reminder
 
@@ -126,3 +126,17 @@ The `description` of the plugin's entry in the marketplace manifest:
 ```json
 "description": "Adapt installed skills to a project's workflow with per-skill corrections, and think in math before writing."
 ```
+
+## Comments
+
+Inconsistencies settled during the implementation:
+
+- **One change.** The reminder in the mod came in its own commit, before the move. That commit leaves the key out of this repository's config, so the mod stays silent here and the old capsule still reminds. The next commit moves the skill, deletes the capsule and sets the key. No commit of the branch has two reminders or none.
+- **The matcher.** The mod names the four tools by the pattern `^(Write|Edit|MultiEdit|NotebookEdit)$`. The tool names of Claude Code 2.1.354 lack `MultiEdit`, so a list of names failed `claude plugin validate --strict` with a type error.
+- **`RETHINK.md`.** It said that the hook says it started a rethink "in the reason it gives". A reason belonged to the deleted Stop hook, so the sentence now says "in the reminder it gives". The last sentence of the reminder, by which a rethink is recognised, is unchanged.
+- **The description of the skill** still speaks of rethinking written .md files. Under `RETHINK.md`, a rethink of named files takes any extension. The description was left alone, because a change of it requires the evals about when the skill starts, and those come with tickets 04 and 05.
+- **A relative path.** `Write`, `Edit`, `MultiEdit` and `NotebookEdit` take absolute paths. A call with any other path gets no reminder and no line.
+- **The time limit.** If it runs out before the key is read, the call gets neither a reminder nor a line, as for any fault while the config is looked up. After the key it gives the one line of the session. A file whose look ran out is not counted as reminded, so its next write brings the reminder.
+- **A sub-agent's list** stays in memory until Claude Code unloads the mod, which is at least as long as the sub-agent runs.
+- **The stand-in** in `tests/project.ts` answers a tool other than `Skill` with `file ran` or `file failed`. It can also refuse a call. The answers for `Skill` are as before, so the existing tests are unchanged.
+- **The live check** ran `claude -p` with `--plugin-dir plugins/yobta-tutor` in this ticket's worktree, Claude Code 2.1.354. The `Write` of `docs-live-check.md` brought the reminder word for word, and the skill list had `yobta-tutor:think-in-math`. It also had a plain `think-in-math`, read from `.claude/skills/` of the main checkout above the worktree. That copy goes once this work is merged into `main`.

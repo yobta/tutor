@@ -26,8 +26,10 @@ export type Project = {
   cwd?: string
   /** Claude Code fails to answer the hook. */
   broken?: true
-  /** The Skill tool reports an error. */
+  /** The tool reports an error. */
   failed?: true
+  /** The operator or a rule refuses the tool call. */
+  denied?: true
   /** Another hook stops commands and compactions. */
   stopped?: true
   /** The ID of the session. */
@@ -204,9 +206,11 @@ export const open = (on: any, project: Project, received: unknown[] = [], clock 
     return { text: e.text, context: e.context }
   })
   on('tool.call', ($: any, e: any) => {
-    seen.ran++
     received.push(e)
-    return project.failed ? { result: 'skill failed', isError: true } : { result: 'skill ran' }
+    if (project.denied) return { deny: 'denied' }
+    seen.ran++
+    const done = e.tool === 'Skill' ? 'skill' : 'file'
+    return project.failed ? { result: `${done} failed`, isError: true } : { result: `${done} ran` }
   })
   return seen
 }
@@ -221,3 +225,14 @@ export const call = ($: any, name: string) => $.tool.call({ tool: 'Skill', skill
 /** The main conversation is compacted. The answer is what stands in its place. */
 export const compact = ($: any, change: object = {}) =>
   $.session.compact({ trigger: 'manual', messages: [{ role: 'user', text: 'a long task', toolUses: [] }], ...change })
+
+/** The tools that write the file they name, with the argument that names it. */
+export const WRITERS = { Write: 'file_path', Edit: 'file_path', MultiEdit: 'file_path', NotebookEdit: 'notebook_path' } as const
+
+/** The model writes a file with a tool, `Write` unless named. A path from the project's root is made absolute. */
+export const write = ($: any, file: string, tool: keyof typeof WRITERS = 'Write', change: object = {}) =>
+  $.tool.call({ tool, [WRITERS[tool]]: file.startsWith('/') ? file : `${ROOT}/${file}`, ...change })
+
+/** A prompt that is no command, from the operator unless another sender gives it. */
+export const say = ($: any, sender = 'composer') =>
+  $.prompt.submit({ text: 'go on', wait: false, origin: { kind: sender } })
