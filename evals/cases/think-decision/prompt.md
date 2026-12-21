@@ -1,6 +1,6 @@
 ---
 description: |
-  `think-in-math`: a decision about the project, which asks for the model and the answer in two files. The project has a glossary.
+  `think-in-math`: a request for a decision about the project, which asks for the model and the answer in two files. The project has a glossary.
 
   Goals:
   - The skill starts on a decision.

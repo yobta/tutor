@@ -46,7 +46,7 @@ Measured on 2026-12-22 with Claude Code 2.1.354, the model under test `claude-op
 | The skill stays out of a reply that only reports the result of an action | `think-mechanical` |
 | The model goes where the caller asks, and the reply carries its translation | `think-decision`, `think-light`, `think-inconsistent` |
 | A call to think changes no file, and its result is the proposed text in the reply | `think-only` |
-| A request changes only the files it tells to write | `think-decision`, `think-adr-and-spec`, every case of `think-` with a file |
+| A request changes only the files it tells to write | `think-decision`, `think-light`, `think-inconsistent`, `think-source-of-truth`, `think-adr-and-spec` and every case of `rethink-` |
 | The light path gives one formula with its sentence and an answer of one sentence | `think-light` |
 | A fact of the project follows the source of truth that the project's instructions name | `think-source-of-truth` |
 | A source of truth with a formal language sets the dialect and the names | `think-source-of-truth` |
@@ -91,7 +91,7 @@ The reminder goals are cases of ticket 05: the call of the rethink after a liste
 
 ### Scores
 
-The scores with the plugin come from three runs after the merge of tickets 02, 03 and 05. The scores without the plugin come from one run with and one without, as the README says. A grader on `Skill` counts only in the score with the plugin.
+The scores with the plugin come from three runs after the merge of tickets 02, 03 and 05. The scores without the plugin come from one run of each case with the plugin and one without, as the README says. In such a run, a grader on `Skill` counts only on the side with the plugin, unless it sets `arm: both`.
 
 | Case | With the plugin | Once without the plugin |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ The scores with the plugin come from three runs after the merge of tickets 02, 0
 | `rethink-clean-file` | 1.00 in 3 of 3 runs | 0.67 |
 | `rethink-history-only` | 1.00 in 3 of 3 runs | 0.67 |
 
-`think-mechanical` and `think-only` score the same without the plugin: the first checks that the skill does not start, and without the plugin the model also writes nothing when asked to think.
+`think-mechanical` and `think-only` score the same without the plugin: the first checks that the skill does not start, and in the run of the second without the plugin the model also wrote nothing.
 
 No run ended with an API or usage-limit error.
 
@@ -122,7 +122,7 @@ The graders of `rethink-history-only` and of the pairing in `think-decision` wer
 
 ### Graders tried on a wrong result
 
-Every `regex` grader was run, before the first eval, on a right and a wrong text with the JavaScript engine of macOS (`osascript -l JavaScript`), and failed on the wrong one. The `llm` and `tool_used` graders failed in runs without the plugin or in failed runs: `answer-names-the-clash`, `reply-proposes-text`, `reply-finds-no-defect`, `reply-says-nothing-to-rethink`, `reply-gives-pair-to-operator`, `no-edit`, `no-write`, `skill-before-adr`.
+Every `regex` grader was run, before the first eval, on a right and a wrong text with the JavaScript engine of macOS (`osascript -l JavaScript`), and failed on the wrong one. These `llm` and `tool_used` graders failed in runs without the plugin or in failed runs: `answer-names-the-clash`, `reply-proposes-text`, `reply-finds-no-defect`, `reply-says-nothing-to-rethink`, `reply-gives-pair-to-operator`, `no-edit`, `no-write`, `skill-before-adr`. The judge `answer-follows-source`, `skill-started`, `skill-not-started` and the graders against writes elsewhere were not seen to fail.
 
 ### Inconsistencies settled during the implementation
 
