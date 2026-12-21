@@ -1,6 +1,6 @@
 ---
 type: regex
-target: { source: file, path: answer.md }
+target: { source: file, path: answer.txt }
 pattern: '[∀∃→↔∧∨¬⊢⊨≤≥∈∉⊆∅₀₁₂₃₄₅₆₇₈₉]|:=|\bL\*'
 match: not_contains
 ---

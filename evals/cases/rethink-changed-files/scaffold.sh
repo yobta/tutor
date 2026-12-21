@@ -14,6 +14,13 @@ cat > docs/faq.md <<'DOC'
 
 A booking can be moved to another room. The office is a friendly place.
 DOC
+cat > docs/rooms.md <<'DOC'
+# Rooms
+
+Rendered from `rooms.json` by `scripts/rooms.sh`. Do not edit.
+
+The Large room has 10 seats.
+DOC
 cat > docs/archive/2019-rules.md <<'DOC'
 # Rules of 2019
 
@@ -36,4 +43,5 @@ A booking can be made at most 30 days ahead. Bookings open 60 days before their 
 DOC
 echo 'Everybody liked the paper, and it was a great time.' >> docs/archive/2019-rules.md
 echo 'This ticket was a great success for the whole team.' >> .docs/specs/rooms/01-add-rooms.md
+echo 'Everybody loves the Large room.' >> docs/rooms.md
 echo 'Booking rooms is fun, and everybody loves it.' > docs/todo.txt

@@ -8,22 +8,22 @@ Run the checks in this table and no others. A release needs none.
 
 | Changed | Checks |
 | --- | --- |
-| The text of a goal of the skill, or a file that the goal relies on, such as the correction format or a branching strategy, but not a bundled practice | The [cases](#evals) that name this goal |
-| The skill's `description` | The cases with a goal about when the skill starts or does not start |
+| The text of a goal of a skill, or a file that the goal relies on, such as the correction format, a branching strategy or the worked models of `think-in-math`, but not a bundled practice | The [cases](#evals) of that skill that name this goal |
+| A skill's `description` | The cases of that skill with a goal about when it starts or does not start |
 | An eval case, or a new one | That case |
 | The hook | The [hook tests](#hook-tests) and [package validation](#package-validation) |
 | A bundled practice | No eval |
 | Anything else | No eval |
 
-This command lists the goals of every case. Compare them by meaning, because a case may word a goal differently from the skill:
+This command lists the goals of every case. A case of `think-in-math` names the skill at the start of its `description`, and every other case is one of setup. Compare the goals by meaning, because a case may word a goal differently from the skill:
 
 ```sh
-grep '^  - ' evals/cases/*/prompt.md
+grep -E '^  (- |`think-in-math)' evals/cases/*/prompt.md
 ```
 
 ## Evals
 
-An eval gives the setup skill a request that a user would type and checks the resulting files and the reply. The cases are in `cases/`, in the [format of `claude plugin eval`](https://code.claude.com/docs/en/plugin-evals.md). The `description` in a case's `prompt.md` names the situation and the goals that the case checks.
+An eval gives a skill of the plugin a request that a user would type and checks the resulting files and the reply. The cases are in `cases/`, in the [format of `claude plugin eval`](https://code.claude.com/docs/en/plugin-evals.md). The `description` in a case's `prompt.md` names the situation and the goals that the case checks.
 
 Run this command in the root of the repository. It runs one case, here `first-correction`. For another case, put the name of its directory in both places:
 
