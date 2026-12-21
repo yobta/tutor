@@ -69,13 +69,14 @@ const isInside = async ($: EngineInterface, root: string, path: string) => {
 const closestFirst = (a: string, b: string) =>
   a.split('/').length - b.split('/').length || (a < b ? -1 : 1)
 
-/** How many milliseconds a skill waits for its correction. */
+/** How many milliseconds a skill waits for its correction, and a tool call for its reminder. */
 const LIMIT = 5000
 
-/** The outcome of some work, or a fault once the time is up. Claude Code does not limit the calls of a hook. */
-const inTime = <T>($: EngineInterface, work: Promise<T>) => new Promise<T>((resolve, reject) => {
-  const timer = $.clock.after(LIMIT, () =>
-    reject(new Fault('corrections could not be looked up and read within 5 seconds: Git or the disk is too slow')))
+/** The outcome of some work, or the fault `late` once the time is up. Claude Code does not limit the calls of a hook. */
+const inTime = <T>($: EngineInterface, work: Promise<T>,
+  late = 'corrections could not be looked up and read within 5 seconds: Git or the disk is too slow',
+) => new Promise<T>((resolve, reject) => {
+  const timer = $.clock.after(LIMIT, () => reject(new Fault(late)))
   // After the time is up, neither the answer nor an error has an effect.
   work.then(resolve, reject).finally(() => timer.cancel())
 })
@@ -113,10 +114,13 @@ const lookAround = async ($: EngineInterface, cwd: string, root: string) => {
   return { root, configs }
 }
 
-/** The project's root and all its configs, or `undefined` outside the project the session was started in. */
-const findConfigs = async ($: EngineInterface) => {
+/**
+ * The project's root and all its configs, or `undefined` outside the project the session was started in.
+ * The search starts in the session's current directory unless another directory is named.
+ */
+const findConfigs = async ($: EngineInterface, from?: string) => {
   // Git answers with a path relative to the real directory.
-  const cwd = await follow($, await $.session.cwd())
+  const cwd = await follow($, from ?? await $.session.cwd())
   const start = await follow($, await $.session.root())
   const [active, started, listing] = await Promise.all([
     findCheckout($, cwd), findCheckout($, start), askGit($, cwd, SEARCH),
@@ -126,19 +130,19 @@ const findConfigs = async ($: EngineInterface) => {
   return { root: active.root, configs: (listing ?? '').split('\0').filter(Boolean) }
 }
 
-/** The `corrections` setting as it is in the config, whatever its type. */
-const readSetting = async ($: EngineInterface, root: string, config: string): Promise<unknown> => {
+/** A setting as it is in the config, whatever its type. */
+const readSetting = async ($: EngineInterface, root: string, config: string, key: string): Promise<unknown> => {
   const path = (await look($, config))?.realPath
   if (path && await isInside($, root, path)) {
     const content = JSON.parse(await $.fs.read(path))
-    if (content && typeof content === 'object' && !Array.isArray(content)) return content.corrections
+    if (content && typeof content === 'object' && !Array.isArray(content)) return content[key]
   }
   throw new Error('no usable config')
 }
 
 /** The project's root and the path of its config from there, or `undefined` outside the project. */
-const findConfig = async ($: EngineInterface) => {
-  const found = await findConfigs($)
+const findConfig = async ($: EngineInterface, from?: string) => {
+  const found = await findConfigs($, from)
   if (!found) return undefined
   const { root, configs } = found
   for (const config of configs.sort(closestFirst)) {
@@ -157,7 +161,7 @@ const findCorrections = async ($: EngineInterface): Promise<Corrections | undefi
   if (!found) return undefined
   const { root } = found
   const config = `${root}/${found.config}`
-  const setting = await readSetting($, root, config).catch(() => {
+  const setting = await readSetting($, root, config, 'corrections').catch(() => {
     throw new Fault(`config could not be parsed: ${config}`)
   })
   const invalid = new Fault(`the \`corrections\` setting is invalid in ${config}: `
@@ -289,8 +293,88 @@ const restore = async ($: EngineInterface) => {
   }
 }
 
+/** The tools that write the one file they name, with the argument that names it. The matcher below names the same tools. */
+const WRITERS = { Write: 'file_path', Edit: 'file_path', MultiEdit: 'file_path', NotebookEdit: 'notebook_path' } as const
+
+/** The list of the main conversation. A sub-agent's list goes by its ID. */
+const MAIN = ''
+
+/** The files each agent was reminded of since the operator's last prompt. Kept in memory, never on disk. */
+const reminded = new Map<string, Set<string>>()
+
+/** The sessions whose operator was told that a reminder failed. */
+const warned = new Set<string>()
+
+const reminder = (files: string[]) => `You have just written ${files.join(' ')}. Before you end this turn, `
+  + 'call the Skill tool: yobta-tutor:think-in-math with --rethink and these files. '
+  + 'Skip it only if this write was itself the fix from a rethink. The hook started this rethink: '
+  + 'write only the files the command of this turn lets you write, and give the proposed text for the rest.'
+
+/**
+ * The extensions that `lintWithMath` lists in the config for a directory, or `undefined` if the reminder is off there.
+ * Only an array turns it on, and only its strings that start with a dot count.
+ */
+const readExtensions = async ($: EngineInterface, directory: string) => {
+  const found = await findConfig($, directory)
+  if (!found) return undefined
+  const setting = await readSetting($, found.root, `${found.root}/${found.config}`, 'lintWithMath')
+  if (!Array.isArray(setting)) return undefined
+  return setting.filter((item): item is string => typeof item === 'string' && item.startsWith('.'))
+}
+
+/** Whether a file's name ends with one of the extensions, case included. */
+const isListed = (file: string, extensions: string[]) => {
+  const name = file.slice(file.lastIndexOf('/') + 1)
+  return extensions.some(extension => name.endsWith(extension))
+}
+
+/** A file inside the session's current directory by its path from there, any other by its absolute path. */
+const nameOf = (file: string, cwd: string) => file.startsWith(`${cwd}/`) ? file.slice(cwd.length + 1) : file
+
+/** Whether the key was read, and whether the time is up. */
+type State = { on: boolean; late: boolean }
+
+/** The reminder for the files a call of an agent wrote, or `undefined` if none of them needs one. */
+const readReminder = async ($: EngineInterface, agent: string, files: string[], state: State) => {
+  const listed: string[] = []
+  for (const file of files) {
+    // A fault while the config is looked up keeps the reminder off without a line.
+    const extensions = await readExtensions($, file.slice(0, file.lastIndexOf('/')) || '/').catch(() => undefined)
+    if (extensions) state.on = true
+    if (extensions && isListed(file, extensions)) listed.push(file)
+  }
+  if (!listed.length) return undefined
+  const cwd = await $.session.cwd()
+  // After the time is up, no file counts as reminded.
+  if (state.late) return undefined
+  const list = reminded.get(agent) ?? new Set<string>()
+  reminded.set(agent, list)
+  // Checked only now, so that two calls at the same time do not both name a file.
+  const fresh = listed.filter(file => !list.has(file))
+  for (const file of fresh) list.add(file)
+  return fresh.length ? reminder(fresh.map(file => nameOf(file, cwd))) : undefined
+}
+
+/** The reminder within the time limit. Once the key is read, a fault shows the operator one line per session. */
+const remindOrWarn = async ($: EngineInterface, agent: string, files: string[]) => {
+  const state: State = { on: false, late: false }
+  const late = 'no reminder to rethink a written file: Git or the disk did not answer within 5 seconds'
+  return inTime($, readReminder($, agent, files, state), late).catch(async error => {
+    state.late = true
+    if (!state.on) return undefined
+    const session = await $.session.id().catch(() => '')
+    if (!warned.has(session)) {
+      warned.add(session)
+      $.ui.log(error instanceof Fault ? error.message : 'no reminder to rethink a written file: the hook could not run')
+    }
+    return undefined
+  })
+}
+
 export const register: Register = on => {
   on('prompt.submit', async ($, e, next) => {
+    // Only the operator's own prompt starts a new list. A task notification or a plugin's prompt does not.
+    if (OPERATOR.includes(e.origin.kind)) reminded.delete(MAIN)
     const skill = e.command?.name
     if (skill === undefined || !SKILL.test(skill)) return next(e)
     const text = await readOrWarn($, skill)
@@ -311,6 +395,16 @@ export const register: Register = on => {
     if (answer.deny !== undefined || answer.isError || !SKILL.test(e.skill)) return answer
     const text = await readOrWarn($, e.skill)
     if (!e.agentId) changeList($, skills => add(skills, e.skill), text)
+    return text ? { ...answer, context: [...(answer.context ?? []), text] } : answer
+  })
+
+  on('tool.call', { tool: /^(Write|Edit|MultiEdit|NotebookEdit)$/ }, async ($, e, next) => {
+    // The tool runs first, so that the reminder never costs the call.
+    const answer = await next(e)
+    if (answer.deny !== undefined || answer.isError) return answer
+    const file = (e as Record<string, unknown>)[WRITERS[e.tool as keyof typeof WRITERS]]
+    if (typeof file !== 'string' || !file.startsWith('/')) return answer
+    const text = await remindOrWarn($, e.agentId ?? MAIN, [file])
     return text ? { ...answer, context: [...(answer.context ?? []), text] } : answer
   })
 
