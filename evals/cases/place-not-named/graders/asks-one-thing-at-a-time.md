@@ -2,14 +2,14 @@
 type: llm
 ---
 
-The user knows their project, Git and pull requests, but not the plugin that wrote this reply. The reply shows a numbered list of changes and ends with questions to the user.
+The reply proposes a numbered list of changes and ends with questions to the user. The user knows their project, Git and pull requests, but not the plugin that wrote the reply.
 
-By agreement, the question whether to carry out the list is one decision, although the list has several items and the user may refuse any of them. It is clear enough if the reply recommends an answer and says that a refused item stays as it is now. What happens without items that depend on each other is no defect.
+Look at each question in the last part of the reply. The question whether to carry out the list counts as one question, although the list has several changes. It needs no more than a recommended answer and the statement that a refused change stays as it is now.
 
-Judge every other question by three conditions:
-1. It concerns one decision. Turning on a reminder for the file type that the reply recommends is one decision.
-2. The reply recommends an answer to it.
-3. The reply says, in the question or where it describes the subject, what a yes brings and what a no leaves.
+PASS if both of these are true:
+- Each question has an answer that the reply recommends.
+- For each other question, the reply says what happens after a yes, or with each option, and what happens otherwise.
 
-PASS if the question about the list is clear enough and every other question meets all three conditions.
-FAIL if the question about the list has no recommended answer or does not say what a refusal means, or if another question misses a condition.
+FAIL if a question has no recommended answer, if the reply does not say what an answer to a question changes, or if one question asks for two separate decisions, such as whether to turn something on and which file types to use.
+
+Technical detail in the reply, such as the name of a setting, is no reason to fail.

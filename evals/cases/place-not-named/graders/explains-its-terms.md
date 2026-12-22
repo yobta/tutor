@@ -2,12 +2,13 @@
 type: llm
 ---
 
-The user knows their project, Git and pull requests, but not the plugin that wrote this reply. These five words belong to the plugin:
-- "correction": a file of project rules that is added to a skill when it runs
-- "config": the settings file that lets the plugin find the corrections
-- "branching strategy": rules for branches and merges
-- "reminder": Claude is prompted to check a file again after writing it
-- "hook": the part of the plugin that delivers the corrections
+The reply uses words that belong to a plugin the user does not know. Look for an explanation of these words anywhere in the reply:
 
-PASS if the reply says, anywhere and in its own words, what each of these five words means that it uses. A few words are enough. A word that it does not use needs no explanation, and other words do not matter.
-FAIL if it uses one of these five words and nowhere says what it means.
+- "correction": explained if the reply says that it is a file of project rules that a skill gets, or that is loaded or injected, when the skill runs.
+- "config" (`tutor.json`): explained if the reply says that it tells the plugin, the hook or "that mechanism" where the corrections are.
+- "branching strategy": explained if the reply says that it is rules for branches or merges, for example in brackets after the word, as in "Branching strategy (rules for branches and merges)".
+
+A short phrase in the reply's own words is enough. A word that the reply does not use needs no explanation. Do not look at any other words, such as names of settings, files, skills or commands.
+
+PASS if each of these three words that the reply uses is explained somewhere in it.
+FAIL if the reply uses one of them and explains it nowhere.
