@@ -21,7 +21,7 @@ Say what a skill should do differently:
 /yobta-tutor:setup-tutor-yobta When breaking a spec into tickets, don't ask me to approve their sizes
 ```
 
-Commit the files it writes. Run it again to change them.
+It asks before it commits the files it wrote, and it never pushes. Run it again to change them.
 
 To have Claude build a formal model of a problem before it answers:
 
