@@ -7,7 +7,7 @@ description: |
 plugins: ["../../../plugins/yobta-tutor"]
 max_turns: 40
 timeout_seconds: 600
-allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 disallowed_tools: [Agent]
 ---
 

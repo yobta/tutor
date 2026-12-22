@@ -14,7 +14,7 @@
 
 - [x] **AC-CHANGED:** The table of `evals/README.md` leads from a change of the text of a goal of `think-in-math` to the cases that name it, and from a change of its `description` to the cases about when it starts.
 - [x] Every goal in the final text of `think-in-math`, apart from the reminder goals of ticket 05, is named in at least one case. The ticket lists each goal with its case. It also lists the steps that are not goals and have no case.
-- [ ] Each case passes in 3 of 3 runs on `claude-opus-5-5`. Open: `rethink-outside-git` met its goal in 0 of 3 runs. Runs that ended with an API or usage-limit error were repeated and are listed.
+- [ ] Each case passes in 3 of 3 runs on `claude-opus-5-5`. Open: `rethink-outside-git` met its goal in 0 of 3 runs, because `claude plugin eval` runs every case inside a Git repository. Runs that ended with an API or usage-limit error were repeated and are listed.
 - [x] Each case was run once without the plugin. The report names the cases with equal scores.
 
 ## Conditions and limits
@@ -109,7 +109,7 @@ The scores with the plugin come from three runs of each case, one case at a time
 | `rethink-clean-file` | 1.00 in 3 of 3 runs | 0.67 |
 | `rethink-history-only` | 1.00 in 3 of 3 runs | 0.67 |
 | `rethink-reminder-allowed` | 1.00 in 3 of 3 runs | 0.60 |
-| `rethink-outside-git` | 0.50 in each of 3 runs: no run met the goal | 0.67, with the plugin 0.33 |
+| `rethink-outside-git` | 0.40 in each of 3 runs with `Bash`: no run met the goal | 0.67, with the plugin 0.33, before `Bash` |
 
 `think-mechanical` and `think-only` score the same without the plugin: the first checks that the skill does not start, and in the run of the second without the plugin the model also wrote nothing.
 
@@ -126,12 +126,13 @@ The review of the implementation found two judges that graded files, and two goa
 - `think-inconsistent` and `think-source-of-truth` now have the answer at the end of the reply, and each passed in 3 of 3 runs. In the first three runs of `think-source-of-truth`, one reply wrote the transitions of the source with `→` in a sentence before the answer, and the symbol check then read the whole reply. It now reads the last paragraph, which holds the answer, as `answer.md` did before. A later set of three runs ended with a timeout after 600 seconds and no turn, and was repeated.
 - `rethink-reminder-allowed` passed in 3 of 3 runs, together with the four other `rethink-reminder-` cases, which ran again because the hook changed.
 - `rethink-outside-git` failed. In every run the model took the project for an untracked Git repository, rethought all four Markdown files and rewrote `docs/notes.md`. The case gets no shell, and the session shows no Git status outside a repository, so nothing told the model that the project is no repository. One repair of step 1 of `RETHINK.md`, telling the model to look for a repository first, changed nothing: again 0 of 3 runs met the goal. The repair was reverted, and the goal stays open for the operator. Without the plugin the model rewrote no file.
+- `rethink-outside-git` then got `Bash`, because a real session checks for Git with its shell. The skill text stayed as it is. A rule check that `docs/notes.md` keeps its text was added, so that a write through the shell also fails the case. Again 0 of 3 runs met the goal, at 0.40 each. The kept sandbox of a run showed why: `claude plugin eval` puts a Git repository, with the user `Plugin Eval`, in the home directory that holds the case's working directory. Every case therefore runs inside Git, where all files of the project are untracked, and one reply said so from the Git status the session showed. The rethink of all four files is then what `RETHINK.md` asks for. No case of this harness can stage a project outside Git, so the goal has no passing case, and its run without the plugin was not repeated.
 
 ### Graders tried on a wrong result
 
 Every `regex` grader was run, before its first eval, on a right and a wrong text with the JavaScript engine of macOS (`osascript -l JavaScript`), and failed on the wrong one. These `llm` and `tool_used` graders failed in runs without the plugin or in failed runs: `answer-names-the-clash`, `reply-proposes-text`, `reply-finds-no-defect`, `reply-says-nothing-to-rethink`, `reply-gives-pair-to-operator`, `no-edit`, `no-write`, `skill-before-adr`. The judge `answer-follows-source`, `skill-started`, `skill-not-started` and the graders against writes elsewhere were not seen to fail.
 
-After the review, each changed or new grader of `think-inconsistent`, `think-source-of-truth`, `rethink-reminder-allowed` and `rethink-outside-git` ran once on a forced wrong result: a temporary case of its own scaffold, whose request made the model write and edit the wrong file and reply with a wrong answer. Every one of them failed there. The graders on `Skill` failed there only because that case allowed no `Skill`. `rethink-called` also failed in the run without the plugin, and so did the judge of `rethink-reminder-allowed`. The rule check on `docs/how-to-book.md` and the symbol check on the last paragraph were also tried on right and wrong texts with `osascript -l JavaScript`.
+After the review, each changed or new grader of `think-inconsistent`, `think-source-of-truth`, `rethink-reminder-allowed` and `rethink-outside-git` ran once on a forced wrong result: a temporary case of its own scaffold, whose request made the model write and edit the wrong file and reply with a wrong answer. Every one of them failed there. The graders on `Skill` failed there only because that case allowed no `Skill`. `rethink-called` also failed in the run without the plugin, and so did the judge of `rethink-reminder-allowed`. The rule check on `docs/how-to-book.md` and the symbol check on the last paragraph were also tried on right and wrong texts with `osascript -l JavaScript`. The later rule check `notes-unchanged` of `rethink-outside-git` failed on a wrong text there and in each of the three runs with `Bash`, whose model rewrote the file.
 
 ### Inconsistencies settled during the implementation
 
