@@ -44,6 +44,7 @@ claude plugin eval . --eval-dir evals/cases --case first-correction \
 - **A new case** is also run once without the plugin, to see whether the skill adds anything: use `--runs 1` and leave out `--ablation none`. Equal scores are worth a note and are no failure. This does not apply to a case with a recorded conversation, because the recording already contains the work of the plugin.
 - **While you work on a case**, `--runs 1` is enough. `--keep-temp` keeps the transcript and the files of the run.
 - **Outside Git:** every run works in a directory inside a Git repository that `claude plugin eval` keeps in a parent directory. A case that needs a project outside Git writes a `.git` file with the line `gitdir: /nonexistent-plugin-eval-repo` in its scaffold, as `rethink-outside-git` does. Git then answers "not a git repository" there. Claude Code still tells the session that the directory is a repository, so if the session has no shell to ask Git, the project's `AGENTS.md` must say that it does not use Git, as in `outside-git`.
+- **`.claude/`:** Claude Code refuses every write to this directory of the project in an eval, and no allowed tool changes that. A case can check what setup says about it, and only a trial in a disposable project can check the change itself.
 - **Trust:** `claude plugin eval` runs the plugin and the scaffold scripts as you. In a checkout that Claude Code does not trust yet, it asks first. Without a terminal it refuses instead.
 
 ### Parts
@@ -57,6 +58,7 @@ claude plugin eval . --eval-dir evals/cases --case first-correction \
 | `cases/<case>/history.jsonl` | The recorded conversation: the first message and the answer to it |
 | `record.py` | Makes the recorded conversation of a case |
 | `project.sh` | The small project that every case starts from |
+| `project-with-hook.sh` | The same project with a hook of its own that gives rules to skills, for the cases about a duplicate mechanism. The hook and `npm run check` also work in a real session, if `node` runs there |
 | `plugins/mattpocock-skills/` | Stand-in for the vendor plugin of the same name, so that no case depends on an installed one |
 
 The stand-in is outside `cases/`, because `claude plugin eval` accepts a plugin inside its eval directory only in the directory of a single case.
