@@ -69,26 +69,31 @@ const isInside = async ($: EngineInterface, root: string, path: string) => {
 const closestFirst = (a: string, b: string) =>
   a.split('/').length - b.split('/').length || (a < b ? -1 : 1)
 
-/** How many milliseconds a skill waits for its correction. */
+/** How many milliseconds a skill waits for its correction, and a tool call for its reminder. */
 const LIMIT = 5000
 
-/** The outcome of some work, or a fault once the time is up. Claude Code does not limit the calls of a hook. */
-const inTime = <T>($: EngineInterface, work: Promise<T>) => new Promise<T>((resolve, reject) => {
-  const timer = $.clock.after(LIMIT, () =>
-    reject(new Fault('corrections could not be looked up and read within 5 seconds: Git or the disk is too slow')))
+/** The outcome of some work, or the fault `late` once `ms` are up. Claude Code does not limit the calls of a hook. */
+const inTime = <T>($: EngineInterface, work: Promise<T>,
+  late = 'corrections could not be looked up and read within 5 seconds: Git or the disk is too slow',
+  ms = LIMIT,
+) => new Promise<T>((resolve, reject) => {
+  const timer = $.clock.after(ms, () => reject(new Fault(late)))
   // After the time is up, neither the answer nor an error has an effect.
   work.then(resolve, reject).finally(() => timer.cancel())
 })
 
-/** What Git prints, or `undefined` if the program is missing or the directory belongs to no repository. */
-const askGit = async ($: EngineInterface, cwd: string, command: string[]) => {
+/**
+ * What Git prints, or `undefined` if the program is missing or the directory belongs to no repository.
+ * A fault names the problem first.
+ */
+const askGit = async ($: EngineInterface, cwd: string, command: string[], problem = 'config could not be looked up') => {
   const answer = await $.process.run(command, { cwd, timeoutMs: LIMIT, env: { LC_ALL: 'C' } }).catch(error => {
     if (codeOf(error) === 'ENOENT') return undefined
-    throw new Fault(`config could not be looked up: git could not be run or took longer than 5 seconds in ${cwd}`)
+    throw new Fault(`${problem}: git could not be run or took longer than 5 seconds in ${cwd}`)
   })
   if (!answer || answer.stderr.startsWith('fatal: not a git repository (or any')) return undefined
   if (answer.exitCode === 0) return answer.stdout
-  throw new Fault(`config could not be looked up: git failed with exit code ${answer.exitCode} in ${cwd}`)
+  throw new Fault(`${problem}: git failed with exit code ${answer.exitCode} in ${cwd}`)
 }
 
 /** The root of the checkout around a directory and the repository it shares with its other worktrees. */
@@ -113,10 +118,13 @@ const lookAround = async ($: EngineInterface, cwd: string, root: string) => {
   return { root, configs }
 }
 
-/** The project's root and all its configs, or `undefined` outside the project the session was started in. */
-const findConfigs = async ($: EngineInterface) => {
+/**
+ * The project's root and all its configs, or `undefined` outside the project the session was started in.
+ * The search starts in the session's current directory unless another directory is named.
+ */
+const findConfigs = async ($: EngineInterface, from?: string) => {
   // Git answers with a path relative to the real directory.
-  const cwd = await follow($, await $.session.cwd())
+  const cwd = await follow($, from ?? await $.session.cwd())
   const start = await follow($, await $.session.root())
   const [active, started, listing] = await Promise.all([
     findCheckout($, cwd), findCheckout($, start), askGit($, cwd, SEARCH),
@@ -126,19 +134,19 @@ const findConfigs = async ($: EngineInterface) => {
   return { root: active.root, configs: (listing ?? '').split('\0').filter(Boolean) }
 }
 
-/** The `corrections` setting as it is in the config, whatever its type. */
-const readSetting = async ($: EngineInterface, root: string, config: string): Promise<unknown> => {
+/** A setting as it is in the config, whatever its type. */
+const readSetting = async ($: EngineInterface, root: string, config: string, key: string): Promise<unknown> => {
   const path = (await look($, config))?.realPath
   if (path && await isInside($, root, path)) {
     const content = JSON.parse(await $.fs.read(path))
-    if (content && typeof content === 'object' && !Array.isArray(content)) return content.corrections
+    if (content && typeof content === 'object' && !Array.isArray(content)) return content[key]
   }
   throw new Error('no usable config')
 }
 
 /** The project's root and the path of its config from there, or `undefined` outside the project. */
-const findConfig = async ($: EngineInterface) => {
-  const found = await findConfigs($)
+const findConfig = async ($: EngineInterface, from?: string) => {
+  const found = await findConfigs($, from)
   if (!found) return undefined
   const { root, configs } = found
   for (const config of configs.sort(closestFirst)) {
@@ -157,7 +165,7 @@ const findCorrections = async ($: EngineInterface): Promise<Corrections | undefi
   if (!found) return undefined
   const { root } = found
   const config = `${root}/${found.config}`
-  const setting = await readSetting($, root, config).catch(() => {
+  const setting = await readSetting($, root, config, 'corrections').catch(() => {
     throw new Fault(`config could not be parsed: ${config}`)
   })
   const invalid = new Fault(`the \`corrections\` setting is invalid in ${config}: `
@@ -202,9 +210,14 @@ const readCorrection = async ($: EngineInterface, { root, directory }: Correctio
   }
 }
 
-/** Show the operator one line. Claude Code puts the name of the plugin in front, and the model does not get it. */
-const warn = ($: EngineInterface, error: unknown) => {
-  const line = error instanceof Fault ? error.message : 'the hook could not run, so no project corrections were applied'
+/**
+ * Show the operator one line: a fault's message, or `otherwise` for any other error.
+ * Claude Code puts the name of the plugin in front, and the model does not get it.
+ */
+const warn = ($: EngineInterface, error: unknown,
+  otherwise = 'the hook could not run, so no project corrections were applied',
+) => {
+  const line = error instanceof Fault ? error.message : otherwise
   $.ui.log(line.replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '?'))
 }
 
@@ -235,12 +248,12 @@ const writeList = async ($: EngineInterface, session: string, skills: string[]) 
 
 type Change = (skills: string[]) => string[] | Promise<string[]>
 
-/** The changes of the list so far. One starts when the one before is done, so that no two overwrite each other. */
-let changes = Promise.resolve()
+/** The pending changes of the list of used skills. One starts when the one before is done, so that no two overwrite each other. */
+let listChanges = Promise.resolve()
 
 /** Change the list of this session in the background, because a skill must not wait for the disk. */
 const changeList = ($: EngineInterface, change: Change, text?: string) => {
-  changes = changes.then(async () => {
+  listChanges = listChanges.then(async () => {
     const session = await $.session.id()
     const skills = await readList($, session)
     const changed = await change(skills)
@@ -259,7 +272,7 @@ const isBuiltIn = async ($: EngineInterface, name: string) =>
 
 /** Collect the corrections of the listed skills, two equal ones once, and the faults of those that cannot be read. */
 const readListed = async ($: EngineInterface, texts: Set<string>, failures: Unreadable[]) => {
-  await changes
+  await listChanges
   const skills = await readList($, await $.session.id()).catch(() => {
     throw new Fault('the corrections could not be restored after compaction: the list of used skills could not be read')
   })
@@ -289,8 +302,176 @@ const restore = async ($: EngineInterface) => {
   }
 }
 
+/** The tools that write the one file they name, with the argument that names it. The hook's matcher and tests use it. */
+export const WRITERS = { Write: 'file_path', Edit: 'file_path', MultiEdit: 'file_path', NotebookEdit: 'notebook_path' } as const
+
+/** The list of the main conversation. A sub-agent's list goes by its ID. */
+const MAIN = ''
+
+/** The real paths of the files each agent was reminded of since the operator's last prompt. Kept in memory, never on disk. */
+const reminded = new Map<string, Set<string>>()
+
+/** The sessions whose operator was told that a reminder failed. */
+const warned = new Set<string>()
+
+const reminder = (files: string[]) => `You have just written ${files.join(' ')}. Before you end this turn, `
+  + 'call the Skill tool: yobta-tutor:think-in-math with --rethink and these files. '
+  + 'Skip it only if this write was itself the fix from a rethink. The hook started this rethink: '
+  + 'write only the files the command of this turn lets you write, and give the proposed text for the rest.'
+
+/**
+ * The root of the checkout around a directory and the extensions that `lintWithMath` lists in its config,
+ * or `undefined` if the reminder is off there. Only an array turns it on, and only its strings that start with a dot count.
+ */
+const readExtensions = async ($: EngineInterface, directory: string) => {
+  const found = await findConfig($, directory)
+  if (!found) return undefined
+  const setting = await readSetting($, found.root, `${found.root}/${found.config}`, 'lintWithMath')
+  if (!Array.isArray(setting)) return undefined
+  const extensions = setting.filter((item): item is string => typeof item === 'string' && item.startsWith('.'))
+  return { root: found.root, extensions }
+}
+
+/** Whether a file's name ends with one of the extensions, case included. */
+const isListed = (file: string, extensions: string[]) => {
+  const name = file.slice(file.lastIndexOf('/') + 1)
+  return extensions.some(extension => name.endsWith(extension))
+}
+
+/**
+ * A file inside the session's current directory by its path from there, any other by its absolute path.
+ * The directory counts by its own spelling and by its real path, which Git answers with.
+ */
+const nameOf = (file: string, cwds: string[]) => {
+  const cwd = cwds.find(place => file.startsWith(`${place}/`))
+  return cwd ? file.slice(cwd.length + 1) : file
+}
+
+/** Whether the key was read, whether the time is up, and a fault that left the outcome of the work usable. */
+type State = { on: boolean; late: boolean; fault?: { error: unknown } }
+
+/** The files whose own config lists their extension. A fault while a config is looked up keeps it off without a line. */
+const keepListed = async ($: EngineInterface, files: string[], state: State) => {
+  const listed: string[] = []
+  for (const file of files) {
+    const found = await readExtensions($, file.slice(0, file.lastIndexOf('/')) || '/').catch(() => undefined)
+    if (found) state.on = true
+    if (found && isListed(file, found.extensions)) listed.push(file)
+  }
+  return listed
+}
+
+/** The reminder for the listed files a call of an agent wrote, or `undefined` if none of them needs one. */
+const readReminder = async ($: EngineInterface, agent: string, listed: string[], state: State) => {
+  if (!listed.length) return undefined
+  const cwd = await $.session.cwd()
+  const cwds = [cwd, await follow($, cwd).catch(() => cwd)]
+  // A file counts once, whether its path goes through a symlink or is Git's real one.
+  const real = new Map(await Promise.all(listed.map(async file => [file, await follow($, file).catch(() => file)] as const)))
+  // After the time is up, no file counts as reminded.
+  if (state.late) return undefined
+  const list = reminded.get(agent) ?? new Set<string>()
+  reminded.set(agent, list)
+  // Checked only now, so that two calls at the same time do not both name a file.
+  const fresh: string[] = []
+  for (const file of listed) {
+    const path = real.get(file) ?? file
+    if (!list.has(path)) fresh.push(file)
+    list.add(path)
+  }
+  return fresh.length ? reminder(fresh.map(file => nameOf(file, cwds))) : undefined
+}
+
+/** The beginning of every line about a reminder that could not be given. */
+const MISSED = 'no reminder to rethink a written file'
+
+/** What some work for a reminder gave, `undefined` after a fault, and the fault to show if the key was read. */
+type Attempt<T> = { value: T | undefined; fault?: { error: unknown } }
+
+/** Some work for a reminder within `ms`. A fault is returned, not shown. */
+const attempt = async <T>($: EngineInterface, work: (state: State) => Promise<T>, on = false, ms = LIMIT,
+): Promise<Attempt<T>> => {
+  const state: State = { on, late: false }
+  const late = `${MISSED}: Git or the disk did not answer within 5 seconds`
+  return inTime($, work(state), late, ms).then(value => ({ value, fault: state.on ? state.fault : undefined }), error => {
+    state.late = true
+    return { value: undefined, fault: state.on ? { error } : undefined }
+  })
+}
+
+/** Show the operator the line of a fault, once per session. */
+const report = async ($: EngineInterface, fault: Attempt<unknown>['fault']) => {
+  if (!fault) return
+  const session = await $.session.id().catch(() => '')
+  if (warned.has(session)) return
+  warned.add(session)
+  warn($, fault.error, `${MISSED}: the hook could not run`)
+}
+
+/** Some work for a reminder within `ms`, or `undefined` after a fault, which is shown at once. */
+const guard = async <T>($: EngineInterface, work: (state: State) => Promise<T>, on = false, ms = LIMIT) => {
+  const { value, fault } = await attempt($, work, on, ms)
+  await report($, fault)
+  return value
+}
+
+/** The reminder for the files a call of an agent wrote, within the time limit. */
+const remindOrWarn = ($: EngineInterface, agent: string, files: string[]) =>
+  guard($, async state => readReminder($, agent, await keepListed($, files, state), state))
+
+/** The command that names each changed and each untracked file of a checkout, also inside an untracked directory. */
+const STATUS = ['git', 'status', '--porcelain', '-z', '--untracked-files=all']
+
+/** The files with a listed extension that Git names in a checkout, each with its status and modification time, or its status alone if it cannot be read. */
+type Changes = Map<string, string>
+
+/** What Git names in a checkout, or `undefined` without Git. */
+const readChanges = async ($: EngineInterface, root: string, extensions: string[], state: State,
+): Promise<Changes | undefined> => {
+  const answer = await askGit($, root, STATUS, MISSED)
+  if (answer === undefined) return undefined
+  const changes: Changes = new Map()
+  const entries = answer.split('\0')
+  for (let at = 0; at < entries.length; at++) {
+    const entry = entries[at] ?? ''
+    if (entry.length < 4) continue
+    // A rename or a copy names its source in the next entry.
+    if (/[RC]/.test(entry.slice(0, 2))) at++
+    const file = `${root}/${entry.slice(3)}`
+    if (!isListed(file, extensions)) continue
+    const status = entry.slice(0, 2)
+    // A file that cannot be read counts by its status alone, so that it does not hide the others.
+    const known = await look($, file).then(stat => stat && `${status} ${stat.mtimeMs}`, error => {
+      state.fault ??= { error: new Fault(`${MISSED}: a changed file could not be read in ${root} (${reasonOf(error)})`) }
+      return status
+    })
+    // A file that is gone was not written.
+    changes.set(file, known ?? '')
+  }
+  return changes
+}
+
+/** Whether a file changed between two looks. Without a modification time on either side, only its status counts. */
+const differs = (before: string | undefined, after: string) =>
+  !before || (before.length > 2 && after.length > 2 ? before !== after : before.slice(0, 2) !== after.slice(0, 2))
+
+/** The files that a call wrote, by name: new in the list, or with another state or modification time than before. */
+const compare = (before: Changes, after: Changes) =>
+  [...after].filter(([file, state]) => state && differs(before.get(file), state)).map(([file]) => file).sort()
+
+/** What the active checkout's changes are before a `Bash` call, or `undefined` if the reminder is off there. */
+const lookBefore = ($: EngineInterface) => attempt($, async state => {
+  const found = await readExtensions($, await $.session.cwd()).catch(() => undefined)
+  // Projects without the key pay nothing more.
+  if (!found?.extensions.length) return undefined
+  state.on = true
+  const changes = await readChanges($, found.root, found.extensions, state)
+  return changes && { ...found, changes }
+})
 export const register: Register = on => {
   on('prompt.submit', async ($, e, next) => {
+    // Only the operator's own prompt starts a new list. A task notification or a plugin's prompt does not.
+    if (OPERATOR.includes(e.origin.kind)) reminded.delete(MAIN)
     const skill = e.command?.name
     if (skill === undefined || !SKILL.test(skill)) return next(e)
     const text = await readOrWarn($, skill)
@@ -311,6 +492,35 @@ export const register: Register = on => {
     if (answer.deny !== undefined || answer.isError || !SKILL.test(e.skill)) return answer
     const text = await readOrWarn($, e.skill)
     if (!e.agentId) changeList($, skills => add(skills, e.skill), text)
+    return text ? { ...answer, context: [...(answer.context ?? []), text] } : answer
+  })
+
+  on('tool.call', { tool: new RegExp(`^(${Object.keys(WRITERS).join('|')})$`) }, async ($, e, next) => {
+    // The tool runs first, so that the reminder never costs the call.
+    const answer = await next(e)
+    if (answer.deny !== undefined || answer.isError) return answer
+    const file = (e as Record<string, unknown>)[WRITERS[e.tool as keyof typeof WRITERS]]
+    if (typeof file !== 'string' || !file.startsWith('/')) return answer
+    const text = await remindOrWarn($, e.agentId ?? MAIN, [file])
+    return text ? { ...answer, context: [...(answer.context ?? []), text] } : answer
+  })
+
+  on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+    // Both looks share one limit, and the command's own time does not count. Without a clock, each gets the whole limit.
+    const started = await $.clock.now().catch(() => NaN)
+    // A first look that runs out of time lets the command run without it.
+    const { value: before, fault } = await lookBefore($)
+    const left = LIMIT - (await $.clock.now().catch(() => NaN) - started)
+    const answer = await next(e)
+    // A command counts whether or not it ended with an error. A denied call gets nothing, not even the line.
+    if (answer.deny !== undefined) return answer
+    await report($, fault)
+    if (!before) return answer
+    const { root, extensions, changes } = before
+    const text = await guard($, async state => {
+      const after = await readChanges($, root, extensions, state)
+      return readReminder($, e.agentId ?? MAIN, after ? compare(changes, after) : [], state)
+    }, true, Number.isNaN(left) ? LIMIT : Math.max(0, left))
     return text ? { ...answer, context: [...(answer.context ?? []), text] } : answer
   })
 

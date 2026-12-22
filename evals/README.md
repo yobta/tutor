@@ -8,14 +8,15 @@ Run the checks in this table and no others. A release needs none.
 
 | Changed | Checks |
 | --- | --- |
-| The text of a goal of the skill, or a file that the goal relies on, such as the correction format or a branching strategy, but not a bundled practice | The [cases](#evals) that name this goal |
-| The skill's `description` | The cases with a goal about when the skill starts or does not start |
+| The text of a goal of a skill, or a file that the goal relies on, such as the correction format, a branching strategy or the worked models of `think-in-math`, but not a bundled practice | The [cases](#evals) of that skill that name this goal |
+| A skill's `description` | The cases of that skill with a goal about when it starts or does not start |
 | An eval case, or a new one | That case |
-| The hook | The [hook tests](#hook-tests) and [package validation](#package-validation) |
+| The reminder in the hook: which calls it watches, which files it names, or its text | The [hook tests](#hook-tests), [package validation](#package-validation) and the cases whose name starts with `rethink-reminder-` |
+| Any other part of the hook | The [hook tests](#hook-tests) and [package validation](#package-validation) |
 | A bundled practice | No eval |
 | Anything else | No eval |
 
-This command lists the goals of every case. Compare them by meaning, because a case may word a goal differently from the skill:
+This command lists the goals of every case. A case whose name starts with `think-` or `rethink-` belongs to `think-in-math`, and every other case belongs to setup. Compare the goals by meaning, because a case may word a goal differently from the skill:
 
 ```sh
 grep '^  - ' evals/cases/*/prompt.md
@@ -23,7 +24,7 @@ grep '^  - ' evals/cases/*/prompt.md
 
 ## Evals
 
-An eval gives the setup skill a request that a user would type and checks the resulting files and the reply. The cases are in `cases/`, in the [format of `claude plugin eval`](https://code.claude.com/docs/en/plugin-evals.md). The `description` in a case's `prompt.md` names the situation and the goals that the case checks.
+An eval gives a skill of the plugin a request that a user would type and checks the resulting files and the reply. The cases are in `cases/`, in the [format of `claude plugin eval`](https://code.claude.com/docs/en/plugin-evals.md). The `description` in a case's `prompt.md` names the situation and the goals that the case checks.
 
 Run this command in the root of the repository. It runs one case, here `first-correction`. For another case, put the name of its directory in both places:
 
@@ -40,6 +41,7 @@ claude plugin eval . --eval-dir evals/cases --case first-correction \
 - **A run that ended with an API or usage-limit error** says nothing about the skill. Run the case again. The error is in the output and in `cases[].arms.with[].error` of `aggregate-result.json`.
 - **A new case** is also run once without the plugin, to see whether the skill adds anything: use `--runs 1` and leave out `--ablation none`. Equal scores are worth a note and are no failure.
 - **While you work on a case**, `--runs 1` is enough. `--keep-temp` keeps the transcript and the files of the run.
+- **Outside Git:** every run works in a directory inside a Git repository that `claude plugin eval` keeps in a parent directory. A case that needs a project outside Git writes a `.git` file with the line `gitdir: /nonexistent-plugin-eval-repo` in its scaffold, as `rethink-outside-git` does. Git then answers "not a git repository" there.
 - **Trust:** `claude plugin eval` runs the plugin and the scaffold scripts as you. In a checkout that Claude Code does not trust yet, it asks first. Without a terminal it refuses instead.
 
 ### Parts
@@ -68,7 +70,7 @@ sh tests/hooks.sh
 
 The script copies the plugin and `tests/` into a temporary directory, runs `claude plugin test` there and deletes the copy. It starts no session and takes about a second. The tests stay outside the plugin, because clients receive everything in its directory.
 
-`tests/project.ts` stands in for Claude Code, Git and the disk. A test describes a project by its files, then types a command, calls a skill or compacts the conversation, and checks what the model and the operator see. The stand-in answers the search command without running Git, so after a change of that command, try it on real directories too.
+`tests/project.ts` stands in for Claude Code, Git and the disk. A test describes a project by its files and its Git state. It then types a command, calls a skill, writes a file with `Write`, `Edit`, `MultiEdit` or `NotebookEdit`, runs a `Bash` command or compacts the conversation, and checks what the model and the operator see. The stand-in answers the search command and the listing command `git status` without running Git, so after a change of either command, try it on real directories too.
 
 ## Package validation
 

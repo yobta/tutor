@@ -10,7 +10,6 @@ The agent merges finished work into `main`. Only the operator pushes.
 - A ticket's branch shows that the ticket is taken. Create it before any work on the ticket, and take over an existing one only if it is abandoned.
 - Give each sub-agent that changes files its own worktree and branch, named as in the table.
 - Keep worktrees in `.claude/worktrees/`, which Git ignores.
-- After writing Markdown in a worktree, call `think-in-math` with `--rethink` and the files. Its reminder does not look inside worktrees.
 
 ## Branches
 
