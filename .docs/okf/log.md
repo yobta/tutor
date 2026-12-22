@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-22
+* **Update**: Regenerated the concepts on the [injection hook](runtime/injection-hook.md), the [project config](runtime/project-config.md), the [setup skill](setup/setup-skill.md), the [plugin package](packaging/tutor-plugin.md) and the [checks](playbooks/run-checks.md) for the key `lintWithMath`, the second public skill and its evals.
+
 ## 2026-12-14
 * **Update**: Regenerated the concepts on the [injection hook](runtime/injection-hook.md), the [project config](runtime/project-config.md), the [session records](runtime/session-records.md) and the [checks](playbooks/run-checks.md), because the hook became a mod, the config moved to `.yobta/tutor.json` and evals replaced the Python tests.
 
