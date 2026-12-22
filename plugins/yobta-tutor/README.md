@@ -56,7 +56,7 @@ Setup starts with the config.
 | `.yobta/tutor.json` | What setup does |
 | --- | --- |
 | Missing | Creates it at the place you name, or in a `.yobta` directory the project already has. Otherwise it proposes places, recommends one and writes nothing until you choose. Corrections go into `tutor/` next to it. |
-| Usable | Keeps the file as it is and uses its directory for corrections. Only `lintWithMath` changes, and only when you agree to the reminder or ask for a change. |
+| Usable | Uses its directory for corrections and keeps the file as it is. The one exception is `lintWithMath`, which changes only when you agree to the reminder or ask for a change. |
 | Broken | Names the problem and proposes the smallest repair. It changes no file until you agree, and then repairs only that problem. |
 
 If you name a place that Git ignores, setup says that the config would not be found there and waits for another choice. `.claude` is a possible place, but Claude Code protects it and may ask you before setup writes there.
@@ -93,9 +93,9 @@ To have the model rethink files without being asked, list their extensions under
 { "lintWithMath": [".md"] }
 ```
 
-Setup offers the reminder when it creates the config. It recommends `[".md"]` and writes the key only after you agree. You can also ask setup to turn the reminder on, to change its extensions or to turn it off. Turning it off removes the key.
-
 Only an array turns the reminder on. An entry counts if it is a string that starts with a dot, and it matches the end of a file name, case included. Other entries are skipped.
+
+Setup offers the reminder when it creates the config. It recommends `[".md"]` and writes the key only after you agree. You can also ask setup to turn the reminder on, to change its extensions or to turn it off. Turning it off removes the key.
 
 The reminder follows a write through `Write`, `Edit`, `MultiEdit`, `NotebookEdit` or `Bash`. A refused call brings none. A call of the first four tools that ended with an error brings none either, while a `Bash` call counts in any case. You do not see the reminder. A sub-agent gets the reminder for the files it writes. Each agent is reminded of a file once between two of your prompts, so the fix from a rethink starts no second one.
 

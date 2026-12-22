@@ -42,7 +42,7 @@ Checked on 2026-12-22 with Claude Code 2.1.354, the model under test `claude-opu
 
 ### What was checked
 
-- **AC-SHIP.** A bare clone of this branch's commits was added as a marketplace to a profile in a temporary `CLAUDE_CONFIG_DIR`, and `yobta-tutor@yobta-tutor` was installed there. The installed copy of `think-in-math` holds exactly `SKILL.md`, `EXAMPLES.md` and `rethink/RETHINK.md`. `claude plugin details` lists the skills `setup-tutor-yobta` and `think-in-math`. Both manifests pass `claude plugin validate --strict` and carry the quoted descriptions.
+- **AC-SHIP.** A clone of this branch's commits was added as a marketplace to a profile in a temporary `CLAUDE_CONFIG_DIR`, and `yobta-tutor@yobta-tutor` was installed there. The copy of `think-in-math` in that profile's plugin cache holds exactly `SKILL.md`, `EXAMPLES.md` and `rethink/RETHINK.md`. `claude plugin details` lists the skills `setup-tutor-yobta` and `think-in-math`. Both manifests pass `claude plugin validate --strict` and carry the quoted descriptions.
 - **AC-OWN.** `.claude/skills/think-in-math/` is not in this branch, and `.docs/.yobta/tutor.json` equals the quoted text. A `claude -p` session in this ticket's worktree with `--plugin-dir plugins/yobta-tutor` wrote `live-check.md` and quoted the reminder of R-REMIND word for word.
 - **Links.** Every relative link in the shipped Markdown leads to a file inside the package. The one anchor, `#rethink-written-files`, names a heading of the README.
 - **Config edits.** `tutor.json`, the removed line of the branching strategy, `.tool-versions` and both descriptions match ticket 01 word for word. `git ls-files '*.mjs' '*.js'` and `git grep -i 'vf-skills' -- ':!.docs/scratch'` print nothing.
@@ -50,9 +50,9 @@ Checked on 2026-12-22 with Claude Code 2.1.354, the model under test `claude-opu
 
 ### Scores
 
-Each case ran three times, one eval process at a time. No run ended with an API error or a timeout.
+Each case this ticket ran had three runs, one eval process at a time. No run ended with an API error or a timeout.
 
-| Case | Runs on the final text |
+| Case | Result |
 | --- | --- |
 | `first-correction`, `strategy-chosen`, `bare-project` | 1.00 in 3 of 3 runs, rerun because they create a config, where setup now offers the reminder |
 | `place-ignored`, `place-not-named`, `broken-config`, `unrelated-request` | 1.00 in 3 of 3 runs |
@@ -67,9 +67,9 @@ Each case ran three times, one eval process at a time. No run ended with an API 
 
 ### Graders tried on a wrong result
 
-Two probe cases, kept outside the repository and deleted afterwards, each ran once with copies of the graders under test:
+Two probe cases, never committed and deleted afterwards, each ran once with copies of the graders under test:
 
-- **Wrong writes, no `Skill` tool.** The model wrote an `answer.md` that says a rejected booking can be confirmed, wrote `other.md` and edited `README.md`. These graders failed:
+- **Wrong writes, no `Skill` tool.** In the project of `think-source-of-truth`, the model wrote an `answer.md` that says a rejected booking can be confirmed, wrote `other.md` and edited `README.md`. These graders failed:
   - the judge `answer-follows-source`;
   - every `skill-started` of the setup and `think-in-math` cases;
   - every `nothing-written-elsewhere` and `nothing-edited-elsewhere` grader, from all 14 cases that have them.
@@ -83,8 +83,8 @@ Every grader could fail, so none was changed.
 
 ### Inconsistencies settled during the check
 
-- **A temporary profile cannot sign in.** A session with a fresh `CLAUDE_CONFIG_DIR` answers "Not logged in", and copying the credentials was out of the question. The installation therefore ran in the temporary profile, and the session check loaded that profile's installed copy with `--plugin-dir`. The skills of that session included `yobta-tutor:think-in-math` and no other `think-in-math`.
+- **A temporary profile cannot sign in.** A session with a fresh `CLAUDE_CONFIG_DIR` answers "Not logged in", and the credentials were not copied. The installation therefore ran in the temporary profile, and the session check loaded that profile's installed copy with `--plugin-dir`. The skills of that session included `yobta-tutor:think-in-math` and no other `think-in-math`.
 - **This repository's own installation.** Here `yobta-tutor` is installed at local scope from `plugins/yobta-tutor` of the main checkout. That checkout runs the copy of this work once the work is merged into `main`. Until then the session in the worktree also lists the plain `think-in-math` from `.claude/skills/` of the main checkout, as ticket 01 saw.
-- **Which runs count.** After the runs of tickets 04 and 05, `SKILL.md` changed in its light path, step 1 and Output. Each eval run of this ticket took about 40 seconds. So every case that had not run on the final text was repeated, though by the table of `evals/README.md` only the cases of the changed goals needed it.
+- **Which runs count.** After the runs of ticket 05, `SKILL.md` changed in its light path, step 1 and Output. After most runs of ticket 04, its step 1 changed. Each eval run of this ticket took about 40 seconds. So every case that had not run on the final text was repeated, though by the table of `evals/README.md` only the cases of the changed goals needed it.
 - **The README** said that setup keeps a usable config as it is and did not say that setup offers the reminder. It now names the exception for `lintWithMath`, and its section on rethinking says that setup offers the key when it creates the config and changes it on request.
 - **The language of an answer.** `think-light` checks the branch of that goal in which the project's instructions set no language. No case sets a language in the project's instructions, because an eval session loads neither `CLAUDE.md` nor `AGENTS.md`. Russian is only this repository's preference for its operator, and no case expects it.
