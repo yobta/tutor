@@ -84,7 +84,8 @@ It runs the first message once with the plugin and saves the conversation. A rec
 
 - The path of the plugin in a recording does not exist, so the resumed session cannot open a practice or a strategy that it did not read before. Setup reads them before it shows the list.
 - A check of tool calls sees only the calls after the agreement. It cannot check that the skill started. The script does that and saves nothing if the skill did not start or if it wrote a file.
-- The script records one message and the answer to it. It cannot record a second answer, because `claude plugin eval` stores no session for a resumed conversation.
+- The script records one message and the answer to it. It cannot record a second answer.
+- Each run of such a case adds its raw session to a file next to `history.jsonl`, named after the session. It holds request numbers and other data that the script removes from a recording. Git ignores these files. Never commit one. Every run starts from `history.jsonl`, so they do not influence later runs.
 
 ### Writing a check
 
