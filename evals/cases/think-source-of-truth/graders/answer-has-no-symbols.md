@@ -1,6 +1,6 @@
 ---
 type: regex
-target: { source: file, path: answer.md }
-pattern: '[∀∃→↔∧∨¬⊢⊨≤≥∈∉⊆∅₀₁₂₃₄₅₆₇₈₉]|:=|\bL\*'
+target: last_message
+pattern: '(?:[∀∃→↔∧∨¬⊢⊨≤≥∈∉⊆∅₀₁₂₃₄₅₆₇₈₉]|:=|\bL\*)(?![\s\S]*\n[ \t]*\n[ \t]*\S)'
 match: not_contains
 ---
