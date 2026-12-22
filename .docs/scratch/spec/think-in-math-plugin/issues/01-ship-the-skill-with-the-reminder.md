@@ -12,7 +12,7 @@
 
 **Blocked by:** None (can start immediately). The prototype (AC-PROTO) is done.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 

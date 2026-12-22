@@ -8,7 +8,7 @@
 - 01: needs the reminder after `Write`;
 - 02: needs the reminder after `Bash`.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 

@@ -8,7 +8,7 @@
 
 **Blocked by:** None (can start immediately). Setup writes the key and does not need the mod.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 

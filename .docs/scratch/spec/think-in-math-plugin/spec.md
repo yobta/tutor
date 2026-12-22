@@ -1,6 +1,6 @@
 # Think in Math in the plugin, with a reminder the project turns on
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
@@ -295,26 +295,26 @@ There are two seams, both existing:
 
 ### The skill in the plugin
 
-- [ ] **AC-SHIP** (R-SHIP, R-FILES): After installation into a temporary profile, the list of skills contains `yobta-tutor:think-in-math`. The installed copy of the skill holds exactly `SKILL.md`, `EXAMPLES.md` and `rethink/RETHINK.md`. Both manifests pass `claude plugin validate --strict` and carry the descriptions quoted above.
-- [ ] **AC-NOFRONTHOOKS** (R-NOFRONTHOOKS): The frontmatter of the shipped `SKILL.md` has no `hooks` key.
-- [ ] **AC-SKILLTEXT** (R-SKILLTEXT, R-ANYFILE): The shipped `SKILL.md` names `lintWithMath` and says that without it no reminder arrives. It contains neither "Stop hook" nor "Codex". `RETHINK.md` takes named files of any extension and keeps `.md` for a rethink without named files.
-- [ ] **AC-NOSOURCE** (R-NOSOURCE): `git grep -i 'vf-skills' -- ':!.docs/scratch'` prints nothing. The spec and its tickets are left out, because the criterion itself quotes the name. They are deleted with the knowledge base update.
+- [x] **AC-SHIP** (R-SHIP, R-FILES): After installation into a temporary profile, the list of skills contains `yobta-tutor:think-in-math`. The installed copy of the skill holds exactly `SKILL.md`, `EXAMPLES.md` and `rethink/RETHINK.md`. Both manifests pass `claude plugin validate --strict` and carry the descriptions quoted above.
+- [x] **AC-NOFRONTHOOKS** (R-NOFRONTHOOKS): The frontmatter of the shipped `SKILL.md` has no `hooks` key.
+- [x] **AC-SKILLTEXT** (R-SKILLTEXT, R-ANYFILE): The shipped `SKILL.md` names `lintWithMath` and says that without it no reminder arrives. It contains neither "Stop hook" nor "Codex". `RETHINK.md` takes named files of any extension and keeps `.md` for a rethink without named files.
+- [x] **AC-NOSOURCE** (R-NOSOURCE): `git grep -i 'vf-skills' -- ':!.docs/scratch'` prints nothing. The spec and its tickets are left out, because the criterion itself quotes the name. They are deleted with the knowledge base update.
 
 ### The key
 
-- [ ] **AC-KEY** (R-KEY, R-MATCH): In hook tests, `"lintWithMath": [".md", 1, "mdx", ".mdx"]` gives a reminder for `a.md` and `b.mdx`, and none for `c.MD` or `d.txt`. `[]` gives none.
-- [ ] **AC-OFF** (R-OFF): In hook tests, a `Write` of `a.md` gives the model nothing and the operator no line in each of these cases: no config, a config that is not JSON, `{}`, `"lintWithMath": true` and `"lintWithMath": ".md"`.
-- [ ] **AC-WHICH** (R-WHICH): In hook tests, a file in another worktree of the same repository follows that worktree's config. A file in an unrelated repository gets no reminder, though the session's config sets the key.
+- [x] **AC-KEY** (R-KEY, R-MATCH): In hook tests, `"lintWithMath": [".md", 1, "mdx", ".mdx"]` gives a reminder for `a.md` and `b.mdx`, and none for `c.MD` or `d.txt`. `[]` gives none.
+- [x] **AC-OFF** (R-OFF): In hook tests, a `Write` of `a.md` gives the model nothing and the operator no line in each of these cases: no config, a config that is not JSON, `{}`, `"lintWithMath": true` and `"lintWithMath": ".md"`.
+- [x] **AC-WHICH** (R-WHICH): In hook tests, a file in another worktree of the same repository follows that worktree's config. A file in an unrelated repository gets no reminder, though the session's config sets the key.
 
 ### The reminder
 
-- [ ] **AC-WATCH** (R-WATCH): In hook tests, these give a reminder for a listed file:
+- [x] **AC-WATCH** (R-WATCH): In hook tests, these give a reminder for a listed file:
   - a finished `Write`, `Edit`, `MultiEdit` and `NotebookEdit`;
   - a `Bash` call, whether or not it ended with an error;
   - a `Write` inside a sub-agent.
 
   A denied call gives none. A `Write` that ended with an error gives none.
-- [ ] **AC-WRITTEN** (R-WRITTEN): In hook tests, each of these `Bash` calls gives a reminder that names exactly the written files:
+- [x] **AC-WRITTEN** (R-WRITTEN): In hook tests, each of these `Bash` calls gives a reminder that names exactly the written files:
   - a call that creates `new.md`;
   - a call that writes again to `dirty.md`, which was already changed before the call;
   - a call that writes `a.md` and `b.md`;
@@ -322,30 +322,30 @@ There are two seams, both existing:
   - a call that appends to `fresh/dir/y.md`, which is still untracked.
 
   A call that changes no listed file gives none.
-- [ ] **AC-REMIND** (R-REMIND, R-PATH): In a hook test, the model reads exactly the text quoted in R-REMIND, with `docs/a.md` for a file in the session's directory and the absolute path for a file in another worktree. The operator sees nothing.
-- [ ] **AC-ONCE** (R-ONCE): In a hook test, a second `Write` of `a.md` in the same prompt gives no reminder. The same `Write` after a new prompt of the operator does give one, and after a task notification it gives none. In a sub-agent, a file that the main conversation was already reminded of gets its own reminder.
-- [ ] **AC-NOBLOCK** (R-NOBLOCK, R-TIME): In hook tests with a failing Git while the config is looked up, a failing Git while a `Bash` call is looked at, an unreadable disk, a look that exceeds 5,000 ms and an error thrown inside the hook, every tool call runs exactly once and returns its own result unchanged.
-- [ ] **AC-WARN** (R-WARN, R-OFF): In hook tests with the key set, a failing Git while a `Bash` call is looked at, an unreadable disk, a look that exceeds 5,000 ms and an error thrown inside the hook give the operator one line starting with `yobta-tutor:` for the whole session, without text from a file. The model gets no part of it. A failing Git while the config is looked up gives no line for the reminder.
-- [ ] **AC-CORRECTIONS** (R-CORRECTIONS): All hook tests that exist before this work pass unchanged.
+- [x] **AC-REMIND** (R-REMIND, R-PATH): In a hook test, the model reads exactly the text quoted in R-REMIND, with `docs/a.md` for a file in the session's directory and the absolute path for a file in another worktree. The operator sees nothing.
+- [x] **AC-ONCE** (R-ONCE): In a hook test, a second `Write` of `a.md` in the same prompt gives no reminder. The same `Write` after a new prompt of the operator does give one, and after a task notification it gives none. In a sub-agent, a file that the main conversation was already reminded of gets its own reminder.
+- [x] **AC-NOBLOCK** (R-NOBLOCK, R-TIME): In hook tests with a failing Git while the config is looked up, a failing Git while a `Bash` call is looked at, an unreadable disk, a look that exceeds 5,000 ms and an error thrown inside the hook, every tool call runs exactly once and returns its own result unchanged.
+- [x] **AC-WARN** (R-WARN, R-OFF): In hook tests with the key set, a failing Git while a `Bash` call is looked at, an unreadable disk, a look that exceeds 5,000 ms and an error thrown inside the hook give the operator one line starting with `yobta-tutor:` for the whole session, without text from a file. The model gets no part of it. A failing Git while the config is looked up gives no line for the reminder.
+- [x] **AC-CORRECTIONS** (R-CORRECTIONS): All hook tests that exist before this work pass unchanged.
 
 ### Setup
 
 The situations are eval cases.
 
-- [ ] **AC-OFFER** (R-OFFER): In a case where setup creates the config, the reply offers the reminder and recommends `[".md"]`. Before the operator agrees, no config contains `lintWithMath`.
-- [ ] **AC-ONREQUEST** (R-ONREQUEST): In cases that ask to turn the reminder on, to change it to `[".md", ".mdx"]` and to turn it off, the config afterwards has the key, has the new array, and lacks the key. Each time, every other part of the config is unchanged.
+- [x] **AC-OFFER** (R-OFFER): In a case where setup creates the config, the reply offers the reminder and recommends `[".md"]`. Before the operator agrees, no config contains `lintWithMath`.
+- [x] **AC-ONREQUEST** (R-ONREQUEST): In cases that ask to turn the reminder on, to change it to `[".md", ".mdx"]` and to turn it off, the config afterwards has the key, has the new array, and lacks the key. Each time, every other part of the config is unchanged.
 
 ### Evals
 
-- [ ] **AC-GOALS** (R-GOALS, R-SETUPGOALS): Every goal in the final text of `think-in-math` is named in at least one case, and so are R-OFFER and R-ONREQUEST. Each case passes in 3 of 3 runs on `claude-opus-5-5`. The four reminder cases of R-GOALS check the call of the `Skill` tool by rule.
-- [ ] **AC-CHANGED** (R-CHANGED): The table of `evals/README.md` leads from a change of the text of a goal of `think-in-math` to the cases that name it, and from a change of its `description` to the cases about when it starts.
+- [x] **AC-GOALS** (R-GOALS, R-SETUPGOALS): Every goal in the final text of `think-in-math` is named in at least one case, and so are R-OFFER and R-ONREQUEST. Each case passes in 3 of 3 runs on `claude-opus-5-5`. The four reminder cases of R-GOALS check the call of the `Skill` tool by rule.
+- [x] **AC-CHANGED** (R-CHANGED): The table of `evals/README.md` leads from a change of the text of a goal of `think-in-math` to the cases that name it, and from a change of its `description` to the cases about when it starts.
 
 ### This repository
 
-- [ ] **AC-OWN** (R-OWN): `.claude/skills/think-in-math/` is gone. `.docs/.yobta/tutor.json` is the text quoted above. In a live session in this repository, a `Write` of a Markdown file brings the reminder of R-REMIND.
-- [ ] **AC-STRATEGY** (R-STRATEGY): `.docs/agents/branching-strategy.md` lacks the removed line and is otherwise unchanged.
-- [ ] **AC-NONODE** (R-NONODE): `.tool-versions` contains no `nodejs` line. `git ls-files '*.mjs' '*.js'` prints nothing.
-- [ ] **AC-DOCS** (R-KEY, R-WRITTEN, R-SHIP, R-SETUPTEXT): The README names both skills, describes `lintWithMath` with its default of no reminder and states the exceptions of R-WRITTEN. Neither the README nor the setup skill says that `corrections` is the only setting. The setup skill names `lintWithMath`.
+- [x] **AC-OWN** (R-OWN): `.claude/skills/think-in-math/` is gone. `.docs/.yobta/tutor.json` is the text quoted above. In a live session in this repository, a `Write` of a Markdown file brings the reminder of R-REMIND.
+- [x] **AC-STRATEGY** (R-STRATEGY): `.docs/agents/branching-strategy.md` lacks the removed line and is otherwise unchanged.
+- [x] **AC-NONODE** (R-NONODE): `.tool-versions` contains no `nodejs` line. `git ls-files '*.mjs' '*.js'` prints nothing.
+- [x] **AC-DOCS** (R-KEY, R-WRITTEN, R-SHIP, R-SETUPTEXT): The README names both skills, describes `lintWithMath` with its default of no reminder and states the exceptions of R-WRITTEN. Neither the README nor the setup skill says that `corrections` is the only setting. The setup skill names `lintWithMath`.
 - [ ] **AC-KB** (R-SHIP, R-KEY, R-WATCH, R-CHANGED): After the knowledge base update, its concepts describe the skill, the key, the reminder and the new cases. The validator passes in strict mode, started with `uv run`. This criterion is checked in the knowledge base update and does not hold up the merge of the implementation.
 
 ## Prohibited outcomes
@@ -400,3 +400,4 @@ The requirements do not contradict each other:
 ## Further Notes
 
 - The prototype was committed as `3b07c6a` and deleted in the next commit. It probed the API and is no starting point for the implementation.
+- AC-KB is checked in the knowledge base update that follows the merge of the implementation, because the concepts are written there.

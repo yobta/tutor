@@ -8,7 +8,7 @@
 
 **Blocked by:** 01 (needs the final text of the skill in the plugin)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 

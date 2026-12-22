@@ -17,7 +17,7 @@
 - 04: needs the cases for the skill's goals;
 - 05: needs the reminder cases.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 

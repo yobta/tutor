@@ -8,7 +8,7 @@
 
 **Blocked by:** 01 (needs the key, the config lookup from a file's checkout, the reminder and the list of reminded files)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
