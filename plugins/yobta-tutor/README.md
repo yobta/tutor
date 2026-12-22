@@ -93,7 +93,7 @@ The list is still there when you resume the session. Claude Code stores it for t
 
 Run `/yobta-tutor:think-in-math --rethink` with the files to rethink. The model rebuilds the model of each file from scratch and fixes the gaps, clashes, filler and mechanical sentences it finds. Without files, it takes the Markdown files that changed since the last commit or are new.
 
-To have the model rethink files without being asked, list their extensions under `lintWithMath` in the config. The hook then reminds the model to rethink each file it writes with a listed extension. Without the key, no reminder arrives.
+To have the model rethink files without being asked, list their extensions under `lintWithMath` in the config. The hook then reminds the model to rethink each file it writes with a listed extension. Without the key, or with an empty array, no reminder arrives.
 
 ```json
 { "lintWithMath": [".md"] }
@@ -101,7 +101,9 @@ To have the model rethink files without being asked, list their extensions under
 
 Only an array turns the reminder on. An entry counts if it is a string that starts with a dot, and it matches the end of a file name, case included. Other entries are skipped.
 
-If the config is missing, setup offers the reminder together with the list of changes. It recommends `[".md"]` and writes the key only after you agree. You can also ask setup to turn the reminder on, to change its extensions or to turn it off. Turning it off removes the key.
+As long as `lintWithMath` is not an array, setup asks together with the list of changes whether you want the reminder. It does not ask if your request already names the extensions or turns the reminder off. A yes costs time and tokens on each write, and without the reminder you can still start a rethink by hand. Setup recommends a yes for `.md` files and writes the key only after you answer. If you decline, it writes an empty array, `"lintWithMath": []`, and does not ask again.
+
+You can also ask setup to turn the reminder on, to change its extensions or to turn it off. Turning it off leaves an empty array too.
 
 The reminder follows a write through `Write`, `Edit`, `MultiEdit`, `NotebookEdit` or `Bash`. A refused call brings none. A call of the first four tools that ended with an error brings none either, while a `Bash` call counts in any case. You do not see the reminder. A sub-agent gets the reminder for the files it writes. Each agent is reminded of a file once between two of your prompts, so the fix from a rethink starts no second one.
 

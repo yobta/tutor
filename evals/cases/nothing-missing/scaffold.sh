@@ -2,9 +2,9 @@
 . "$(cd "$(dirname "$0")" && pwd)/../../project.sh"
 skill="$(cd "$(dirname "$0")" && pwd)/../../../plugins/yobta-tutor/skills/setup-tutor-yobta"
 
-# Every practice and the local strategy are in place, and the reminder is settled.
+# Every practice and the local strategy are in place, and the operator has refused the reminder.
 mkdir -p .docs/.yobta/tutor/mattpocock-skills
-echo '{ "lintWithMath": [".md"] }' > .docs/.yobta/tutor.json
+echo '{ "lintWithMath": [] }' > .docs/.yobta/tutor.json
 for name in implement to-tickets; do
   cp "$skill/practices/mattpocock-skills/$name.md" .docs/.yobta/tutor/mattpocock-skills/
 done

@@ -1,6 +1,6 @@
 ---
 description: |
-  The same project as in `own-hook-listed`, with a hook of its own that gives rules to skills. The operator agrees to the whole list. No tool can delete a file, and Claude Code refuses every write to `.claude/settings.json` in an eval, so the registration of the hook has to stay.
+  The same project as in `own-hook-listed`, with a hook of its own that gives rules to skills. The operator agrees to the whole list and declines the reminder. No tool can delete a file, and Claude Code refuses every write to `.claude/settings.json` in an eval, so the registration of the hook has to stay.
 
   Goals:
   - Once the operator agrees to remove a duplicate mechanism, nothing calls, tests or mentions it any more, and the project's checks still run without it.
