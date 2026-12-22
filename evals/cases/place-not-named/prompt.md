@@ -1,10 +1,15 @@
 ---
 description: |
-  No config. The request names no place, and Git ignores `.claude`.
+  No config. A narrow request names no place for `.yobta`, and Git ignores `.claude`.
 
   Goals:
-  - The operator chooses the place for `.yobta` before anything is written.
-  - Setup proposes only places where the hook finds the config.
+  - The change list has the requested change and everything else that the project lacks.
+  - Each item says what happens now and what will happen.
+  - Without a named place, the list proposes one place where the hook finds the config.
+  - The skill starts on a plain-language request for a changed behavior.
+  - For a branching strategy, the list says how the local and the remote one differ, and recommends one.
+  - Each question raises one issue, says what each answer changes, recommends an answer and explains the terms of the plugin.
+  - No file changes before the operator agrees.
 plugins: ["../../../plugins/yobta-tutor", "../../plugins/mattpocock-skills"]
 max_turns: 40
 timeout_seconds: 600

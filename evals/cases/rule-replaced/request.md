@@ -1,0 +1,1 @@
+When a spec gets broken into tickets here, stop splitting the work by layer. From now on each ticket covers one thing a visitor can do, through all layers. And when such a ticket gets built, the report at the end has to say what the visitor can do now.

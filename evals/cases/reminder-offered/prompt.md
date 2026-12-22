@@ -3,8 +3,8 @@ description: |
   No config. A plain-language request for a changed behavior names a place for `.yobta`, and says nothing about the reminder.
 
   Goals:
-  - When setup creates a config, it offers the reminder to rethink written files, says what `lintWithMath` does, recommends `[".md"]` and waits for the operator's choice.
-  - No config gets `lintWithMath` before the operator agrees to the reminder.
+  - When the config is missing, setup offers the reminder to rethink written files, says what it does, recommends `.md` and waits for the operator's choice.
+  - No file changes before the operator agrees.
 plugins: ["../../../plugins/yobta-tutor", "../../plugins/mattpocock-skills"]
 max_turns: 40
 timeout_seconds: 600

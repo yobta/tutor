@@ -1,0 +1,1 @@
+Use the remote branching strategy in this project: you open pull requests into develop, and I review and merge them. We have no knowledge base and no maps, and finished specs stay where they are. Put the .yobta directory into the root.
