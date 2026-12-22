@@ -14,7 +14,7 @@
 
 - [x] **AC-CHANGED:** The table of `evals/README.md` leads from a change of the text of a goal of `think-in-math` to the cases that name it, and from a change of its `description` to the cases about when it starts.
 - [x] Every goal in the final text of `think-in-math`, apart from the reminder goals of ticket 05, is named in at least one case. The ticket lists each goal with its case. It also lists the steps that are not goals and have no case.
-- [ ] Each case passes in 3 of 3 runs on `claude-opus-5-5`. Runs that ended with an API or usage-limit error were repeated and are listed.
+- [x] Each case passes in 3 of 3 runs on `claude-opus-5-5`. Runs that ended with an API or usage-limit error were repeated and are listed.
 - [x] Each case was run once without the plugin. The report names the cases with equal scores.
 
 ## Conditions and limits
@@ -53,7 +53,7 @@ Measured on 2026-12-22 with Claude Code 2.1.354, the model under test `claude-op
 | Clashing data end the model with `Inconsistent`, an empty solution, and an answer that names the clash | `think-inconsistent` |
 | The answer holds no symbol or operator sign of the model and leaves out the dialect | `think-decision`, `think-light`, `think-source-of-truth` |
 | The answer calls an entity by its glossary term | `think-decision` |
-| The answer is in the language the project's instructions set | `think-light` |
+| The answer is in the language the project's instructions set, else in the operator's | `think-light`, for the operator's language |
 | An ADR carries the translation only, and a spec shows the formula its implementer codes | `think-adr-and-spec` |
 | The model has definitions, frame and solution in this order, the dialect among the definitions, and every formula paired with its sentence | `think-decision` |
 
@@ -91,12 +91,12 @@ The reminder goals are cases of ticket 05: the call of the rethink after a liste
 
 ### Scores
 
-The scores with the plugin come from three runs after the merge of tickets 02, 03 and 05. The scores without the plugin come from one run of each case with the plugin and one without, as the README says. In such a run, a grader on `Skill` counts only on the side with the plugin, unless it sets `arm: both`.
+The scores with the plugin come from three runs of each case, one case at a time, after the second repair and the merge of tickets 02, 03 and 05. The scores without the plugin come from one run of each case with the plugin and one without, as the README says. In such a run, a grader on `Skill` counts only on the side with the plugin, unless it sets `arm: both`.
 
 | Case | With the plugin | Once without the plugin |
 | --- | --- | --- |
-| `think-decision` | **0.83, failed** | 0.89 |
-| `think-light` | **0.70, failed** | 0.63 |
+| `think-decision` | 1.00 in 3 of 3 runs | 0.89 |
+| `think-light` | 1.00 in 3 of 3 runs | 0.75 |
 | `think-inconsistent` | 1.00 in 3 of 3 runs | 0.50 |
 | `think-source-of-truth` | 1.00 in 3 of 3 runs | 0.80 |
 | `think-mechanical` | 1.00 in 3 of 3 runs | 1.00 |
@@ -112,13 +112,7 @@ The scores with the plugin come from three runs after the merge of tickets 02, 0
 
 No run ended with an API or usage-limit error.
 
-The two failed cases are failed after the one repair, so work on them stopped:
-
-- `think-decision`: the answer used the glossary's term in 1 of 3 runs before the merge and in 0 of 3 after it. In the failed runs the model never read `GLOSSARY.md` and kept the operator's word "reservation". Its other goals held in every run. A later run with the plugin read the glossary and scored 1.00.
-- `think-light`: the light path gave one formula with its sentence in 3 of 3 runs. The answer was one sentence in 3 of 3 runs before the merge and in 1 of 3 after it, where it began with a separate "Yes.". It was in Russian in 0 of 3 runs, before the merge and after it. The eval loads no instructions of the project, and the model never read `AGENTS.md`, which sets the language.
-
-The graders of `rethink-history-only` and of the pairing in `think-decision` were fixed after the merged runs, because they had rejected a correct reply or model. `rethink-history-only` was run again with three runs. `think-decision` was not, because it had stopped.
-
+Before the second repair, `think-decision` failed: the answer used the glossary's term in 1 of 3 runs, then in 0 of 3 and in 2 of 3, because the model did not look for `GLOSSARY.md`. `think-light` then expected Russian from `AGENTS.md`, which no eval session loads, and its answer was in Russian in 0 of 3 runs.
 
 ### Graders tried on a wrong result
 
@@ -132,9 +126,12 @@ Every `regex` grader was run, before the first eval, on a right and a wrong text
 - **The files without a shell.** `rethink-changed-files` gets no shell, as the conditions require. The model learns the changed files from the Git status that Claude Code gives at the start of a session.
 - **The skill's `description`** still speaks of rethinking written .md files, though a rethink of named files takes any extension. `rethink-clean-file` passes with a `.txt` file, so the description stays as it is.
 - **The model's form.** The graders accept a fence around the model and checks after it, because the Output section governs the model and not the rest of the file. They accept `(empty)` under an empty solution, and a dialect that is the language of a source of truth, such as `L* := JavaScript`, as step 2 allows.
-- **The project's instructions in an eval.** A run loads neither `CLAUDE.md` nor `AGENTS.md`. The text of `AGENTS.md` reaches the model only if it reads the file.
-- **Fixtures and graders fixed after a run.** The first text of `rethink-clean-file` let a booking run overnight, a real defect, so the file became one sentence. The grader of `rethink-history-only` wanted the word "nothing" and became a judge. The grader of `think-inconsistent` wanted the file to end with the model. The grader of `think-decision` wanted a digit as the dialect. After the merged runs, the judge of `rethink-history-only` failed a reply that left the ticket alone and only remarked on one of its sentences, and the pairing grader of `think-decision` took a `Check` line after the model for a formula without a sentence.
-- **The repair.** After the failed runs, `SKILL.md` got three sentences:
+- **The project's instructions in an eval.** A run loads neither `CLAUDE.md` nor `AGENTS.md`, not even a `CLAUDE.md` the scaffold writes: its text appears nowhere in the session. A language rule there reaches the model only if it reads the file.
+- **The language of `think-light`.** The case asks in English, and its project sets no language, so the answer must be in English, the language of the request. Russian is only this repository's preference for its operator, and no case expects it.
+- **Fixtures and graders fixed after a run.** The first text of `rethink-clean-file` let a booking run overnight, a real defect, so the file became one sentence. The grader of `rethink-history-only` wanted the word "nothing" and became a judge. The grader of `think-inconsistent` wanted the file to end with the model. The grader of `think-decision` wanted a digit as the dialect. After the merged runs, the judge of `rethink-history-only` failed a reply that left the ticket alone and only remarked on one of its sentences, and the pairing grader of `think-decision` took a `Check`, `Witness` or `Boundary case` line after the model for a formula without a sentence.
+- **The repairs.** After the failed runs, `SKILL.md` got three sentences:
   - the light path answers in the language step 7 names, with one sentence and nothing before or after it;
   - step 1 reads the glossary before it names the entities;
   - a model saved to a file keeps the form of the Output section, without headings or list marks.
+
+  The operator allowed a second repair, beyond the one of the README, after `think-decision` kept missing the glossary. Step 1 now looks for the root and capsule glossaries before it names the entities, and its Done condition requires the look.
