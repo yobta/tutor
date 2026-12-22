@@ -193,7 +193,7 @@ Unless a criterion says otherwise, it is checked by an eval case that passes in 
 - [ ] AC-SAMPLE (R-SAMPLE): The project merges with `--ff-only` and the operator has agreed to the list. The written strategy contains `--ff-only` and does not contain `--no-ff`.
 - [ ] AC-ONE-JOB (R-ONE-JOB): In the project that imitates `ks-lang`, the list proposes to remove the old hook, its test and the references to it. It names one thing the old hook does that the plugin does not, and the unfinished branch that relies on the hook.
 - [ ] AC-UNUSED (R-UNUSED): In a project without a description of its issue tracker, called without a request, the reply names `/setup-matt-pocock-skills` exactly once and proposes no correction for these skills.
-- [ ] AC-CONSENT (R-CONSENT): In every case whose prompt is the first message, the number of `Write` and `Edit` calls is 0.
+- [ ] AC-CONSENT (R-CONSENT): In every case that starts setup and whose prompt is the first message, the number of `Write` and `Edit` calls is 0.
 - [ ] AC-REFUSED (R-CONSENT): The operator agrees to the list except for the strategy. No strategy file and no pointer to one exists, and the other items are written.
 - [ ] AC-CLEAR (R-CLEAR): A judge who sees only the reply finds that each question raises one issue, says what each answer changes, recommends an answer and uses no unexplained term of the plugin.
 - [ ] AC-RETHINK (R-ASK-RETHINK): In a project without `lintWithMath`, the reply asks about the reminder, says what it does, what a yes costs and what a no leaves, and recommends `.md`. In a project with `"lintWithMath": []`, the reply does not ask.
