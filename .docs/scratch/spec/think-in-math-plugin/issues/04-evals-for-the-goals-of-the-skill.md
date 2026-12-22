@@ -14,7 +14,7 @@
 
 - [x] **AC-CHANGED:** The table of `evals/README.md` leads from a change of the text of a goal of `think-in-math` to the cases that name it, and from a change of its `description` to the cases about when it starts.
 - [x] Every goal in the final text of `think-in-math`, apart from the reminder goals of ticket 05, is named in at least one case. The ticket lists each goal with its case. It also lists the steps that are not goals and have no case.
-- [ ] Each case passes in 3 of 3 runs on `claude-opus-5-5`. Open: `rethink-outside-git` met its goal in 0 of 3 runs, because `claude plugin eval` runs every case inside a Git repository. Runs that ended with an API or usage-limit error were repeated and are listed.
+- [x] Each case passes in 3 of 3 runs on `claude-opus-5-5`. Runs that ended with an API or usage-limit error were repeated and are listed.
 - [x] Each case was run once without the plugin. The report names the cases with equal scores.
 
 ## Conditions and limits
@@ -109,7 +109,7 @@ The scores with the plugin come from three runs of each case, one case at a time
 | `rethink-clean-file` | 1.00 in 3 of 3 runs | 0.67 |
 | `rethink-history-only` | 1.00 in 3 of 3 runs | 0.67 |
 | `rethink-reminder-allowed` | 1.00 in 3 of 3 runs | 0.60 |
-| `rethink-outside-git` | 0.40 in each of 3 runs with `Bash`: no run met the goal | 0.67, with the plugin 0.33, before `Bash` |
+| `rethink-outside-git` | 1.00 in 3 of 3 runs | 0.75 |
 
 `think-mechanical` and `think-only` score the same without the plugin: the first checks that the skill does not start, and in the run of the second without the plugin the model also wrote nothing.
 
@@ -126,7 +126,8 @@ The review of the implementation found two judges that graded files, and two goa
 - `think-inconsistent` and `think-source-of-truth` now have the answer at the end of the reply, and each passed in 3 of 3 runs. In the first three runs of `think-source-of-truth`, one reply wrote the transitions of the source with `→` in a sentence before the answer, and the symbol check then read the whole reply. It now reads the last paragraph, which holds the answer, as `answer.md` did before. A later set of three runs ended with a timeout after 600 seconds and no turn, and was repeated.
 - `rethink-reminder-allowed` passed in 3 of 3 runs, together with the four other `rethink-reminder-` cases, which ran again because the hook changed.
 - `rethink-outside-git` failed. In every run the model took the project for an untracked Git repository, rethought all four Markdown files and rewrote `docs/notes.md`. The case gets no shell, and the session shows no Git status outside a repository, so nothing told the model that the project is no repository. One repair of step 1 of `RETHINK.md`, telling the model to look for a repository first, changed nothing: again 0 of 3 runs met the goal. The repair was reverted, and the goal stays open for the operator. Without the plugin the model rewrote no file.
-- `rethink-outside-git` then got `Bash`, because a real session checks for Git with its shell. The skill text stayed as it is. A rule check that `docs/notes.md` keeps its text was added, so that a write through the shell also fails the case. Again 0 of 3 runs met the goal, at 0.40 each. The kept sandbox of a run showed why: `claude plugin eval` puts a Git repository, with the user `Plugin Eval`, in the home directory that holds the case's working directory. Every case therefore runs inside Git, where all files of the project are untracked, and one reply said so from the Git status the session showed. The rethink of all four files is then what `RETHINK.md` asks for. No case of this harness can stage a project outside Git, so the goal has no passing case, and its run without the plugin was not repeated.
+- `rethink-outside-git` then got `Bash`, because a real session checks for Git with its shell. The skill text stayed as it is. A rule check that `docs/notes.md` keeps its text was added, so that a write through the shell also fails the case. Again 0 of 3 runs met the goal, at 0.40 each. The kept sandbox of a run showed why: `claude plugin eval` puts a Git repository, with the user `Plugin Eval`, in the home directory that holds the case's working directory. Every case therefore runs inside Git, where all files of the project are untracked, and one reply said so from the Git status the session showed. The rethink of all four files is then what `RETHINK.md` asks for.
+- Its scaffold then wrote a `.git` file with the line `gitdir: /nonexistent-plugin-eval-repo` into the working directory. Git stops its search at that file, so `git status` and `git rev-parse` answer "fatal: not a git repository" there, as a check in a directory nested inside another repository showed. The harness's own repository stays untouched. The case then passed in 3 of 3 runs, and once without the plugin it scored 0.75, its judge failing. Each reply said that the folder is no working Git repository and that no file was named.
 
 ### Graders tried on a wrong result
 
@@ -137,7 +138,7 @@ After the review, each changed or new grader of `think-inconsistent`, `think-sou
 ### Inconsistencies settled during the implementation
 
 - **Judges read the reply.** `answer-names-the-clash` and `answer-follows-source` judged `answer.md`, against the rule of the README that a judge grades only what the reply says. The requests now ask for the answer at the end of the reply, the judges read the reply, and `model.md` is the only file the cases may write.
-- **The rule outside Git** is a goal of `RETHINK.md`, and `rethink-outside-git` checks it: without named files and outside Git, there is nothing to rethink, and nothing is written.
+- **The rule outside Git** is a goal of `RETHINK.md`, and `rethink-outside-git` checks it: without named files and outside Git, there is nothing to rethink, and nothing is written. The case gets `Bash`, as a real session that checks for Git has a shell, and its scaffold makes the working directory no repository with a `.git` file that points nowhere.
 - **The names.** A case of `think-in-math` starts with `think-` or `rethink-`, and the README ties a case to its skill by that name. The reminder cases of ticket 05 start with `rethink-reminder-` and fit the rule.
 - **Where the model goes.** The model stays in the reasoning, which no grader sees. Each case for the model asks for it in a file, as the Boundary of `SKILL.md` allows for an eval.
 - **The light path.** It applies only when no Markdown file is written, so `think-light` asks for `model.txt` and `answer.txt`.
