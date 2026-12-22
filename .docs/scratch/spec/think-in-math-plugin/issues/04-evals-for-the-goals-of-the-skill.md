@@ -112,6 +112,8 @@ The scores with the plugin come from three runs of each case, one case at a time
 
 No run ended with an API or usage-limit error.
 
+A rethink then shortened the new sentence of step 1. `think-decision` and `rethink-neighbour`, the cases of the glossary goal, passed again in 3 of 3 runs.
+
 Before the second repair, `think-decision` failed: the answer used the glossary's term in 1 of 3 runs, then in 0 of 3 and in 2 of 3, because the model did not look for `GLOSSARY.md`. `think-light` then expected Russian from `AGENTS.md`, which no eval session loads, and its answer was in Russian in 0 of 3 runs.
 
 ### Graders tried on a wrong result
