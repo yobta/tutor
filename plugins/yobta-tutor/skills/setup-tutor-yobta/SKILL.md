@@ -18,7 +18,7 @@ Until the operator has agreed to the change list, read only. Write, move or dele
 ### Read the project
 
 - Read the request, the project's instructions for agents, the installed skills, the hooks, and the project's rules about branches, merges and commits. Identify which skill controls each requested behavior.
-- Read the config, `tutor.json` in a `.yobta` directory anywhere in the active checkout. If there are several, the one closest to the root counts, and among equally close ones the first by path. It is a JSON object with two optional settings. `corrections` is the path, relative to the root, of the directory that holds the corrections. Without it they are in `tutor/` next to the config. `lintWithMath` is an array of file extensions, each a string that starts with a dot, such as `[".md"]`. When the model writes a file whose name ends with one of them, it is reminded to rethink that file with `think-in-math`. Without the key there is no reminder. The hook finds no config that Git ignores, and none in another worktree or a nested repository. Without Git it looks only in the directory the session was started in and in that directory's immediate subdirectories.
+- Read the config, `tutor.json` in a `.yobta` directory anywhere in the active checkout. If there are several, the one closest to the root counts, and among equally close ones the first by path. It is a JSON object with two optional settings. `corrections` is the path, relative to the root, of the directory that holds the corrections. Without it they are in `tutor/` next to the config. `lintWithMath` is an array of file extensions, each a string that starts with a dot, such as `[".md"]`. When the model writes a file whose name ends with one of them, it is reminded to rethink that file with `think-in-math`. Without the key there is no reminder. An empty array also means no reminder, and records that the operator does not want one. The hook finds no config that Git ignores, and none in another worktree or a nested repository. Without Git it looks only in the directory the session was started in and in that directory's immediate subdirectories.
 - Search the whole project for correction files. Verify each match by reading the file; a vendor's own skill file is never a correction. Check for shared files and flag duplicate injection.
 - Read the [correction format](contract.md), both branching strategies, [local](strategies/local.md) and [remote](strategies/remote.md), and the practice of every installed skill that has one, at `${CLAUDE_SKILL_DIR}/practices/<plugin>/<skill>.md`.
 
@@ -33,7 +33,7 @@ Compare the project with the request, the practices and the strategies. Every di
 | Correction | An installed skill has a practice, or the request concerns the skill | One item for each skill, with the rules that its correction lacks. From the practice take only rules that change the installed behavior. Take paths, checks, tools and delivery rules from this project. Without a practice, derive the rules from the request. |
 | Move of a correction | It lies outside the configured directory | Its move to the path that follows from its skill name. A file that is also linked, loaded or meant for people stays in place: propose copying only its rules for the skill. |
 | Branching strategy | The project uses Git and has no complete strategy, or the operator asks to change it | The strategy that fits, adapted to the project, with the pointer to it and its line in the corrections. [Achieve](#achieve) says where the file goes. A strategy is complete if the project's instructions say where each branch starts, who merges finished work and how, and when a branch is removed. |
-| Reminder | The request turns `lintWithMath` on for named extensions, changes it or turns it off | That change of the config |
+| Reminder | The request turns `lintWithMath` on for named extensions, changes it or turns it off | That change of the config. Turning it off sets `"lintWithMath": []` |
 
 - A rule that the installed skill or the project already follows is not an item. If you cannot read the installed skill, treat a rule of the practice as missing unless the project already has it.
 - Where a practice or a strategy differs from a rule of the project, propose the project's rule. The sample fills only what the project leaves open. The operator can ask to replace the project's rule.
@@ -43,7 +43,7 @@ Compare the project with the request, the practices and the strategies. Every di
 
 - Show all items in one message, as a numbered list with the requested changes first. Each item says in plain language what happens now, what will happen and which files change. For a correction, name every rule it adds.
 - For a branching strategy, also say how the local and the remote one differ: who merges, when the knowledge base is updated and when a worktree is removed.
-- If the config is missing, or the operator asks for the reminder without naming extensions, offer the reminder for `.md` files in the same message: say what it does, that it costs time and tokens on each write, and that Claude does not reread files by itself without it. Ask about it in a separate yes-or-no question and recommend a yes. Do not ask which extensions to list.
+- Also ask in the same message whether Claude should rethink `.md` files after it writes them, in a yes-or-no question of its own, and recommend a yes. Say what each answer changes. After a yes, Claude is reminded to reread each such file and to fix gaps, contradictions and filler, which costs time and tokens on each write, and the config gets `"lintWithMath": [".md"]`. After a no, Claude does not reread files by itself, the operator can still start a rethink by hand with `/yobta-tutor:think-in-math --rethink`, and the config gets `"lintWithMath": []`, so that setup does not ask again. Do not ask which extensions to list. Leave the question out if `lintWithMath` is already an array, or if the request names extensions, changes them or turns the reminder off. A request to turn the reminder on without extensions always gets the question.
 - End with the questions. The first asks whether to carry out the list. It says that a yes makes all the listed changes, that a refused item leaves everything as its "now" describes, which items need another item, and which answer you recommend. Ask about anything else only if the project and the conversation leave it open and the answer changes the result. Each question raises one issue, says in itself what each answer changes for the operator, and recommends an answer.
 - The operator knows the project and not this plugin. In the list and in the questions, explain each term of the plugin in a few words where it first appears, such as config, correction, branching strategy or reminder. No question requires opening a file.
 - Then wait. If there is neither an item nor an open question, say that nothing is missing and stop.
@@ -69,7 +69,7 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 - With that file, `AGENTS.md` or `CLAUDE.md`, whichever holds the project's instructions, tells agents to read it before any change. If neither exists, setup creates `CLAUDE.md`.
 - With that file, each installed skill whose practice has the line about the branching strategy has a correction with that line, copied word for word, at the end of Pre.
 - Once the operator agrees to the reminder, or asks to turn it on or to change its extensions, the config has `lintWithMath` with the extensions the operator chose, each a string that starts with a dot.
-- Once the operator asks to turn the reminder off, the config has no `lintWithMath`.
+- Once the operator declines the reminder or agrees to turn it off, the config has `"lintWithMath": []`. If the operator refused the config itself, none is created for this.
 
 ### Maintain
 
@@ -88,7 +88,7 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 - No practice introduces another vendor unless the project or operator explicitly requires that integration.
 - Setup grants no new permission to publish, merge or delete work, except those stated in a strategy that the operator chose.
 - Without agreement to the strategy, neither its file nor the pointer to it is written, and no correction gets its line.
-- No config gets `lintWithMath` before the operator agrees to the reminder, or if the operator declines.
+- The config gets no `lintWithMath` before the operator has answered the question about the reminder, and lists no extension without a yes.
 
 ## Post
 
