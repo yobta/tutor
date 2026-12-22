@@ -1,5 +1,6 @@
 /** A stand-in for the project, Git and Claude Code below the mod. */
 import { mock } from 'claude-code/testing'
+import { WRITERS } from '../hooks/register'
 
 export const ROOT = '/work'
 
@@ -31,6 +32,8 @@ export type Project = {
   times?: Record<string, number>
   /** The listing of changed files fails, or takes this many milliseconds. Other answers of Git are unchanged. */
   listing?: 'failing' | number
+  /** How many milliseconds a `Bash` call runs. */
+  runs?: number
   /** What a `Bash` call does to the project while it runs. */
   shell?: (project: Project) => void
   /** What other processes do to the project while any tool call is decided or runs. */
@@ -238,11 +241,12 @@ export const open = (on: any, project: Project, received: unknown[] = [], clock 
     received.push(e)
     return { text: e.text, context: e.context }
   })
-  on('tool.call', ($: any, e: any) => {
+  on('tool.call', async ($: any, e: any) => {
     received.push(e)
     project.others?.(project)
     if (project.denied) return { deny: 'denied' }
     seen.ran++
+    if (e.tool === 'Bash' && project.runs) await clock.sleep(project.runs)
     if (e.tool === 'Bash') project.shell?.(project)
     const done = e.tool === 'Skill' ? 'skill' : e.tool === 'Bash' ? 'command' : 'file'
     return project.failed ? { result: `${done} failed`, isError: true } : { result: `${done} ran` }
@@ -261,8 +265,8 @@ export const call = ($: any, name: string) => $.tool.call({ tool: 'Skill', skill
 export const compact = ($: any, change: object = {}) =>
   $.session.compact({ trigger: 'manual', messages: [{ role: 'user', text: 'a long task', toolUses: [] }], ...change })
 
-/** The tools that write the file they name, with the argument that names it. */
-export const WRITERS = { Write: 'file_path', Edit: 'file_path', MultiEdit: 'file_path', NotebookEdit: 'notebook_path' } as const
+/** The tools that write the file they name, with the argument that names it, as the hook knows them. */
+export { WRITERS }
 
 /** The model writes a file with a tool, `Write` unless named. A path from the project's root is made absolute. */
 export const write = ($: any, file: string, tool: keyof typeof WRITERS = 'Write', change: object = {}) =>

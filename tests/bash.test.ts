@@ -66,6 +66,16 @@ test('a denied Bash call gives nothing, though another process writes meanwhile,
   expect(seen).toEqual({ context: [], warnings: [], ran: 0 })
 })
 
+test('a denied Bash call whose first look fails gives no line, and the next call that runs gives it', async ($, on) => {
+  const where = project(it => put(it, 'new.md', 'new'), { denied: true, listing: 'failing' })
+  const seen = open(on, where)
+  expect(await bash($)).toEqual({ deny: 'denied' })
+  expect(seen).toEqual({ context: [], warnings: [], ran: 0 })
+  where.denied = undefined
+  expect(await bash($)).toEqual({ result: 'command ran' })
+  expect(seen.warnings).toEqual(['no reminder to rethink a written file: git failed with exit code 128 in /work'])
+})
+
 test('a Bash call inside a sub-agent brings the reminder from the sub-agent\'s list', async ($, on) => {
   const where = project(it => put(it, 'new.md', `${it.files['new.md']}+`))
   open(on, where)
@@ -150,10 +160,6 @@ test('an error inside the hook before the key is read costs the Bash call nothin
 for (const [fault, change, line] of [
   ['a failing Git before the call', { listing: 'failing' }, missed('git failed with exit code 128 in /work')],
   ['a failing Git after the call', { shell: it => { put(it, 'new.md', SECRET); it.listing = 'failing' } }, missed('git failed with exit code 128 in /work')],
-  ['an unreadable file before the call', { files: { 'docs/old.md': SECRET }, errors: { docs: 'EACCES' } },
-    missed('a changed file could not be read in /work (Permission denied)')],
-  ['an unreadable file after the call', { shell: it => { put(it, 'docs/a.md', SECRET); it.errors = { docs: 'EACCES' } } },
-    missed('a changed file could not be read in /work (Permission denied)')],
   ['an error inside the hook after the key is read', { shell: it => { put(it, 'new.md', SECRET); it.broken = true } }, missed('the hook could not run')],
 ] as [string, Partial<Project>, string][]) {
   test(`${fault} costs no Bash call and gives one line for the session, without text from a file`, async ($, on) => {
@@ -187,6 +193,43 @@ for (const [look, change] of [
   })
 }
 
+/** Whether a call returns exactly when the clock reaches `at`, and not a millisecond before. */
+const returnsAt = async (clock: any, calling: Promise<unknown>, at: number) => {
+  let done = false
+  calling.then(() => { done = true })
+  await clock.advance(at - 1)
+  const early = done
+  await clock.advance(1)
+  return !early && done
+}
+
+test('the two looks of one Bash call share five seconds, so the second stops when they are used up', async ($, on) => {
+  const clock = mock.clock(on)
+  const seen = open(on, project(it => put(it, 'new.md', SECRET), { listing: 3000 }), [], clock)
+  const calling = bash($)
+  expect(await returnsAt(clock, calling, 5000)).toBe(true)
+  expect(await calling).toEqual({ result: 'command ran' })
+  expect(seen.warnings).toEqual([missed('Git or the disk did not answer within 5 seconds')])
+})
+
+test('the time of the command itself does not count against the five seconds of its looks', async ($, on) => {
+  const clock = mock.clock(on)
+  const seen = open(on, project(it => put(it, 'new.md', 'new'), { listing: 2000, runs: 10_000 }), [], clock)
+  const calling = bash($)
+  expect(await returnsAt(clock, calling, 14_000)).toBe(true)
+  expect(await calling).toEqual({ result: 'command ran', context: [reminder('new.md')] })
+  expect(seen.warnings).toEqual([])
+})
+
+test('a line about a missed reminder replaces each character that would break it', async ($, on) => {
+  const tree = '/tr\u2028ee\u202e'
+  const seen = open(on, project(it => put(it, `${tree}/a.md`, 'a'), {
+    cwd: tree, checkouts: { [tree]: '/work/.git' }, files: { [`${tree}/${CONFIG}`]: '{"lintWithMath": [".md"]}' }, listing: 'failing',
+  }))
+  expect(await bash($)).toEqual({ result: 'command ran' })
+  expect(seen.warnings).toEqual([missed('git failed with exit code 128 in /tr?ee?')])
+})
+
 test('faults of Bash and Write calls give one line for the whole session', async ($, on) => {
   const where = project(it => put(it, 'new.md', SECRET), { listing: 'failing' })
   const seen = open(on, where)
@@ -200,3 +243,31 @@ test('a session that works in the project through a symlink names the written fi
   open(on, project(it => put(it, 'docs/a.md', 'a'), { cwd: '/link', links: { '/link': '/work' } }))
   expect((await bash($)).context).toEqual([reminder('docs/a.md')])
 })
+
+test('a file written through a symlinked directory and through Bash is named once per prompt, by its spelling', async ($, on) => {
+  // A real Write has created its file before the hook looks, so both files are there.
+  const where = project(it => put(it, 'docs/a.md', `${it.files['docs/a.md']}+`), {
+    cwd: '/link', links: { '/link': '/work' }, files: { 'docs/a.md': 'a', 'docs/b.md': 'b' },
+  })
+  open(on, where)
+  expect((await write($, '/link/docs/a.md')).context).toEqual([reminder('docs/a.md')])
+  expect((await bash($)).context).toBeUndefined()
+  await say($)
+  expect((await bash($)).context).toEqual([reminder('docs/a.md')])
+  expect((await write($, '/link/docs/a.md')).context).toBeUndefined()
+  expect((await write($, '/link/docs/b.md')).context).toEqual([reminder('docs/b.md')])
+})
+
+for (const [when, change, named] of [
+  ['before the call', { files: { 'docs/old.md': SECRET }, errors: { docs: 'EACCES' } }, 'new.md'],
+  ['after the call', { shell: it => { put(it, 'new.md', 'new'); put(it, 'docs/a.md', SECRET); it.errors = { docs: 'EACCES' } } }, 'docs/a.md new.md'],
+] as [string, Partial<Project>, string][]) {
+  test(`a changed file that cannot be read ${when} counts by its Git state alone, and the other files still count`, async ($, on) => {
+    const where = project(it => put(it, 'new.md', 'new'), change)
+    const seen = open(on, where)
+    expect(await bash($)).toEqual({ result: 'command ran', context: [reminder(named)] })
+    where.shell = it => put(it, 'next.md', 'next')
+    expect(await bash($)).toEqual({ result: 'command ran', context: [reminder('next.md')] })
+    expect(seen).toEqual({ context: [], warnings: [missed('a changed file could not be read in /work (Permission denied)')], ran: 2 })
+  })
+}

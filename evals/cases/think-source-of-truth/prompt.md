@@ -12,4 +12,4 @@ allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
 disallowed_tools: [Agent]
 ---
 
-Can a rejected booking still be confirmed? Save the model to model.md and the answer to answer.md.
+Can a rejected booking still be confirmed? Save the model to model.md, and end your reply with the answer.
