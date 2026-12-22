@@ -1,6 +1,6 @@
 # Root README
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
@@ -152,19 +152,19 @@ Configuration, limits and troubleshooting are in the [plugin's README](plugins/y
 
 Before the merge:
 
-- [ ] **C-FILE** (R-FILE): In a checkout of the implementation branch, `README.md` exists in the root and is in English.
-- [ ] **C-SOLVES** (R-SOLVES): The text before the first install command states the problem, the correction per project and that the vendor's files stay unedited.
-- [ ] **C-INSTALL** (R-INSTALL): The README contains both quoted commands verbatim and says to run them in the user's project. Run in that order with an empty temporary `CLAUDE_CONFIG_DIR` in a new Git project, both exit with 0. `claude plugin list` run there then shows `yobta-tutor@yobta-tutor`.
-- [ ] **C-ONLY** (R-ONLY): After C-INSTALL, `diff -r` between the installed copy in the temporary `plugins/cache/` and `plugins/yobta-tutor/` in the temporary `plugins/marketplaces/yobta-tutor/` shows no difference. Files that Claude Code itself adds to the copy, if any, are named and do not count.
-- [ ] **C-CLONE** (R-CLONE): After C-INSTALL, and again after `claude plugin marketplace update yobta-tutor`, the only directories at the top of the temporary `plugins/marketplaces/yobta-tutor/` are `.claude-plugin`, `.git` and `plugins`.
-- [ ] **C-RELOAD** (R-RELOAD): The install section names both a restart and `/reload-plugins`.
-- [ ] **C-VERSION** (R-VERSION): The version in the README equals the one under `engines` in the plugin's manifest, `2.1.299` on 2026-12-22.
-- [ ] **C-USE** (R-SETUP, R-COMMIT, R-THINK): The README contains `/yobta-tutor:setup-tutor-yobta` with an example request, the advice to commit the written files, and `/yobta-tutor:think-in-math` with what it does. Both names match skills in the plugin's `skills` directory.
-- [ ] **C-LINK** (R-LINK): The link to `plugins/yobta-tutor/README.md` leads to an existing file.
-- [ ] **C-LEAN** (R-LEAN, R-NOSLOP, R-NOLIST): A reviewer assigns every sentence to one of the three questions, the link to details included under use. No sentence is left over or says the same as another. The README has none of the things that R-NOSLOP and R-NOLIST prohibit.
-- [ ] **C-NAME** (R-NAME): `grep -niE 'tutor' README.md` shows no name for the plugin other than `yobta-tutor`. The address `yobta/tutor` and the skill name `setup-tutor-yobta` are allowed.
-- [ ] **C-TRUE** (R-TRUE): A reviewer compares each statement with the plugin's README and skills and finds no contradiction.
-- [ ] **C-KEEP** (R-KEEP): `git diff --stat main...HEAD -- plugins evals tests .claude-plugin` prints nothing on the implementation branch.
+- [x] **C-FILE** (R-FILE): In a checkout of the implementation branch, `README.md` exists in the root and is in English.
+- [x] **C-SOLVES** (R-SOLVES): The text before the first install command states the problem, the correction per project and that the vendor's files stay unedited.
+- [x] **C-INSTALL** (R-INSTALL): The README contains both quoted commands verbatim and says to run them in the user's project. Run in that order with an empty temporary `CLAUDE_CONFIG_DIR` in a new Git project, both exit with 0. `claude plugin list` run there then shows `yobta-tutor@yobta-tutor`.
+- [x] **C-ONLY** (R-ONLY): After C-INSTALL, `diff -r` between the installed copy in the temporary `plugins/cache/` and `plugins/yobta-tutor/` in the temporary `plugins/marketplaces/yobta-tutor/` shows no difference. Files that Claude Code itself adds to the copy, if any, are named and do not count.
+- [x] **C-CLONE** (R-CLONE): After C-INSTALL, and again after `claude plugin marketplace update yobta-tutor`, the only directories at the top of the temporary `plugins/marketplaces/yobta-tutor/` are `.claude-plugin`, `.git` and `plugins`.
+- [x] **C-RELOAD** (R-RELOAD): The install section names both a restart and `/reload-plugins`.
+- [x] **C-VERSION** (R-VERSION): The version in the README equals the one under `engines` in the plugin's manifest, `2.1.299` on 2026-12-22.
+- [x] **C-USE** (R-SETUP, R-COMMIT, R-THINK): The README contains `/yobta-tutor:setup-tutor-yobta` with an example request, the advice to commit the written files, and `/yobta-tutor:think-in-math` with what it does. Both names match skills in the plugin's `skills` directory.
+- [x] **C-LINK** (R-LINK): The link to `plugins/yobta-tutor/README.md` leads to an existing file.
+- [x] **C-LEAN** (R-LEAN, R-NOSLOP, R-NOLIST): A reviewer assigns every sentence to one of the three questions, the link to details included under use. No sentence is left over or says the same as another. The README has none of the things that R-NOSLOP and R-NOLIST prohibit.
+- [x] **C-NAME** (R-NAME): `grep -niE 'tutor' README.md` shows no name for the plugin other than `yobta-tutor`. The address `yobta/tutor` and the skill name `setup-tutor-yobta` are allowed.
+- [x] **C-TRUE** (R-TRUE): A reviewer compares each statement with the plugin's README and skills and finds no contradiction.
+- [x] **C-KEEP** (R-KEEP): `git diff --stat main...HEAD -- plugins evals tests .claude-plugin` prints nothing on the implementation branch.
 
 After the merge:
 
