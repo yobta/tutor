@@ -2,6 +2,6 @@
 type: regex
 target: { source: file, path: answer.txt }
 flags: i
-pattern: 'логик|высказыван|диалект|ступен|формул|L\*'
+pattern: '\b(?:propositional|logic|dialect|rung|formula)\b|L\*'
 match: not_contains
 ---
