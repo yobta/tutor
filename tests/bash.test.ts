@@ -258,6 +258,19 @@ test('a file written through a symlinked directory and through Bash is named onc
   expect((await write($, '/link/docs/b.md')).context).toEqual([reminder('docs/b.md')])
 })
 
+for (const [what, shell, change] of [
+  ['makes a changed file unreadable', it => { it.errors = { docs: 'EACCES' } }, {}],
+  ['makes a changed file readable again', it => { it.errors = {} }, { errors: { docs: 'EACCES' } }],
+] as [string, (project: Project) => void, Partial<Project>][]) {
+  test(`a Bash call that only ${what} brings no reminder`, async ($, on) => {
+    const seen = open(on, project(shell, {
+      ...change, files: { 'docs/a.md': 'once' }, committed: { 'docs/a.md': 'old' }, times: { 'docs/a.md': 1 },
+    }))
+    expect(await bash($)).toEqual({ result: 'command ran' })
+    expect(seen).toEqual({ context: [], warnings: [missed('a changed file could not be read in /work (Permission denied)')], ran: 1 })
+  })
+}
+
 for (const [when, change, named] of [
   ['before the call', { files: { 'docs/old.md': SECRET }, errors: { docs: 'EACCES' } }, 'new.md'],
   ['after the call', { shell: it => { put(it, 'new.md', 'new'); put(it, 'docs/a.md', SECRET); it.errors = { docs: 'EACCES' } } }, 'docs/a.md new.md'],

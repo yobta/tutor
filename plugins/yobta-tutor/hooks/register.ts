@@ -303,7 +303,7 @@ const restore = async ($: EngineInterface) => {
 }
 
 /** The tools that write the one file they name, with the argument that names it. The hook's matcher and tests use it. */
-export const WRITERS ={ Write: 'file_path', Edit: 'file_path', MultiEdit: 'file_path', NotebookEdit: 'notebook_path' } as const
+export const WRITERS = { Write: 'file_path', Edit: 'file_path', MultiEdit: 'file_path', NotebookEdit: 'notebook_path' } as const
 
 /** The list of the main conversation. A sub-agent's list goes by its ID. */
 const MAIN = ''
@@ -451,9 +451,13 @@ const readChanges = async ($: EngineInterface, root: string, extensions: string[
   return changes
 }
 
+/** Whether a file changed between two looks. Without a modification time on either side, only its status counts. */
+const differs = (before: string | undefined, after: string) =>
+  !before || (before.length > 2 && after.length > 2 ? before !== after : before.slice(0, 2) !== after.slice(0, 2))
+
 /** The files that a call wrote, by name: new in the list, or with another state or modification time than before. */
 const compare = (before: Changes, after: Changes) =>
-  [...after].filter(([file, state]) => state && before.get(file) !== state).map(([file]) => file).sort()
+  [...after].filter(([file, state]) => state && differs(before.get(file), state)).map(([file]) => file).sort()
 
 /** What the active checkout's changes are before a `Bash` call, or `undefined` if the reminder is off there. */
 const lookBefore = ($: EngineInterface) => attempt($, async state => {
