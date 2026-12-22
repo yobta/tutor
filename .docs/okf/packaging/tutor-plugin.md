@@ -4,8 +4,16 @@ title: Tutor plugin and marketplace
 description: How the repository packages one plugin with two skills behind its own marketplace, which files reach a client, and what a version number promises.
 resource: https://github.com/yobta/tutor/tree/main/plugins/yobta-tutor
 tags: [packaging, distribution, versioning]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-22T12:43:19Z" }
+generated: { by: claude-code/claude-opus-5-6, at: "2026-12-22T13:06:36Z" }
 sources:
+  - id: root-readme
+    resource: https://github.com/yobta/tutor/blob/main/README.md
+    title: Root README
+    last_modified: "2026-12-22T13:06:04Z"
+  - id: readme-spec
+    resource: https://github.com/yobta/tutor/blob/adddaf865c6234e3d9dc5956b23db9e58e017201/.docs/scratch/spec/readme/spec.md
+    title: Spec of the root README
+    last_modified: "2026-12-22T13:06:22Z"
   - id: readme
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/README.md
     title: Plugin README
@@ -90,6 +98,26 @@ The plugin's copy of `think-in-math` is its only source, and no file of this rep
 
 Installing the plugin creates nothing in the client's project, neither a config nor a correction. Claude Code finds `hooks/hooks.json` by itself, and that file names the module to run.[^hooks-json] Neither the plugin manifest nor the client registers the hook again. The rethink reminder stays off until the client sets `lintWithMath` in the [config](../runtime/project-config.md#schema), by hand or through setup. The client commits the config. Otherwise the key works only in that checkout.[^math-spec]
 
+# How a client gets it
+
+The [root README](https://github.com/yobta/tutor/blob/main/README.md) is what visitors of the repository see. It says only what the plugin solves, how to install it and how to use it, and it leaves details to the plugin's README. It does not ship. It lists neither the bundled practices nor their vendors, and it has no badges, slogans or other filler.[^readme-spec] It repeats the oldest supported Claude Code version from the manifest, so change both together.
+
+A client installs from GitHub with these commands, in the project that will use the plugin:[^root-readme]
+
+```sh
+claude plugin marketplace add yobta/tutor --sparse .claude-plugin plugins
+claude plugin install yobta-tutor@yobta-tutor --scope project
+```
+
+Installing must bring nothing from outside the plugin.[^readme-spec] Claude Code keeps two copies in `plugins/` of its own directory. This is what they held on 2026-12-22:[^readme-spec]
+
+| Copy | Content |
+| --- | --- |
+| `cache/`, the installed plugin | The files of `plugins/yobta-tutor/`, and `.in_use`, which Claude Code adds |
+| `marketplaces/`, the clone of the marketplace | With `--sparse`, the two named directories and the files in the repository's root. Without it, the whole repository, `.docs/`, `evals/` and `tests/` included |
+
+The option also holds after `claude plugin marketplace update`. Git always checks out the root files in this mode. Only a separate repository for the marketplace would keep them out, and that was left out of scope.[^readme-spec]
+
 # Version policy
 
 The policy takes effect with the first public release. Until then the plugin is a prototype that only its maintainer runs, and a version number promises nothing about compatibility. That is why 0.0.2 could follow 0.1.0,[^spec] and why the config got a new place and format without a migration.[^evals-spec]
@@ -131,3 +159,5 @@ The check of the finished plugin on 2026-12-22 installed it from a clone of the 
 [^hooks-json]: Hook registration
 [^math-spec]: Spec for think-in-math in the plugin
 [^math-final]: Ticket on the finished plugin with think-in-math
+[^root-readme]: Root README
+[^readme-spec]: Spec of the root README

@@ -3,8 +3,16 @@ type: Playbook
 title: Release Tutor
 description: Steps for publishing a new version of the plugin, checking that it arrives and rolling it back.
 tags: [release, packaging]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T18:55:08Z" }
+generated: { by: claude-code/claude-opus-5-6, at: "2026-12-22T13:06:36Z" }
 sources:
+  - id: root-readme
+    resource: https://github.com/yobta/tutor/blob/main/README.md
+    title: Root README
+    last_modified: "2026-12-22T13:06:04Z"
+  - id: readme-spec
+    resource: https://github.com/yobta/tutor/blob/adddaf865c6234e3d9dc5956b23db9e58e017201/.docs/scratch/spec/readme/spec.md
+    title: Spec of the root README
+    last_modified: "2026-12-22T13:06:22Z"
   - id: spec
     resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/tutor/spec.md
     title: Tutor spec
@@ -37,10 +45,10 @@ sources:
    - The installed version and the list of commands are the expected ones.
    - A client's correction is the same before and after the upgrade. For the first release there is nothing to upgrade, so a fresh install is the baseline.
 5. Have the operator publish the reviewed revision of this repository, because only the operator pushes.[^strategy] Tag that same revision `v<version>` and provide the release notes. The tag keeps each earlier version reproducible.
-6. Install the published version in a client repository:
+6. Install the published version in a client repository with the commands of the root README.[^root-readme] `--sparse` [keeps the working directories of this repository out](../packaging/tutor-plugin.md#how-a-client-gets-it) of the client's copy of the marketplace.[^readme-spec]
 
    ```sh
-   claude plugin marketplace add yobta/tutor
+   claude plugin marketplace add yobta/tutor --sparse .claude-plugin plugins
    claude plugin install yobta-tutor@yobta-tutor --scope project
    ```
 
@@ -63,3 +71,5 @@ Release a corrected version with a higher number that restores the earlier compa
 [^evals-readme]: Evals and hook tests
 [^final]: Ticket on the finished plugin
 [^strategy]: Branching strategy of this repository
+[^root-readme]: Root README
+[^readme-spec]: Spec of the root README
