@@ -44,3 +44,4 @@ Evals of 2026-12-22 with `claude-opus-5-5`, judge `claude-haiku-4-5`, 3 runs eac
 - **Without the plugin**, one run: `own-hook-listed` 0.33.
 - **An addition to the skill:** if the project already keeps corrections at the paths that the hook expects, the proposed config names their directory, so no file moves.
 - **For ticket 07:** `evals/project-with-hook.sh` builds the project in the current directory. Its hook was seen to deliver rules in real sessions, for a typed and a called skill, and `npm run check` passes. Both need `node`. With asdf, set `ASDF_NODEJS_VERSION`, or the hook fails silently.
+- **Trials of ticket 07:** four trials show the third criterion, see [its comments](07-check-the-finished-setup.md#trials). They ran before the last change of the skill, a sentence about the branch of the commit, so the criterion stays open until a trial on the final text.

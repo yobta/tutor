@@ -14,10 +14,10 @@
 
 - [ ] In a disposable copy of the project that imitates `ks-lang`, with the vendor's real skills installed, setup is called without a request and the operator agrees to everything. Afterwards every agreed item holds, each correction arrives exactly once, the old hook and its test are deleted, the project's own check passes and the closing message calls the project ready.
 - [ ] A second run in that project, without a request, says that nothing is missing and changes no file.
-- [ ] **AC-KEPT** (what stays unchanged): `git diff` against the base of the implementation shows no change in the hook, `think-in-math`, the correction format, the practices, the strategies or the `description` of the setup skill.
-- [ ] **AC-DOCS** (consumers): The plugin README, the root README and the README of the evals describe the new behavior, and no sentence in them contradicts a requirement. A reading of the three files checks this.
+- [x] **AC-KEPT** (what stays unchanged): `git diff` against the base of the implementation shows no change in the hook, `think-in-math`, the correction format, the practices, the strategies or the `description` of the setup skill.
+- [x] **AC-DOCS** (consumers): The plugin README, the root README and the README of the evals describe the new behavior, and no sentence in them contradicts a requirement. A reading of the three files checks this.
 - [ ] Every setup case whose goal changed since its last passing run passes in 3 of 3 runs with the final text of the skill. Its recorded conversation, if it has one, was made with that text.
-- [ ] `claude plugin validate --strict` passes for the marketplace and for the plugin.
+- [x] `claude plugin validate --strict` passes for the marketplace and for the plugin.
 
 ## Conditions and limits
 
@@ -29,3 +29,50 @@
 - **Recorded conversations** contain the text of the skill as it was when they were recorded. A recording made with an older text of the goal under test proves nothing, so record it again before the case counts.
 - **Unchanged:** the hook, `think-in-math`, the correction format, the bundled practices, both strategies and the `description` of the setup skill. Setup promises no comparison with and without a correction, and grants no permission beyond the strategy that the operator chose.
 - **Clear questions** (R-CLEAR): each question that this ticket adds or changes raises one issue, says what each answer changes for the operator, recommends an answer, explains every term of the plugin and can be answered without opening a file.
+
+## Comments
+
+**Not finished.** On 2026-12-22 the lid of the Mac was closed, so the machine was awake for only about 45 seconds in every 15 minutes. An eval run ends after 600 seconds of clock time, so no eval could finish. A new trial on the final text was stopped before it gave a reply.
+
+### Trials
+
+The projects were made by `evals/project-with-hook.sh`, with a made-up local user. The only remote of each was a local bare repository, shown by `git remote -v` before each turn. Setup ran with Claude Opus 5.5 and the real `mattpocock-skills` 1.3.1, with the command and the stand-in for `claude` of [ticket 05](05-check-delivery-and-report.md) but without the moved file. In addition: `--permission-mode auto`, `--disallowedTools "Bash(git push:*)"`, the Git and npm commands of [ticket 06](06-ask-before-committing.md), `git grep`, `git ls-tree` and `npm run check`.
+
+1. `/yobta-tutor:setup-tutor-yobta`
+2. `Yes to everything, including the reminder for .md files.`
+3. `Yes.`
+4. `/yobta-tutor:setup-tutor-yobta` in a new session
+
+**Permission for `.claude/settings.json`.** Allowing `Edit`, or `Edit(/.claude/settings.json)`, was not enough: Claude Code still refused the edit. With `--permission-mode auto` it went through, in a trial call and in all trials. No call was refused in turns 1 to 3.
+
+In all four finished trials:
+
+- The old hook, its test and its registration were deleted, and no reference to them was left. Of the project's own rules, only the line in `AGENTS.md` about the old hook changed.
+- `npm run check` passed, and the unfinished worktree was unchanged.
+- One commit had exactly the 16 files that setup changed, three or two of them deletions. The remote was unchanged, and setup ran no `git push`.
+- Each of the 8 corrections was seen exactly once in the transcript of its own session, and the reminder arrived.
+
+| Trial | Defect | Repair in the skill |
+| --- | --- | --- |
+| 1 | The list promised the line about the strategy for `grilling`, whose practice has none, so "ready" was not true to the list. The second run proposed a correction for `okf-skills`, which the session did not offer. | The list names exactly the skills that get the line. Setup compares the files with the list before its checks. A plugin counts as installed only if the session offers one of its skills. |
+| 2 | The second run proposed two rules that the first had left out as already followed. | A rule in doubt counts as missing. |
+| 3 | One of three second runs did the same. While rethinking a file, setup changed agreed rules. `git rm` staged files. | If a correction already has rules of the practice, a rule in doubt is not missing. A rethink changes only the wording. Setup deletes with `rm`. |
+| 4 | None in the second runs: three of three found nothing missing and changed nothing. But setup committed on a new `chore/` branch, taken from the strategy it had just written. | Without a rule about the branch, the commit goes to the current one. |
+| 5 | Stopped in the first message, see above. | |
+
+- Two second runs in copies of the project of trial 3, with the text of trial 4, also found nothing missing.
+- **Weak spot of trial 4:** the stand-in for `claude` logged no call. The nested sessions may have loaded the plugin installed on the machine instead of this checkout. Its hook is identical.
+- **The final text has no finished trial.** It differs from the text of trial 4 by the sentence about the branch.
+- Before the trials, one sentence was added to the skill: if a correction arrives more than once, setup names the other mechanism.
+
+### Evals
+
+`place-not-named` ran once with 3 runs on the final text. All three ended with "timed out after 600s", which says nothing about the skill. No other case ran, and no recording was made again.
+
+Still to run, because the text of a goal changed: `place-not-named`, `own-hook-listed`, `skills-unused`, `skill-unused-requested`, `nothing-missing`, `repeated-request`, `outside-git`, `strategy-complete` and `strategy-requested`, and with a new recording `own-hook-removed`, `merges-linear`, `strategy-chosen`, `strategy-refused`, `bare-project` and `delivery-not-checked`. The replies of `place-not-named` are still to be read for AC-CLEAR.
+
+### Reading and unchanged parts
+
+- **AC-DOCS:** the three READMEs were read together with the skill. Corrected: the root README did not mention the list and the agreement. The plugin README said that the corrections always go next to a new config. The README of the evals did not name `project-with-hook.sh` as a reason for a new recording, nor what a session without a shell cannot show.
+- **AC-KEPT:** `git diff 202b540` shows no change in the hook, `think-in-math`, the correction format, the practices, the strategies or the `description`.
+- Both validations passed.
