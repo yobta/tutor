@@ -62,6 +62,7 @@ The list can contain these items:
 | A correction for a skill | The plugin has practices for an installed skill, or your request concerns it. Rules that the project or the skill already follows are left out. Matt Pocock's skills get none if the project does not describe its issue tracker, except a skill that your request concerns. Setup then says once that `/setup-matt-pocock-skills` configures them. |
 | A move of a correction | It is not where the hook looks for it. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. |
 | A branching strategy | The project uses Git and has no complete strategy, or you ask to change it. |
+| The removal of a duplicate mechanism | A hook or script of your project already does a job of the plugin, such as giving rules to skills, so the rules would arrive twice. Setup proposes to keep the plugin and to remove the other with its tests and every reference to it. It says what you lose and which unfinished branches rely on it. |
 | A change of the [reminder](#rethink-written-files) | You ask for it. |
 
 The practices and strategies are samples. Where one differs from a rule of your project, setup proposes your rule.
@@ -131,6 +132,6 @@ The check costs one short session with the Haiku model for each correction, and 
 
 The closing message names each file that setup wrote and says for each item you agreed to whether it is done, not done or not checked, with the reason. It calls the project ready only if every item is done and checked. Without a shell, for example, setup cannot start the sessions and says so. If you agreed to the reminder but to no correction, there is no corrections directory yet. The hook then shows a warning each time you use a skill, until the first correction is written, and the closing message says so too.
 
-The check shows that the text arrives, and not how the skill behaves with it. To see that, run the chosen skill on a representative task. If behavior is unchanged, check that the plugin is enabled and that the file's path matches the exact skill name. Remove any duplicate legacy injector only after reviewing its other responsibilities.
+The check shows that the text arrives, and not how the skill behaves with it. To see that, run the chosen skill on a representative task. If behavior is unchanged, check that the plugin is enabled and that the file's path matches the exact skill name. If the rules arrive twice, another hook delivers them too. Run setup again, and it proposes to remove that hook.
 
 To turn off the plugin for the project, run `claude plugin disable yobta-tutor@yobta-tutor --scope project`. Start a fresh session after that or after deleting a correction, because text that was already delivered can remain in an open conversation.
