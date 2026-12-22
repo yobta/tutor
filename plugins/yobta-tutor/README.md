@@ -56,7 +56,7 @@ Setup starts with the config.
 | `.yobta/tutor.json` | What setup does |
 | --- | --- |
 | Missing | Creates it at the place you name, or in a `.yobta` directory the project already has. Otherwise it proposes places, recommends one and writes nothing until you choose. Corrections go into `tutor/` next to it. |
-| Usable | Keeps the file as it is and uses its directory for corrections. |
+| Usable | Keeps the file as it is and uses its directory for corrections. Only `lintWithMath` changes, and only when you agree to the reminder or ask for a change. |
 | Broken | Names the problem and proposes the smallest repair. It changes no file until you agree, and then repairs only that problem. |
 
 If you name a place that Git ignores, setup says that the config would not be found there and waits for another choice. `.claude` is a possible place, but Claude Code protects it and may ask you before setup writes there.
@@ -92,6 +92,8 @@ To have the model rethink files without being asked, list their extensions under
 ```json
 { "lintWithMath": [".md"] }
 ```
+
+Setup offers the reminder when it creates the config. It recommends `[".md"]` and writes the key only after you agree. You can also ask setup to turn the reminder on, to change its extensions or to turn it off. Turning it off removes the key.
 
 Only an array turns the reminder on. An entry counts if it is a string that starts with a dot, and it matches the end of a file name, case included. Other entries are skipped.
 
