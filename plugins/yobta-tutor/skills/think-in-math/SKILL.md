@@ -29,7 +29,7 @@ output(P)     = x in the reply;  F(x) in the reasoning, or where the caller asks
 light(P) ⇔ |unknowns(P)| = 1 ∧ L*(P) = 0 ∧ ¬writes .md
 ```
 
-`unknowns(P)` are the unknowns step 1 names, `L*(P)` the rung step 2 picks. Start here. On the light path the model is one rung-0 formula with its sentence; its witness is the data of `P`, its check one boundary case, and the reply is that one sentence, in the language step 7 names, with nothing before or after it. Move to the full path the moment `P` needs a second formula or a rung above 0.
+`unknowns(P)` are the unknowns step 1 names, `L*(P)` the rung step 2 picks. Start here. On the light path the model is one rung-0 formula with its sentence; its witness is the data of `P`, its check one boundary case, and the reply is that one sentence, in the language step 7 names, with nothing before or after it: a yes or a no belongs inside that sentence, not in a sentence of its own. Move to the full path the moment `P` needs a second formula or a rung above 0.
 
 ## Full path
 
