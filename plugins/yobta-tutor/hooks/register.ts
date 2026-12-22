@@ -72,11 +72,12 @@ const closestFirst = (a: string, b: string) =>
 /** How many milliseconds a skill waits for its correction, and a tool call for its reminder. */
 const LIMIT = 5000
 
-/** The outcome of some work, or the fault `late` once the time is up. Claude Code does not limit the calls of a hook. */
+/** The outcome of some work, or the fault `late` once `ms` are up. Claude Code does not limit the calls of a hook. */
 const inTime = <T>($: EngineInterface, work: Promise<T>,
   late = 'corrections could not be looked up and read within 5 seconds: Git or the disk is too slow',
+  ms = LIMIT,
 ) => new Promise<T>((resolve, reject) => {
-  const timer = $.clock.after(LIMIT, () => reject(new Fault(late)))
+  const timer = $.clock.after(ms, () => reject(new Fault(late)))
   // After the time is up, neither the answer nor an error has an effect.
   work.then(resolve, reject).finally(() => timer.cancel())
 })
@@ -381,11 +382,12 @@ const MISSED = 'no reminder to rethink a written file'
 /** What some work for a reminder gave, `undefined` after a fault, and the fault to show if the key was read. */
 type Attempt<T> = { value: T | undefined; fault?: { error: unknown } }
 
-/** Some work for a reminder within the time limit. A fault is returned, not shown. */
-const attempt = async <T>($: EngineInterface, work: (state: State) => Promise<T>, on = false): Promise<Attempt<T>> => {
+/** Some work for a reminder within `ms`. A fault is returned, not shown. */
+const attempt = async <T>($: EngineInterface, work: (state: State) => Promise<T>, on = false, ms = LIMIT,
+): Promise<Attempt<T>> => {
   const state: State = { on, late: false }
   const late = `${MISSED}: Git or the disk did not answer within 5 seconds`
-  return inTime($, work(state), late).then(value => ({ value }), error => {
+  return inTime($, work(state), late, ms).then(value => ({ value }), error => {
     state.late = true
     return { value: undefined, fault: state.on ? { error } : undefined }
   })
@@ -400,9 +402,9 @@ const report = async ($: EngineInterface, fault: Attempt<unknown>['fault']) => {
   warn($, fault.error, `${MISSED}: the hook could not run`)
 }
 
-/** Some work for a reminder within the time limit, or `undefined` after a fault, which is shown at once. */
-const guard = async <T>($: EngineInterface, work: (state: State) => Promise<T>, on = false) => {
-  const { value, fault } = await attempt($, work, on)
+/** Some work for a reminder within `ms`, or `undefined` after a fault, which is shown at once. */
+const guard = async <T>($: EngineInterface, work: (state: State) => Promise<T>, on = false, ms = LIMIT) => {
+  const { value, fault } = await attempt($, work, on, ms)
   await report($, fault)
   return value
 }
@@ -488,8 +490,11 @@ export const register: Register = on => {
   })
 
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+    // Both looks share one limit, and the command's own time does not count. Without a clock, each gets the whole limit.
+    const started = await $.clock.now().catch(() => NaN)
     // A first look that runs out of time lets the command run without it.
     const { value: before, fault } = await lookBefore($)
+    const left = LIMIT - (await $.clock.now().catch(() => NaN) - started)
     const answer = await next(e)
     // A command counts whether or not it ended with an error. A denied call gets nothing, not even the line.
     if (answer.deny !== undefined) return answer
@@ -499,7 +504,7 @@ export const register: Register = on => {
     const text = await guard($, async state => {
       const after = await readChanges($, root, extensions)
       return readReminder($, e.agentId ?? MAIN, after ? compare(changes, after) : [], state)
-    }, true)
+    }, true, Number.isNaN(left) ? LIMIT : Math.max(0, left))
     return text ? { ...answer, context: [...(answer.context ?? []), text] } : answer
   })
 

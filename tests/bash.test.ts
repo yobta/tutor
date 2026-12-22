@@ -197,6 +197,34 @@ for (const [look, change] of [
   })
 }
 
+/** Whether a call returns exactly when the clock reaches `at`, and not a millisecond before. */
+const returnsAt = async (clock: any, calling: Promise<unknown>, at: number) => {
+  let done = false
+  calling.then(() => { done = true })
+  await clock.advance(at - 1)
+  const early = done
+  await clock.advance(1)
+  return !early && done
+}
+
+test('the two looks of one Bash call share five seconds, so the second stops when they are used up', async ($, on) => {
+  const clock = mock.clock(on)
+  const seen = open(on, project(it => put(it, 'new.md', SECRET), { listing: 3000 }), [], clock)
+  const calling = bash($)
+  expect(await returnsAt(clock, calling, 5000)).toBe(true)
+  expect(await calling).toEqual({ result: 'command ran' })
+  expect(seen.warnings).toEqual([missed('Git or the disk did not answer within 5 seconds')])
+})
+
+test('the time of the command itself does not count against the five seconds of its looks', async ($, on) => {
+  const clock = mock.clock(on)
+  const seen = open(on, project(it => put(it, 'new.md', 'new'), { listing: 2000, runs: 10_000 }), [], clock)
+  const calling = bash($)
+  expect(await returnsAt(clock, calling, 14_000)).toBe(true)
+  expect(await calling).toEqual({ result: 'command ran', context: [reminder('new.md')] })
+  expect(seen.warnings).toEqual([])
+})
+
 test('a line about a missed reminder replaces each character that would break it', async ($, on) => {
   const tree = '/tr\u2028ee\u202e'
   const seen = open(on, project(it => put(it, `${tree}/a.md`, 'a'), {

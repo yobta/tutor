@@ -31,6 +31,8 @@ export type Project = {
   times?: Record<string, number>
   /** The listing of changed files fails, or takes this many milliseconds. Other answers of Git are unchanged. */
   listing?: 'failing' | number
+  /** How many milliseconds a `Bash` call runs. */
+  runs?: number
   /** What a `Bash` call does to the project while it runs. */
   shell?: (project: Project) => void
   /** What other processes do to the project while any tool call is decided or runs. */
@@ -238,11 +240,12 @@ export const open = (on: any, project: Project, received: unknown[] = [], clock 
     received.push(e)
     return { text: e.text, context: e.context }
   })
-  on('tool.call', ($: any, e: any) => {
+  on('tool.call', async ($: any, e: any) => {
     received.push(e)
     project.others?.(project)
     if (project.denied) return { deny: 'denied' }
     seen.ran++
+    if (e.tool === 'Bash' && project.runs) await clock.sleep(project.runs)
     if (e.tool === 'Bash') project.shell?.(project)
     const done = e.tool === 'Skill' ? 'skill' : e.tool === 'Bash' ? 'command' : 'file'
     return project.failed ? { result: `${done} failed`, isError: true } : { result: `${done} ran` }
