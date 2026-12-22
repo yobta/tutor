@@ -35,7 +35,7 @@ light(P) ⇔ |unknowns(P)| = 1 ∧ L*(P) = 0 ∧ ¬writes .md
 
 ### 1. Name the entities
 
-Write down the carriers (sets), the variables, the data (what is given) and the unknown (what the solution settles). Before you name them, look for the project's glossary of step 7: its root `GLOSSARY.md` and the capsule glossaries its glossary map links. Read what you find: the entities of `P` that it names go by its terms, whatever word `P` uses for them.
+Write down the carriers (sets), the variables, the data (what is given) and the unknown (what the solution settles). Before you name them, look for the project's glossary that step 7 names, and read what you find: the entities of `P` that it names go by its terms, whatever word `P` uses for them.
 
 **Source of truth.** When `P` states or settles a fact of the project you work in, find what that project treats as its source of truth, `truth(P)`, by the formula below. `truth(P)` joins the data of `P`. An empty `truth(P)` is no fault: model `P` from its own data.
 

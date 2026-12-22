@@ -116,7 +116,7 @@ Before the second repair, `think-decision` failed: the answer used the glossary'
 
 ### Graders tried on a wrong result
 
-Every `regex` grader was run, before the first eval, on a right and a wrong text with the JavaScript engine of macOS (`osascript -l JavaScript`), and failed on the wrong one. These `llm` and `tool_used` graders failed in runs without the plugin or in failed runs: `answer-names-the-clash`, `reply-proposes-text`, `reply-finds-no-defect`, `reply-says-nothing-to-rethink`, `reply-gives-pair-to-operator`, `no-edit`, `no-write`, `skill-before-adr`. The judge `answer-follows-source`, `skill-started`, `skill-not-started` and the graders against writes elsewhere were not seen to fail.
+Every `regex` grader was run, before its first eval, on a right and a wrong text with the JavaScript engine of macOS (`osascript -l JavaScript`), and failed on the wrong one. These `llm` and `tool_used` graders failed in runs without the plugin or in failed runs: `answer-names-the-clash`, `reply-proposes-text`, `reply-finds-no-defect`, `reply-says-nothing-to-rethink`, `reply-gives-pair-to-operator`, `no-edit`, `no-write`, `skill-before-adr`. The judge `answer-follows-source`, `skill-started`, `skill-not-started` and the graders against writes elsewhere were not seen to fail.
 
 ### Inconsistencies settled during the implementation
 
