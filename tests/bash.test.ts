@@ -66,6 +66,16 @@ test('a denied Bash call gives nothing, though another process writes meanwhile,
   expect(seen).toEqual({ context: [], warnings: [], ran: 0 })
 })
 
+test('a denied Bash call whose first look fails gives no line, and the next call that runs gives it', async ($, on) => {
+  const where = project(it => put(it, 'new.md', 'new'), { denied: true, listing: 'failing' })
+  const seen = open(on, where)
+  expect(await bash($)).toEqual({ deny: 'denied' })
+  expect(seen).toEqual({ context: [], warnings: [], ran: 0 })
+  where.denied = undefined
+  expect(await bash($)).toEqual({ result: 'command ran' })
+  expect(seen.warnings).toEqual(['no reminder to rethink a written file: git failed with exit code 128 in /work'])
+})
+
 test('a Bash call inside a sub-agent brings the reminder from the sub-agent\'s list', async ($, on) => {
   const where = project(it => put(it, 'new.md', `${it.files['new.md']}+`))
   open(on, where)
@@ -186,6 +196,15 @@ for (const [look, change] of [
     expect(received.map(e => e.command)).toEqual(['make docs'])
   })
 }
+
+test('a line about a missed reminder replaces each character that would break it', async ($, on) => {
+  const tree = '/tr\u2028ee\u202e'
+  const seen = open(on, project(it => put(it, `${tree}/a.md`, 'a'), {
+    cwd: tree, checkouts: { [tree]: '/work/.git' }, files: { [`${tree}/${CONFIG}`]: '{"lintWithMath": [".md"]}' }, listing: 'failing',
+  }))
+  expect(await bash($)).toEqual({ result: 'command ran' })
+  expect(seen.warnings).toEqual([missed('git failed with exit code 128 in /tr?ee?')])
+})
 
 test('faults of Bash and Write calls give one line for the whole session', async ($, on) => {
   const where = project(it => put(it, 'new.md', SECRET), { listing: 'failing' })

@@ -209,9 +209,14 @@ const readCorrection = async ($: EngineInterface, { root, directory }: Correctio
   }
 }
 
-/** Show the operator one line. Claude Code puts the name of the plugin in front, and the model does not get it. */
-const warn = ($: EngineInterface, error: unknown) => {
-  const line = error instanceof Fault ? error.message : 'the hook could not run, so no project corrections were applied'
+/**
+ * Show the operator one line: a fault's message, or `otherwise` for any other error.
+ * Claude Code puts the name of the plugin in front, and the model does not get it.
+ */
+const warn = ($: EngineInterface, error: unknown,
+  otherwise = 'the hook could not run, so no project corrections were applied',
+) => {
+  const line = error instanceof Fault ? error.message : otherwise
   $.ui.log(line.replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '?'))
 }
 
@@ -373,23 +378,33 @@ const readReminder = async ($: EngineInterface, agent: string, listed: string[],
 /** The beginning of every line about a reminder that could not be given. */
 const MISSED = 'no reminder to rethink a written file'
 
-/**
- * Some work for a reminder within the time limit, or `undefined` after a fault.
- * Once the key is read, a fault shows the operator one line per session.
- */
-const guard = async <T>($: EngineInterface, work: (state: State) => Promise<T>, on = false) => {
+/** What some work for a reminder gave, `undefined` after a fault, and the fault to show if the key was read. */
+type Attempt<T> = { value: T | undefined; fault?: { error: unknown } }
+
+/** Some work for a reminder within the time limit. A fault is returned, not shown. */
+const attempt = async <T>($: EngineInterface, work: (state: State) => Promise<T>, on = false): Promise<Attempt<T>> => {
   const state: State = { on, late: false }
   const late = `${MISSED}: Git or the disk did not answer within 5 seconds`
-  return inTime($, work(state), late).catch(async error => {
+  return inTime($, work(state), late).then(value => ({ value }), error => {
     state.late = true
-    if (!state.on) return undefined
-    const session = await $.session.id().catch(() => '')
-    if (!warned.has(session)) {
-      warned.add(session)
-      $.ui.log(error instanceof Fault ? error.message : `${MISSED}: the hook could not run`)
-    }
-    return undefined
+    return { value: undefined, fault: state.on ? { error } : undefined }
   })
+}
+
+/** Show the operator the line of a fault, once per session. */
+const report = async ($: EngineInterface, fault: Attempt<unknown>['fault']) => {
+  if (!fault) return
+  const session = await $.session.id().catch(() => '')
+  if (warned.has(session)) return
+  warned.add(session)
+  warn($, fault.error, `${MISSED}: the hook could not run`)
+}
+
+/** Some work for a reminder within the time limit, or `undefined` after a fault, which is shown at once. */
+const guard = async <T>($: EngineInterface, work: (state: State) => Promise<T>, on = false) => {
+  const { value, fault } = await attempt($, work, on)
+  await report($, fault)
+  return value
 }
 
 /** The reminder for the files a call of an agent wrote, within the time limit. */
@@ -427,7 +442,7 @@ const compare = (before: Changes, after: Changes) =>
   [...after].filter(([file, state]) => state && before.get(file) !== state).map(([file]) => file).sort()
 
 /** What the active checkout's changes are before a `Bash` call, or `undefined` if the reminder is off there. */
-const lookBefore = ($: EngineInterface) => guard($, async state => {
+const lookBefore = ($: EngineInterface) => attempt($, async state => {
   const found = await readExtensions($, await $.session.cwd()).catch(() => undefined)
   // Projects without the key pay nothing more.
   if (!found?.extensions.length) return undefined
@@ -474,10 +489,12 @@ export const register: Register = on => {
 
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
     // A first look that runs out of time lets the command run without it.
-    const before = await lookBefore($)
+    const { value: before, fault } = await lookBefore($)
     const answer = await next(e)
-    // A command counts whether or not it ended with an error.
-    if (answer.deny !== undefined || !before) return answer
+    // A command counts whether or not it ended with an error. A denied call gets nothing, not even the line.
+    if (answer.deny !== undefined) return answer
+    await report($, fault)
+    if (!before) return answer
     const { root, extensions, changes } = before
     const text = await guard($, async state => {
       const after = await readChanges($, root, extensions)
