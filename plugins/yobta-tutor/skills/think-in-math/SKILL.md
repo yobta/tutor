@@ -29,13 +29,13 @@ output(P)     = x in the reply;  F(x) in the reasoning, or where the caller asks
 light(P) ⇔ |unknowns(P)| = 1 ∧ L*(P) = 0 ∧ ¬writes .md
 ```
 
-`unknowns(P)` are the unknowns step 1 names, `L*(P)` the rung step 2 picks. Start here. On the light path the model is one rung-0 formula with its sentence; its witness is the data of `P`, its check one boundary case, and the reply is that one sentence. Move to the full path the moment `P` needs a second formula or a rung above 0.
+`unknowns(P)` are the unknowns step 1 names, `L*(P)` the rung step 2 picks. Start here. On the light path the model is one rung-0 formula with its sentence; its witness is the data of `P`, its check one boundary case, and the reply is that one sentence, in the language step 7 names, with nothing before or after it. Move to the full path the moment `P` needs a second formula or a rung above 0.
 
 ## Full path
 
 ### 1. Name the entities
 
-Write down the carriers (sets), the variables, the data (what is given) and the unknown (what the solution settles).
+Write down the carriers (sets), the variables, the data (what is given) and the unknown (what the solution settles). Before you name them, look for the project's glossary that step 7 names, and read what you find: the entities of `P` that it names go by its terms, whatever word `P` uses for them.
 
 **Source of truth.** When `P` states or settles a fact of the project you work in, find what that project treats as its source of truth, `truth(P)`, by the formula below. `truth(P)` joins the data of `P`. An empty `truth(P)` is no fault: model `P` from its own data.
 
@@ -45,7 +45,7 @@ truth(P) = the sources the project's instructions and the docs they point to nam
            else ∅
 ```
 
-Done when the unknown is named, everything `P` mentions is a carrier, a variable or a datum, and, when `P` states or settles a fact of the project, `truth(P)` is among the data or known to be empty.
+Done when the unknown is named, everything `P` mentions is a carrier, a variable or a datum, the project's glossary was looked for, and, when `P` states or settles a fact of the project, `truth(P)` is among the data or known to be empty.
 
 ### 2. Pick the dialect
 
@@ -140,4 +140,4 @@ Inconsistent
   φ ∧ χ ⊢ ⊥ — <sentence>
 ```
 
-On the light path the model is its one line `φ — <sentence>`. The model is your working output: it stays in your reasoning, or goes where the caller asks for it (Boundary → `output`). The reply carries `x`: the sentences of `F(x) \ Meta`, with formulas only as step 8 shows them.
+On the light path the model is its one line `φ — <sentence>`. The model is your working output: it stays in your reasoning, or goes where the caller asks for it (Boundary → `output`), in the form above, without headings or list marks. The reply carries `x`: the sentences of `F(x) \ Meta`, with formulas only as step 8 shows them.
