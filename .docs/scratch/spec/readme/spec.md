@@ -22,7 +22,7 @@ A very short `README.md` in the root answers three questions: what the plugin so
 
 ## Decisions of the operator
 
-Source: two messages of 2026-12-22. D1 to D3 come from "i need the read me, very lean zero slop, what it solves, how to install, how to use". D4 comes from "let's make it sure the skill install is NOT pulling anything outside the plugin".
+Source: three messages of 2026-12-22. D1 to D3 come from "i need the read me, very lean zero slop, what it solves, how to install, how to use". D4 comes from "let's make it sure the skill install is NOT pulling anything outside the plugin". D5 comes from "we talk about the top-lever readme, what they see in the git repo".
 
 | Name | Decision |
 | --- | --- |
@@ -30,6 +30,7 @@ Source: two messages of 2026-12-22. D1 to D3 come from "i need the read me, very
 | D2 | It is very lean and has no filler. |
 | D3 | It covers what the plugin solves, how to install it and how to use it. |
 | D4 | Installing pulls nothing from outside the plugin. |
+| D5 | The README is the one in the repository's root, which visitors of the repository see. |
 
 ## Facts
 
@@ -41,10 +42,6 @@ Source: two messages of 2026-12-22. D1 to D3 come from "i need the read me, very
 | F-PACKAGE | Clients receive only `plugins/yobta-tutor/`. The installed copy, in `plugins/cache/` of Claude Code's directory, has no other file. Tried on 2026-12-22. |
 | F-CLONE | `claude plugin marketplace add yobta/tutor` also clones the whole repository into `plugins/marketplaces/`, with `.claude/`, `.docs/`, `evals/` and `tests/`. Tried on 2026-12-22. |
 | F-SPARSE | With `--sparse .claude-plugin plugins`, that clone has only these two directories and the files in the repository's root. Git always checks out the root files in this mode. The option is kept when the marketplace is updated. Tried on 2026-12-22. |
-
-## Assumptions
-
-- **A-ROOT:** "The read me" means the missing README in the root, not a rewrite of the plugin's README. The operator has not confirmed this.
 
 ## User Stories
 
@@ -60,7 +57,7 @@ Source: two messages of 2026-12-22. D1 to D3 come from "i need the read me, very
 
 ## Requirements
 
-- **R-FILE** (D1, A-ROOT; N-WHY): The repository has a `README.md` in its root, written in English.
+- **R-FILE** (D1, D5; N-WHY): The repository has a `README.md` in its root, written in English.
 - **R-SOLVES** (D3; N-WHY): The README says that installed skills do not know the project's own rules, and that `yobta-tutor` corrects them per project without editing the vendor's files.
 - **R-INSTALL** (D3, D4, F-PUBLIC, F-SPARSE; N-INSTALL, N-ONLY): The README gives these commands and says to run them in the project that will use the plugin:
 
@@ -88,7 +85,7 @@ Source: two messages of 2026-12-22. D1 to D3 come from "i need the read me, very
 
 ### What stays unchanged
 
-- **R-KEEP** (A-ROOT, F-PACKAGE; N-LEAN): Nothing under `plugins/`, `evals/`, `tests/` or `.claude-plugin/` changes, the plugin's version included.
+- **R-KEEP** (D5, F-PACKAGE; N-LEAN): Nothing under `plugins/`, `evals/`, `tests/` or `.claude-plugin/` changes, the plugin's version included.
 
 There are no configuration edits.
 
