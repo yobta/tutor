@@ -160,10 +160,6 @@ test('an error inside the hook before the key is read costs the Bash call nothin
 for (const [fault, change, line] of [
   ['a failing Git before the call', { listing: 'failing' }, missed('git failed with exit code 128 in /work')],
   ['a failing Git after the call', { shell: it => { put(it, 'new.md', SECRET); it.listing = 'failing' } }, missed('git failed with exit code 128 in /work')],
-  ['an unreadable file before the call', { files: { 'docs/old.md': SECRET }, errors: { docs: 'EACCES' } },
-    missed('a changed file could not be read in /work (Permission denied)')],
-  ['an unreadable file after the call', { shell: it => { put(it, 'docs/a.md', SECRET); it.errors = { docs: 'EACCES' } } },
-    missed('a changed file could not be read in /work (Permission denied)')],
   ['an error inside the hook after the key is read', { shell: it => { put(it, 'new.md', SECRET); it.broken = true } }, missed('the hook could not run')],
 ] as [string, Partial<Project>, string][]) {
   test(`${fault} costs no Bash call and gives one line for the session, without text from a file`, async ($, on) => {
@@ -261,3 +257,17 @@ test('a file written through a symlinked directory and through Bash is named onc
   expect((await write($, '/link/docs/a.md')).context).toBeUndefined()
   expect((await write($, '/link/docs/b.md')).context).toEqual([reminder('docs/b.md')])
 })
+
+for (const [when, change, named] of [
+  ['before the call', { files: { 'docs/old.md': SECRET }, errors: { docs: 'EACCES' } }, 'new.md'],
+  ['after the call', { shell: it => { put(it, 'new.md', 'new'); put(it, 'docs/a.md', SECRET); it.errors = { docs: 'EACCES' } } }, 'docs/a.md new.md'],
+] as [string, Partial<Project>, string][]) {
+  test(`a changed file that cannot be read ${when} counts by its Git state alone, and the other files still count`, async ($, on) => {
+    const where = project(it => put(it, 'new.md', 'new'), change)
+    const seen = open(on, where)
+    expect(await bash($)).toEqual({ result: 'command ran', context: [reminder(named)] })
+    where.shell = it => put(it, 'next.md', 'next')
+    expect(await bash($)).toEqual({ result: 'command ran', context: [reminder('next.md')] })
+    expect(seen).toEqual({ context: [], warnings: [missed('a changed file could not be read in /work (Permission denied)')], ran: 2 })
+  })
+}

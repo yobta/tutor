@@ -347,8 +347,8 @@ const nameOf = (file: string, cwds: string[]) => {
   return cwd ? file.slice(cwd.length + 1) : file
 }
 
-/** Whether the key was read, and whether the time is up. */
-type State = { on: boolean; late: boolean }
+/** Whether the key was read, whether the time is up, and a fault that left the outcome of the work usable. */
+type State = { on: boolean; late: boolean; fault?: { error: unknown } }
 
 /** The files whose own config lists their extension. A fault while a config is looked up keeps it off without a line. */
 const keepListed = async ($: EngineInterface, files: string[], state: State) => {
@@ -393,7 +393,7 @@ const attempt = async <T>($: EngineInterface, work: (state: State) => Promise<T>
 ): Promise<Attempt<T>> => {
   const state: State = { on, late: false }
   const late = `${MISSED}: Git or the disk did not answer within 5 seconds`
-  return inTime($, work(state), late, ms).then(value => ({ value }), error => {
+  return inTime($, work(state), late, ms).then(value => ({ value, fault: state.on ? state.fault : undefined }), error => {
     state.late = true
     return { value: undefined, fault: state.on ? { error } : undefined }
   })
@@ -422,11 +422,12 @@ const remindOrWarn = ($: EngineInterface, agent: string, files: string[]) =>
 /** The command that names each changed and each untracked file of a checkout, also inside an untracked directory. */
 const STATUS = ['git', 'status', '--porcelain', '-z', '--untracked-files=all']
 
-/** The files with a listed extension that Git names in a checkout, each with its state and modification time. */
+/** The files with a listed extension that Git names in a checkout, each with its status and modification time, or its status alone if it cannot be read. */
 type Changes = Map<string, string>
 
 /** What Git names in a checkout, or `undefined` without Git. */
-const readChanges = async ($: EngineInterface, root: string, extensions: string[]): Promise<Changes | undefined> => {
+const readChanges = async ($: EngineInterface, root: string, extensions: string[], state: State,
+): Promise<Changes | undefined> => {
   const answer = await askGit($, root, STATUS, MISSED)
   if (answer === undefined) return undefined
   const changes: Changes = new Map()
@@ -438,9 +439,14 @@ const readChanges = async ($: EngineInterface, root: string, extensions: string[
     if (/[RC]/.test(entry.slice(0, 2))) at++
     const file = `${root}/${entry.slice(3)}`
     if (!isListed(file, extensions)) continue
-    const stat = await look($, file).catch(blame(`${MISSED}: a changed file could not be read in ${root}`))
+    const status = entry.slice(0, 2)
+    // A file that cannot be read counts by its status alone, so that it does not hide the others.
+    const known = await look($, file).then(stat => stat && `${status} ${stat.mtimeMs}`, error => {
+      state.fault ??= { error: new Fault(`${MISSED}: a changed file could not be read in ${root} (${reasonOf(error)})`) }
+      return status
+    })
     // A file that is gone was not written.
-    changes.set(file, stat ? `${entry.slice(0, 2)} ${stat.mtimeMs}` : '')
+    changes.set(file, known ?? '')
   }
   return changes
 }
@@ -455,7 +461,7 @@ const lookBefore = ($: EngineInterface) => attempt($, async state => {
   // Projects without the key pay nothing more.
   if (!found?.extensions.length) return undefined
   state.on = true
-  const changes = await readChanges($, found.root, found.extensions)
+  const changes = await readChanges($, found.root, found.extensions, state)
   return changes && { ...found, changes }
 })
 export const register: Register = on => {
@@ -508,7 +514,7 @@ export const register: Register = on => {
     if (!before) return answer
     const { root, extensions, changes } = before
     const text = await guard($, async state => {
-      const after = await readChanges($, root, extensions)
+      const after = await readChanges($, root, extensions, state)
       return readReminder($, e.agentId ?? MAIN, after ? compare(changes, after) : [], state)
     }, true, Number.isNaN(left) ? LIMIT : Math.max(0, left))
     return text ? { ...answer, context: [...(answer.context ?? []), text] } : answer
