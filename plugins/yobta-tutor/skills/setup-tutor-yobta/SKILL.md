@@ -30,11 +30,12 @@ Compare the project with the request, the practices and the strategies. Every di
 | --- | --- | --- |
 | Config | It is missing | `tutor.json` with the content `{}` in a `.yobta` directory where the hook finds it: at the place the request names, else in the `.yobta` directory the project already has, even if only another plugin uses it. Choose among several as above. If there is neither, propose exactly one place that Git does not ignore: the root, the directory with the project's instructions for agents, or `.claude`. If the hook would not find the config at the place the request names, say so and propose another place instead. Never propose to change what Git ignores. |
 | Repair of the config | It is invalid JSON or not an object, or `corrections` is not the path of a directory inside the project | The smallest edit that repairs it, with the problem it solves. A directory that does not exist yet is no problem: its first correction creates it. |
-| Correction | An installed skill has a practice, or the request concerns the skill | One item for each skill, with the rules that its correction lacks. From the practice take only rules that change the installed behavior. Take paths, checks, tools and delivery rules from this project. Without a practice, derive the rules from the request. |
+| Correction | An installed skill in use has a practice, or the request concerns the skill | One item for each skill, with the rules that its correction lacks. From the practice take only rules that change the installed behavior. Take paths, checks, tools and delivery rules from this project. Without a practice, derive the rules from the request. |
 | Move of a correction | It lies outside the configured directory | Its move to the path that follows from its skill name. A file that is also linked, loaded or meant for people stays in place: propose copying only its rules for the skill. |
 | Branching strategy | The project uses Git and has no complete strategy, or the operator asks to change it | The strategy that fits, adapted to the project, with the pointer to it and its line in the corrections. [Achieve](#achieve) says where the file goes. A strategy is complete if the project's instructions say where each branch starts, who merges finished work and how, and when a branch is removed. |
 | Reminder | The request turns `lintWithMath` on for named extensions, changes it or turns it off | That change of the config. Turning it off sets `"lintWithMath": []` |
 
+- Every installed skill is in use, except those of the plugin `mattpocock-skills` if no file of the project describes its issue tracker. They are then unused, apart from each one that the request concerns. A request about the branching strategy concerns none of them. An unused skill gets no item and no line about the strategy.
 - A rule that the installed skill or the project already follows is not an item. If you cannot read the installed skill, treat a rule of the practice as missing unless the project already has it.
 - Where a practice or a strategy differs from a rule of the project, propose the project's rule. The sample fills only what the project leaves open. The operator can ask to replace the project's rule.
 - Recommend the remote strategy if the project already works through pull requests or several people push to it, and the local one otherwise. Work out the base branch and who merges from the project. Without a knowledge base, finished specs stay where they are.
@@ -42,6 +43,7 @@ Compare the project with the request, the practices and the strategies. Every di
 ### Show the list and wait
 
 - Show all items in one message, as a numbered list with the requested changes first. Each item says in plain language what happens now, what will happen and which files change. For a correction, name every rule it adds.
+- If skills are unused, say once, in one sentence outside the list, that Matt Pocock's skills are left out because the project does not describe its issue tracker, and that `/setup-matt-pocock-skills` configures them. Ask nothing about it and do not mention it again.
 - For a branching strategy, also say how the local and the remote one differ: who merges, when the knowledge base is updated and when a worktree is removed.
 - Also ask in the same message whether Claude should rethink `.md` files after it writes them, in a yes-or-no question of its own, and recommend a yes. Say what each answer changes. After a yes, Claude is reminded to reread each such file and to fix gaps, contradictions and filler, which costs time and tokens on each write, and the config gets `"lintWithMath": [".md"]`. After a no, Claude does not reread files by itself, the operator can still start a rethink by hand with `/yobta-tutor:think-in-math --rethink`, and the config gets `"lintWithMath": []`, so that setup does not ask again. Do not ask which extensions to list. Leave the question out if `lintWithMath` is already an array, or if the request names extensions, changes them or turns the reminder off. A request to turn the reminder on without extensions always gets the question.
 - End with the questions. The first asks whether to carry out the list. It says that a yes makes all the listed changes, that a refused item leaves everything as its "now" describes, which items need another item, and which answer you recommend. Ask about anything else only if the project and the conversation leave it open and the answer changes the result. Each question raises one issue, says in itself what each answer changes for the operator, and recommends an answer.
@@ -67,7 +69,7 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 - Each requested behavior appears in the smallest project correction for the skill responsible for it. For a change spanning several skills, each carries only its part.
 - Once the operator agrees to a strategy, its text is in `branching-strategy.md` next to the project's other instructions for agents, or in `docs/agents/` if there is no such place. The base branch replaces `<base>`, the project's own rules replace the lines that differ from them, and rows and lines for things the project does not have, such as maps or a knowledge base, are left out.
 - With that file, `AGENTS.md` or `CLAUDE.md`, whichever holds the project's instructions, tells agents to read it before any change. If neither exists, setup creates `CLAUDE.md`.
-- With that file, each installed skill whose practice has the line about the branching strategy has a correction with that line, copied word for word, at the end of Pre.
+- With that file, each installed skill in use whose practice has the line about the branching strategy has a correction with that line, copied word for word, at the end of Pre.
 - Once the operator agrees to the reminder, or asks to turn it on or to change its extensions, the config has `lintWithMath` with the extensions the operator chose, each a string that starts with a dot.
 - Once the operator declines the reminder or agrees to turn it off, the config has `"lintWithMath": []`. If the operator refused the config itself, none is created for this.
 
@@ -90,10 +92,21 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 - Without agreement to the strategy, neither its file nor the pointer to it is written, and no correction gets its line.
 - The config gets no `lintWithMath` before the operator has answered the question about the reminder, and lists no extension without a yes.
 
+### Check what arrives
+
+Check after the last write, before the closing message.
+
+- **Each correction that setup wrote or moved.** Start a separate session in the root of the project, with the exact skill name: `claude -p "/<skill name>" --model haiku --tools "" --strict-mcp-config --max-turns 1 --output-format json`. It has no tools, so it changes nothing. Its exit code and its reply prove nothing. Read its transcript: the file `<session_id>.jsonl`, with the `session_id` from the output, in a subdirectory of `~/.claude/projects/`, or of `$CLAUDE_CONFIG_DIR/projects/` if that variable is set. The correction arrived if an entry of the type `hook_additional_context` contains its text.
+- **The reminder, if the operator agreed to turn it on or to change it.** It arrives as added context right after setup writes a file with a listed extension. If this run wrote no such file, first make sure that you have a tool that can delete a file, such as a shell. With one, write a temporary file next to the config, look for the reminder and delete the file without rethinking it. Without one, write no temporary file and report the reminder as not checked.
+- **After a failed check,** look for the cause. If a file of an agreed item is not at the path or not in the state that was agreed, put it right and check again. The agreement covers this, even if something else moved or changed the file, so do not ask. If the cause lies elsewhere, or the repair does not help, change nothing more and report it.
+- **If a check is not possible,** for example because you have no shell or the session does not start, report the item as not checked. Never call the skill itself as a check. A skill with `context: fork` in its frontmatter gets no correction from a typed command, so report its correction as not checked.
+
 ## Post
 
 - Every difference that setup found was on the list, and each agreed item is carried out.
 - The project has a usable config, unless the operator refused it, and the operator knows where the corrections are.
 - Each affected skill has a self-contained, link-free correction at the path that follows from its name.
 - Setup changed only what the operator agreed to. Repeating setup in a finished project changes nothing.
-- The closing message states what setup wrote and where.
+- The closing message names each file that setup wrote and gives the state of each agreed item: done, not done with the reason, or not checked with the reason. A correction is done only if its check showed that it arrived.
+- The closing message calls the project ready only if every agreed item is done and checked. Otherwise it says that the project is not ready yet and what is open. "Ready apart from one check" is not allowed either.
+- If no corrections directory exists, the closing message says that the plugin shows a warning at each use of a skill until the first correction is written.

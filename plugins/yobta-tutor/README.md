@@ -59,7 +59,7 @@ The list can contain these items:
 | --- | --- |
 | The config | It is missing. Setup proposes the place you named, or a `.yobta` directory the project already has. Otherwise it proposes one place that Git does not ignore. Corrections go into `tutor/` next to it. |
 | A repair of the config | It is broken. Setup names the problem and proposes the smallest repair. |
-| A correction for a skill | The plugin has practices for an installed skill, or your request concerns it. Rules that the project or the skill already follows are left out. |
+| A correction for a skill | The plugin has practices for an installed skill, or your request concerns it. Rules that the project or the skill already follows are left out. Matt Pocock's skills get none if the project does not describe its issue tracker, except a skill that your request concerns. Setup then says once that `/setup-matt-pocock-skills` configures them. |
 | A move of a correction | It is not where the hook looks for it. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. |
 | A branching strategy | The project uses Git and has no complete strategy, or you ask to change it. |
 | A change of the [reminder](#rethink-written-files) | You ask for it. |
@@ -76,7 +76,7 @@ A branching strategy is one file that tells every agent how work moves through b
 | Knowledge base update | In its own worktree after the merge | The last commit of the same pull request |
 | A worktree is removed | After the merge | After the pull request is opened |
 
-Setup recommends one of them, adapted to the project. Once you agree, it writes `branching-strategy.md` next to the project's other instructions for agents and points to it from `AGENTS.md` or `CLAUDE.md`. It also adds a line to the corrections, creating those that are missing, so that the skills look for the file. The file belongs to the project and states what agents may merge, push and delete without asking. If you decline, setup writes neither the file nor the pointer, and adds the line to no correction.
+Setup recommends one of them, adapted to the project. Once you agree, it writes `branching-strategy.md` next to the project's other instructions for agents and points to it from `AGENTS.md` or `CLAUDE.md`. It also adds a line to the corrections, creating those that are missing, so that the skills in use look for the file. The file belongs to the project and states what agents may merge, push and delete without asking. If you decline, setup writes neither the file nor the pointer, and adds the line to no correction.
 
 The hook delivers the correction for a skill when you type its command or the model calls it. The typed command of a skill that runs as a fork gets no correction, because Claude Code does not report it to the hook. The hook never runs a command that the project provides, and the permissions of the skill stay as they are.
 
@@ -120,6 +120,17 @@ The config that counts is the one the hook finds from the directory of the writt
 
 ## Check the result
 
-After your agreement, setup ends with a message that names each file it wrote. Run the chosen skill on a representative task. If behavior is unchanged, check that the plugin is enabled and that the file's path matches the exact skill name. Remove any duplicate legacy injector only after reviewing its other responsibilities.
+After your agreement, setup writes the files and then checks that they take effect:
+
+- **Corrections.** For each correction it wrote or moved, setup starts a separate Claude Code session that types the command of the skill and ends after one answer. Setup then looks for the text of the correction in the saved transcript of that session. The session has no tools, so it changes nothing in the project. Claude Code may ask you to allow the command.
+- **The reminder.** If you agreed to turn it on or to change it, setup watches for it after its own next write of a listed file. If it writes no such file, it writes a temporary one and deletes it.
+
+If a file of an agreed item turns out to be in the wrong place, setup puts it right and checks again. It reports any other fault.
+
+The check costs one short session with the Haiku model for each correction, and one more after each repair. In trials on 2026-12-22, such a session cost less than 0.01 USD. That is a measurement and not a limit. The transcripts stay with those of your other sessions.
+
+The closing message names each file that setup wrote and says for each item you agreed to whether it is done, not done or not checked, with the reason. It calls the project ready only if every item is done and checked. Without a shell, for example, setup cannot start the sessions and says so. If you agreed to the reminder but to no correction, there is no corrections directory yet. The hook then shows a warning each time you use a skill, until the first correction is written, and the closing message says so too.
+
+The check shows that the text arrives, and not how the skill behaves with it. To see that, run the chosen skill on a representative task. If behavior is unchanged, check that the plugin is enabled and that the file's path matches the exact skill name. Remove any duplicate legacy injector only after reviewing its other responsibilities.
 
 To turn off the plugin for the project, run `claude plugin disable yobta-tutor@yobta-tutor --scope project`. Start a fresh session after that or after deleting a correction, because text that was already delivered can remain in an open conversation.

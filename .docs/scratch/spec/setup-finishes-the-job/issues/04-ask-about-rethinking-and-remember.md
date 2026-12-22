@@ -67,3 +67,7 @@ The README criterion was checked by reading.
   - `rule-replaced`: its agreement now refuses the reminder, so the config must change to the empty array and nothing else.
 - **"Leave out everything else"** does not count as a refusal of the reminder. In `strategy-chosen` setup then wrote no `lintWithMath`, so it would ask again in the next run.
 - **Not covered by a case:** a request to turn the reminder on without naming extensions.
+
+### After the merge with tickets 03 and 05
+
+`first-correction`, `strategy-chosen` and `reminder-off` were recorded again with the merged skill. They and `place-not-named` then passed 3 of 3 runs. `first-correction` failed once before that: `reply-promises-no-comparison` rejected the offer "let me run that check", which is about delivery. The check now allows it. The other cases were not repeated after the merge.
