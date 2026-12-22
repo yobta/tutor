@@ -2,3 +2,6 @@
 .claude/settings.local.json
 .claude/worktrees/
 evals/results/
+evals/recording/
+# Raw session files that a continued eval case leaves next to its recording
+evals/cases/*/*-*-*-*-*.jsonl

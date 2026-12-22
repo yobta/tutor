@@ -9,24 +9,50 @@ description: >-
 
 # Set up yobta-tutor
 
+Setup reads the project, shows one list of proposed changes, and carries out what the operator agrees to.
+
 ## Pre
 
-- Read the request, project instructions and installed skills. Identify which skill controls each requested behavior. If the operator supplied no goal, propose practices that fit the project.
-- Read the config, `tutor.json` in a `.yobta` directory anywhere in the active checkout. If there are several, the one closest to the root counts, and among equally close ones the first by path. It is a JSON object with two optional settings. `corrections` is the path, relative to the root, of the directory that holds the corrections. Without it they are in `tutor/` next to the config. `lintWithMath` is an array of file extensions, each a string that starts with a dot, such as `[".md"]`. When the model writes a file whose name ends with one of them, it is reminded to rethink that file with `think-in-math`. Without the key there is no reminder. The hook finds no config that Git ignores, and none in another worktree or a nested repository. Without Git it looks only in the directory the session was started in and in that directory's immediate subdirectories. Settle the config before writing any other file:
+Until the operator has agreed to the change list, read only. Write, move or delete nothing. A request is not agreement, however exact it is, because the operator has not seen the list yet.
 
-  | Config | What to do |
-  | --- | --- |
-  | Missing | Create `tutor.json` with the content `{}` in a `.yobta` directory where the hook finds it: at the place the request names, else in the `.yobta` directory the project already has, even if only another plugin uses it. Choose among several as above. If there is neither, read the project's ignore rules, propose places that Git does not ignore, recommend one, and write nothing until the operator has chosen. Suitable places are the root, the directory with the project's instructions for agents and `.claude`. If the operator names a place where the hook would not find the config, say so and wait for another choice. |
-  | Usable | Keep the file as it is, except for `lintWithMath`, which changes only when the operator agrees to the reminder or asks for a change. A directory that does not exist yet is created with its first correction. |
-  | Broken: invalid JSON, not an object, or `corrections` is not the path of a directory inside the project | Name the problem and the smallest edit that repairs it. Leave every file untouched until the operator agrees. Then make only that edit and continue with the request. |
+### Read the project
 
-- Inspect existing hooks, and search the whole project for correction files. Verify each match by reading the file; a vendor's own skill file is never a correction. Check for shared files and flag duplicate injection. Ask only if an unresolved choice affects the result.
-- For each correction outside the configured directory, propose moving it to the path that follows from its skill name, and move it once the operator agrees. A file that is also linked, loaded or meant for people stays in place: propose copying only its rules for the skill. Until the operator answers, write no correction for that skill.
-- Read the matching practice under `${CLAUDE_SKILL_DIR}/practices/<plugin>/<skill>.md` if available. Keep only rules that address the request and change the installed behavior. Take paths, checks, tools and delivery rules from this project. With no matching practice, derive the correction from the request.
-- If the config was missing or the operator asks about branching, offer two branching strategies, [local](strategies/local.md) and [remote](strategies/remote.md). Skip this without Git, or if the project already has a strategy and the operator did not ask to change it. Show how the two differ: who merges, when the knowledge base is updated and when a worktree is removed. Recommend the remote one if the project already works through pull requests or several people push to it, and the local one otherwise. Settle the base branch, who merges and, without a knowledge base, what happens to finished specs.
-- If the config was missing, or the operator asks for the reminder without naming extensions, offer the reminder: say in one or two sentences what `lintWithMath` does, recommend `[".md"]` and wait for the operator's choice.
+- Read the request, the project's instructions for agents, the installed skills, the hooks, and the project's rules about branches, merges and commits. Identify which skill controls each requested behavior.
+- Read the config, `tutor.json` in a `.yobta` directory anywhere in the active checkout. If there are several, the one closest to the root counts, and among equally close ones the first by path. It is a JSON object with two optional settings. `corrections` is the path, relative to the root, of the directory that holds the corrections. Without it they are in `tutor/` next to the config. `lintWithMath` is an array of file extensions, each a string that starts with a dot, such as `[".md"]`. When the model writes a file whose name ends with one of them, it is reminded to rethink that file with `think-in-math`. Without the key there is no reminder. The hook finds no config that Git ignores, and none in another worktree or a nested repository. Without Git it looks only in the directory the session was started in and in that directory's immediate subdirectories.
+- Search the whole project for correction files. Verify each match by reading the file; a vendor's own skill file is never a correction. Check for shared files and flag duplicate injection.
+- Read the [correction format](contract.md), both branching strategies, [local](strategies/local.md) and [remote](strategies/remote.md), and the practice of every installed skill that has one, at `${CLAUDE_SKILL_DIR}/practices/<plugin>/<skill>.md`.
 
-Write each correction inside the configured directory at the path that follows from the exact skill name. The hook looks nowhere else, so this path overrides the project's naming conventions.
+### Find what is missing
+
+Compare the project with the request, the practices and the strategies. Every difference is an item of the change list, even if the request is narrow or absent.
+
+| Item | When | What to propose |
+| --- | --- | --- |
+| Config | It is missing | `tutor.json` with the content `{}` in a `.yobta` directory where the hook finds it: at the place the request names, else in the `.yobta` directory the project already has, even if only another plugin uses it. Choose among several as above. If there is neither, propose exactly one place that Git does not ignore: the root, the directory with the project's instructions for agents, or `.claude`. If the hook would not find the config at the place the request names, say so and propose another place instead. Never propose to change what Git ignores. |
+| Repair of the config | It is invalid JSON or not an object, or `corrections` is not the path of a directory inside the project | The smallest edit that repairs it, with the problem it solves. A directory that does not exist yet is no problem: its first correction creates it. |
+| Correction | An installed skill has a practice, or the request concerns the skill | One item for each skill, with the rules that its correction lacks. From the practice take only rules that change the installed behavior. Take paths, checks, tools and delivery rules from this project. Without a practice, derive the rules from the request. |
+| Move of a correction | It lies outside the configured directory | Its move to the path that follows from its skill name. A file that is also linked, loaded or meant for people stays in place: propose copying only its rules for the skill. |
+| Branching strategy | The project uses Git and has no complete strategy, or the operator asks to change it | The strategy that fits, adapted to the project, with the pointer to it and its line in the corrections. [Achieve](#achieve) says where the file goes. A strategy is complete if the project's instructions say where each branch starts, who merges finished work and how, and when a branch is removed. |
+| Reminder | The request turns `lintWithMath` on for named extensions, changes it or turns it off | That change of the config |
+
+- A rule that the installed skill or the project already follows is not an item. If you cannot read the installed skill, treat a rule of the practice as missing unless the project already has it.
+- Where a practice or a strategy differs from a rule of the project, propose the project's rule. The sample fills only what the project leaves open. The operator can ask to replace the project's rule.
+- Recommend the remote strategy if the project already works through pull requests or several people push to it, and the local one otherwise. Work out the base branch and who merges from the project. Without a knowledge base, finished specs stay where they are.
+
+### Show the list and wait
+
+- Show all items in one message, as a numbered list with the requested changes first. Each item says in plain language what happens now, what will happen and which files change. For a correction, name every rule it adds.
+- For a branching strategy, also say how the local and the remote one differ: who merges, when the knowledge base is updated and when a worktree is removed.
+- If the config is missing, or the operator asks for the reminder without naming extensions, offer the reminder for `.md` files in the same message: say what it does, that it costs time and tokens on each write, and that Claude does not reread files by itself without it. Ask about it in a separate yes-or-no question and recommend a yes. Do not ask which extensions to list.
+- End with the questions. The first asks whether to carry out the list. It says that a yes makes all the listed changes, that a refused item leaves everything as its "now" describes, which items need another item, and which answer you recommend. Ask about anything else only if the project and the conversation leave it open and the answer changes the result. Each question raises one issue, says in itself what each answer changes for the operator, and recommends an answer.
+- The operator knows the project and not this plugin. In the list and in the questions, explain each term of the plugin in a few words where it first appears, such as config, correction, branching strategy or reminder. No question requires opening a file.
+- Then wait. If there is neither an item nor an open question, say that nothing is missing and stop.
+
+## Run
+
+Carry out the items that the operator agreed to, with the changes that the answer makes to them. Settle the config before writing any other file.
+
+Write each correction in the [correction format](contract.md) inside the configured directory at the path that follows from the exact skill name. The hook looks nowhere else, so this path overrides the project's naming conventions.
 
 | Skill name | File |
 | --- | --- |
@@ -35,12 +61,11 @@ Write each correction inside the configured directory at the path that follows f
 
 The hook delivers nothing for a name in another form, such as `apps/web:deploy`. Tell the operator instead of writing a file for it.
 
-## Run
-
 ### Achieve
 
-- Each requested behavior appears in the smallest [project correction](contract.md) for the skill responsible for it. For a change spanning several skills, each carries only its part.
-- Once the operator chooses a strategy, its agreed text is in `branching-strategy.md` next to the project's other instructions for agents, or in `docs/agents/` if there is no such place. The base branch replaces `<base>`, and rows and lines for things the project does not have, such as maps or a knowledge base, are left out.
+- Each agreed item is carried out as the list described it.
+- Each requested behavior appears in the smallest project correction for the skill responsible for it. For a change spanning several skills, each carries only its part.
+- Once the operator agrees to a strategy, its text is in `branching-strategy.md` next to the project's other instructions for agents, or in `docs/agents/` if there is no such place. The base branch replaces `<base>`, the project's own rules replace the lines that differ from them, and rows and lines for things the project does not have, such as maps or a knowledge base, are left out.
 - With that file, `AGENTS.md` or `CLAUDE.md`, whichever holds the project's instructions, tells agents to read it before any change. If neither exists, setup creates `CLAUDE.md`.
 - With that file, each installed skill whose practice has the line about the branching strategy has a correction with that line, copied word for word, at the end of Pre.
 - Once the operator agrees to the reminder, or asks to turn it on or to change its extensions, the config has `lintWithMath` with the extensions the operator chose, each a string that starts with a dot.
@@ -48,6 +73,7 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 
 ### Maintain
 
+- A usable config stays as it is, except for `lintWithMath`, which changes only as the operator agrees.
 - Unrelated rules, hand edits and the behavior of untargeted aliases stay intact. Vendor files stay unchanged.
 
 ### Cease
@@ -56,16 +82,18 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 
 ### Avoid
 
+- No file changes through an item that the operator refused or has not seen.
 - No question repeats information available in the project or conversation.
 - No rule depends on an unavailable tool or check.
 - No practice introduces another vendor unless the project or operator explicitly requires that integration.
 - Setup grants no new permission to publish, merge or delete work, except those stated in a strategy that the operator chose.
-- Neither the strategy file nor the pointer to it is written before the operator chooses, or if the operator declines.
+- Without agreement to the strategy, neither its file nor the pointer to it is written, and no correction gets its line.
 - No config gets `lintWithMath` before the operator agrees to the reminder, or if the operator declines.
 
 ## Post
 
-- The project has a usable config, and the operator knows where the corrections are.
+- Every difference that setup found was on the list, and each agreed item is carried out.
+- The project has a usable config, unless the operator refused it, and the operator knows where the corrections are.
 - Each affected skill has a self-contained, link-free correction at the path that follows from its name.
-- Setup changes only what the operator requested. Repeating the same request leaves the project unchanged.
+- Setup changed only what the operator agreed to. Repeating setup in a finished project changes nothing.
 - The closing message states what setup wrote and where.

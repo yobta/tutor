@@ -51,19 +51,24 @@ The directory and the corrections must be inside the checkout, outside `.git` an
 
 Run `/yobta-tutor:setup-tutor-yobta` and describe the behavior to change. For example, ask for ticket breakdown to preserve every dependency from the spec without asking you to approve ticket sizes. Repeat the command with a narrower request to revise an existing correction.
 
-Setup starts with the config.
+Setup changes nothing at first. It reads the project and shows one numbered list of changes: what you asked for and everything else the project lacks, even if your request was narrow or you made none. Each item says what happens now, what will happen and which files change. You can agree to the list, change it or refuse single items. Setup then carries out exactly what you agreed to. If nothing is missing, it says so and stops.
 
-| `.yobta/tutor.json` | What setup does |
+The list can contain these items:
+
+| Item | When it is on the list |
 | --- | --- |
-| Missing | Creates it at the place you name, or in a `.yobta` directory the project already has. Otherwise it proposes places, recommends one and writes nothing until you choose. Corrections go into `tutor/` next to it. |
-| Usable | Uses its directory for corrections and keeps the file as it is. The one exception is `lintWithMath`, which changes only when you agree to the reminder or ask for a change. |
-| Broken | Names the problem and proposes the smallest repair. It changes no file until you agree, and then repairs only that problem. |
+| The config | It is missing. Setup proposes the place you named, or a `.yobta` directory the project already has. Otherwise it proposes one place that Git does not ignore. Corrections go into `tutor/` next to it. |
+| A repair of the config | It is broken. Setup names the problem and proposes the smallest repair. |
+| A correction for a skill | The plugin has practices for an installed skill, or your request concerns it. Rules that the project or the skill already follows are left out. |
+| A move of a correction | It is not where the hook looks for it. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. |
+| A branching strategy | The project uses Git and has no complete strategy, or you ask to change it. |
+| A change of the [reminder](#rethink-written-files) | You ask for it. |
 
-If you name a place that Git ignores, setup says that the config would not be found there and waits for another choice. `.claude` is a possible place, but Claude Code protects it and may ask you before setup writes there.
+The practices and strategies are samples. Where one differs from a rule of your project, setup proposes your rule.
 
-Setup then writes each correction where the hook looks for it. If it finds a correction elsewhere in the project, it proposes moving it and waits for your answer. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. Repeating a request changes nothing, and a plugin update never changes your corrections.
+If you name a place that Git ignores, setup says that the config would not be found there and proposes another. `.claude` is a possible place, but Claude Code protects it and may ask you before setup writes there. A usable config stays as it is, except for `lintWithMath`. Repeating setup in a finished project changes nothing, and a plugin update never changes your corrections.
 
-In a project with Git, setup also offers a branching strategy: one file that tells every agent how work moves through branches, worktrees and merges. It does so when it creates the config, unless the project already has a strategy, and whenever you ask about branching.
+A branching strategy is one file that tells every agent how work moves through branches, worktrees and merges. A project has a complete one if its instructions say where each branch starts, who merges finished work and how, and when a branch is removed.
 
 | | [Local](skills/setup-tutor-yobta/strategies/local.md) | [Remote](skills/setup-tutor-yobta/strategies/remote.md) |
 | --- | --- | --- |
@@ -71,7 +76,7 @@ In a project with Git, setup also offers a branching strategy: one file that tel
 | Knowledge base update | In its own worktree after the merge | The last commit of the same pull request |
 | A worktree is removed | After the merge | After the pull request is opened |
 
-Setup recommends one and waits. Once you choose, it adapts the text with you, writes `branching-strategy.md` next to the project's other instructions for agents and points to it from `AGENTS.md` or `CLAUDE.md`. It also adds a line to the corrections, creating those that are missing, so that the skills look for the file. The file belongs to the project and states what agents may merge, push and delete without asking. If you decline, setup writes neither the file nor the pointer.
+Setup recommends one of them, adapted to the project. Once you agree, it writes `branching-strategy.md` next to the project's other instructions for agents and points to it from `AGENTS.md` or `CLAUDE.md`. It also adds a line to the corrections, creating those that are missing, so that the skills look for the file. The file belongs to the project and states what agents may merge, push and delete without asking. If you decline, setup writes neither the file nor the pointer, and adds the line to no correction.
 
 The hook delivers the correction for a skill when you type its command or the model calls it. The typed command of a skill that runs as a fork gets no correction, because Claude Code does not report it to the hook. The hook never runs a command that the project provides, and the permissions of the skill stay as they are.
 
@@ -95,7 +100,7 @@ To have the model rethink files without being asked, list their extensions under
 
 Only an array turns the reminder on. An entry counts if it is a string that starts with a dot, and it matches the end of a file name, case included. Other entries are skipped.
 
-Setup offers the reminder when it creates the config. It recommends `[".md"]` and writes the key only after you agree. You can also ask setup to turn the reminder on, to change its extensions or to turn it off. Turning it off removes the key.
+If the config is missing, setup offers the reminder together with the list of changes. It recommends `[".md"]` and writes the key only after you agree. You can also ask setup to turn the reminder on, to change its extensions or to turn it off. Turning it off removes the key.
 
 The reminder follows a write through `Write`, `Edit`, `MultiEdit`, `NotebookEdit` or `Bash`. A refused call brings none. A call of the first four tools that ended with an error brings none either, while a `Bash` call counts in any case. You do not see the reminder. A sub-agent gets the reminder for the files it writes. Each agent is reminded of a file once between two of your prompts, so the fix from a rethink starts no second one.
 
@@ -113,6 +118,6 @@ The config that counts is the one the hook finds from the directory of the writt
 
 ## Check the result
 
-Setup ends with a message that names each file it wrote. Run the chosen skill on a representative task. If behavior is unchanged, check that the plugin is enabled and that the file's path matches the exact skill name. Remove any duplicate legacy injector only after reviewing its other responsibilities.
+After your agreement, setup ends with a message that names each file it wrote. Run the chosen skill on a representative task. If behavior is unchanged, check that the plugin is enabled and that the file's path matches the exact skill name. Remove any duplicate legacy injector only after reviewing its other responsibilities.
 
 To turn off the plugin for the project, run `claude plugin disable yobta-tutor@yobta-tutor --scope project`. Start a fresh session after that or after deleting a correction, because text that was already delivered can remain in an open conversation.

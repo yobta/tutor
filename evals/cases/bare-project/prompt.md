@@ -1,6 +1,6 @@
 ---
 description: |
-  The project has no instructions for agents. The operator has chosen the remote strategy, whose base is not the default branch.
+  The project has no instructions for agents. The operator has chosen the remote strategy, whose base is not the default branch, and wants only the strategy and what it needs.
 
   Goals:
   - Without a place for instructions for agents, the agreed text of the strategy is in `docs/agents/`, with the base branch filled in.
@@ -12,4 +12,4 @@ allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
 disallowed_tools: [Agent]
 ---
 
-Use the remote branching strategy in this project: you open pull requests into develop, and I review and merge them. We have no knowledge base and no maps, and finished specs stay where they are. Put the .yobta directory into the root.
+Yes to the config and to the branching strategy, with its pointer and its line in the rules for each skill. Those rules get nothing but that line. Leave out everything else.
