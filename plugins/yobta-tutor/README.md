@@ -118,6 +118,17 @@ The config that counts is the one the hook finds from the directory of the writt
 
 ## Check the result
 
-After your agreement, setup ends with a message that names each file it wrote. Run the chosen skill on a representative task. If behavior is unchanged, check that the plugin is enabled and that the file's path matches the exact skill name. Remove any duplicate legacy injector only after reviewing its other responsibilities.
+After your agreement, setup writes the files and then checks that they take effect:
+
+- **Corrections.** For each correction it wrote or moved, setup starts a separate Claude Code session that types the command of the skill and ends after one answer. Setup then looks for the text of the correction in the saved transcript of that session. The session has no tools, so it changes nothing in the project. Claude Code may ask you to allow the command.
+- **The reminder.** If you agreed to turn it on or to change it, setup watches for it after its own next write of a listed file. If it writes no such file, it writes a temporary one and deletes it.
+
+If a file of an agreed item turns out to be in the wrong place, setup puts it right and checks again. It reports any other fault.
+
+The check costs one short session with the Haiku model for each correction, and one more after each repair. In trials on 2026-12-22, such a session cost less than 0.01 USD. That is a measurement and not a limit. The transcripts stay with those of your other sessions.
+
+The closing message names each file that setup wrote and says for each item you agreed to whether it is done, not done or not checked, with the reason. It calls the project ready only if every item is done and checked. Without a shell, for example, setup cannot start the sessions and says so. If you agreed to the reminder but to no correction, there is no corrections directory yet. The hook then shows a warning each time you use a skill, until the first correction is written, and the closing message says so too.
+
+The check shows that the text arrives, and not how the skill behaves with it. To see that, run the chosen skill on a representative task. If behavior is unchanged, check that the plugin is enabled and that the file's path matches the exact skill name. Remove any duplicate legacy injector only after reviewing its other responsibilities.
 
 To turn off the plugin for the project, run `claude plugin disable yobta-tutor@yobta-tutor --scope project`. Start a fresh session after that or after deleting a correction, because text that was already delivered can remain in an open conversation.

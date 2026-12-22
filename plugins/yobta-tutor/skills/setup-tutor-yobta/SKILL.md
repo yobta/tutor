@@ -92,10 +92,21 @@ The hook delivers nothing for a name in another form, such as `apps/web:deploy`.
 - Without agreement to the strategy, neither its file nor the pointer to it is written, and no correction gets its line.
 - No config gets `lintWithMath` before the operator agrees to the reminder, or if the operator declines.
 
+### Check what arrives
+
+Check after the last write, before the closing message.
+
+- **Each correction that setup wrote or moved.** Start a separate session in the root of the project, with the exact skill name: `claude -p "/<skill name>" --model haiku --tools "" --strict-mcp-config --max-turns 1 --output-format json`. It has no tools, so it changes nothing. Its exit code and its reply prove nothing. Read its transcript: the file `<session_id>.jsonl`, with the `session_id` from the output, in a subdirectory of `~/.claude/projects/`, or of `$CLAUDE_CONFIG_DIR/projects/` if that variable is set. The correction arrived if an entry of the type `hook_additional_context` contains its text.
+- **The reminder, if the operator agreed to turn it on or to change it.** It arrives as added context right after setup writes a file with a listed extension. If this run wrote no such file, first make sure that you have a tool that can delete a file, such as a shell. With one, write a temporary file next to the config, look for the reminder and delete the file without rethinking it. Without one, write no temporary file and report the reminder as not checked.
+- **After a failed check,** look for the cause. If a file of an agreed item is not at the path or not in the state that was agreed, put it right and check again. The agreement covers this, even if something else moved or changed the file, so do not ask. If the cause lies elsewhere, or the repair does not help, change nothing more and report it.
+- **If a check is not possible,** for example because you have no shell or the session does not start, report the item as not checked. Never call the skill itself as a check. A skill with `context: fork` in its frontmatter gets no correction from a typed command, so report its correction as not checked.
+
 ## Post
 
 - Every difference that setup found was on the list, and each agreed item is carried out.
 - The project has a usable config, unless the operator refused it, and the operator knows where the corrections are.
 - Each affected skill has a self-contained, link-free correction at the path that follows from its name.
 - Setup changed only what the operator agreed to. Repeating setup in a finished project changes nothing.
-- The closing message states what setup wrote and where.
+- The closing message names each file that setup wrote and gives the state of each agreed item: done, not done with the reason, or not checked with the reason. A correction is done only if its check showed that it arrived.
+- The closing message calls the project ready only if every agreed item is done and checked. Otherwise it says that the project is not ready yet and what is open. "Ready apart from one check" is not allowed either.
+- If no corrections directory exists, the closing message says that the plugin shows a warning at each use of a skill until the first correction is written.
