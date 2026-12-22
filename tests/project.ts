@@ -1,5 +1,6 @@
 /** A stand-in for the project, Git and Claude Code below the mod. */
 import { mock } from 'claude-code/testing'
+import { WRITERS } from '../hooks/register'
 
 export const ROOT = '/work'
 
@@ -264,8 +265,8 @@ export const call = ($: any, name: string) => $.tool.call({ tool: 'Skill', skill
 export const compact = ($: any, change: object = {}) =>
   $.session.compact({ trigger: 'manual', messages: [{ role: 'user', text: 'a long task', toolUses: [] }], ...change })
 
-/** The tools that write the file they name, with the argument that names it. */
-export const WRITERS = { Write: 'file_path', Edit: 'file_path', MultiEdit: 'file_path', NotebookEdit: 'notebook_path' } as const
+/** The tools that write the file they name, with the argument that names it, as the hook knows them. */
+export { WRITERS }
 
 /** The model writes a file with a tool, `Write` unless named. A path from the project's root is made absolute. */
 export const write = ($: any, file: string, tool: keyof typeof WRITERS = 'Write', change: object = {}) =>

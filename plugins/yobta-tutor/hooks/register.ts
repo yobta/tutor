@@ -248,12 +248,12 @@ const writeList = async ($: EngineInterface, session: string, skills: string[]) 
 
 type Change = (skills: string[]) => string[] | Promise<string[]>
 
-/** The changes of the list so far. One starts when the one before is done, so that no two overwrite each other. */
-let changes = Promise.resolve()
+/** The pending changes of the list of used skills. One starts when the one before is done, so that no two overwrite each other. */
+let listChanges = Promise.resolve()
 
 /** Change the list of this session in the background, because a skill must not wait for the disk. */
 const changeList = ($: EngineInterface, change: Change, text?: string) => {
-  changes = changes.then(async () => {
+  listChanges = listChanges.then(async () => {
     const session = await $.session.id()
     const skills = await readList($, session)
     const changed = await change(skills)
@@ -272,7 +272,7 @@ const isBuiltIn = async ($: EngineInterface, name: string) =>
 
 /** Collect the corrections of the listed skills, two equal ones once, and the faults of those that cannot be read. */
 const readListed = async ($: EngineInterface, texts: Set<string>, failures: Unreadable[]) => {
-  await changes
+  await listChanges
   const skills = await readList($, await $.session.id()).catch(() => {
     throw new Fault('the corrections could not be restored after compaction: the list of used skills could not be read')
   })
@@ -302,8 +302,8 @@ const restore = async ($: EngineInterface) => {
   }
 }
 
-/** The tools that write the one file they name, with the argument that names it. The matcher below names the same tools. */
-const WRITERS = { Write: 'file_path', Edit: 'file_path', MultiEdit: 'file_path', NotebookEdit: 'notebook_path' } as const
+/** The tools that write the one file they name, with the argument that names it. The hook's matcher and tests use it. */
+export const WRITERS ={ Write: 'file_path', Edit: 'file_path', MultiEdit: 'file_path', NotebookEdit: 'notebook_path' } as const
 
 /** The list of the main conversation. A sub-agent's list goes by its ID. */
 const MAIN = ''
@@ -491,7 +491,7 @@ export const register: Register = on => {
     return text ? { ...answer, context: [...(answer.context ?? []), text] } : answer
   })
 
-  on('tool.call', { tool: /^(Write|Edit|MultiEdit|NotebookEdit)$/ }, async ($, e, next) => {
+  on('tool.call', { tool: new RegExp(`^(${Object.keys(WRITERS).join('|')})$`) }, async ($, e, next) => {
     // The tool runs first, so that the reminder never costs the call.
     const answer = await next(e)
     if (answer.deny !== undefined || answer.isError) return answer

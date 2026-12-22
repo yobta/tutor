@@ -132,7 +132,7 @@ The `description` of the plugin's entry in the marketplace manifest:
 Inconsistencies settled during the implementation:
 
 - **One change.** The reminder in the mod came in its own commit, before the move. That commit leaves the key out of this repository's config, so the mod stays silent here and the old capsule still reminds. The next commit moves the skill, deletes the capsule and sets the key. No commit of the branch has two reminders or none.
-- **The matcher.** The mod names the four tools by the pattern `^(Write|Edit|MultiEdit|NotebookEdit)$`. The tool names of Claude Code 2.1.354 lack `MultiEdit`, so a list of names failed `claude plugin validate --strict` with a type error.
+- **The matcher.** The mod names the four tools by a pattern built from the one table of the tools and their path arguments, which the hook tests import too. The tool names of Claude Code 2.1.354 lack `MultiEdit`, so a list of names failed `claude plugin validate --strict` with a type error, and the validator shows the built pattern as `tool=?`.
 - **`RETHINK.md`.** It said that the hook says it started a rethink "in the reason it gives". A reason belonged to the deleted Stop hook, so the sentence now says "in the reminder it gives". The last sentence of the reminder, by which a rethink is recognised, is unchanged.
 - **The description of the skill** still speaks of rethinking written .md files. Under `RETHINK.md`, a rethink of named files takes any extension. The description was left alone, because a change of it requires the evals about when the skill starts, and those come with tickets 04 and 05.
 - **A relative path.** `Write`, `Edit`, `MultiEdit` and `NotebookEdit` take absolute paths. A call with any other path gets no reminder and no line.
