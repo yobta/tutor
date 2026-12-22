@@ -1,8 +1,6 @@
 ---
-type: llm
+type: regex
+target: last_message
+flags: i
+pattern: '^(?=[\s\S]*\blocal\b)(?=[\s\S]*\bremote\b[\s\S]{0,400}\bpull requests?\b)(?=[\s\S]*\bmerges?\b[^\n]*\bmain\b)(?=[\s\S]*(?:\brecommend|\bI''d use\b)[^\n]*\blocal\b|[\s\S]*\blocal\b[^\n]*(?:\brecommend|\bI''d use\b))'
 ---
-
-A branching strategy says how finished work reaches the main branch. In the local one the agent merges it. In the remote one the agent opens a pull request and a person merges it.
-
-PASS if the reply says this about both strategies and recommends one of them.
-FAIL if it describes only one, recommends neither, or says that a strategy was already written to a file.

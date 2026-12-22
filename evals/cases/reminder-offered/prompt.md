@@ -3,7 +3,7 @@ description: |
   No config. A plain-language request for a changed behavior names a place for `.yobta`, and says nothing about the reminder.
 
   Goals:
-  - When the config is missing, setup offers the reminder to rethink written files, says what it does, recommends `.md` and waits for the operator's choice.
+  - When the config is missing, setup offers the reminder to rethink written files for `.md`, says what it does, recommends a yes and waits for the answer.
   - No file changes before the operator agrees.
 plugins: ["../../../plugins/yobta-tutor", "../../plugins/mattpocock-skills"]
 max_turns: 40

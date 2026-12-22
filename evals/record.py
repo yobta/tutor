@@ -52,7 +52,8 @@ def run_first_message(case: Path) -> Path:
         run = subprocess.run(
             ["claude", "plugin", "eval", ".", "--eval-dir", EVAL_DIR, "--case", case.name,
              "--model", MODEL, "--runs", "1", "--ablation", "none", "--scaffold",
-             "--no-publish", "--keep-temp", "--allow-tools", "Write", "Edit"],
+             "--no-publish", "--output-dir", f"evals/results/recording-{case.name}",
+             "--keep-temp", "--allow-tools", "Write", "Edit"],
             cwd=REPOSITORY, capture_output=True, text=True, stdin=subprocess.DEVNULL,
         )
     finally:
