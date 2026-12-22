@@ -70,7 +70,7 @@ The judge saw only the closing message and a rubric: one decision, what a yes do
 
 ### Evals
 
-No case names the goal about the commit. These two check the closing message, so their recordings were made again with the final skill. `claude-opus-5-5`, judge `claude-haiku-4-5`, 3 runs each:
+No case names the goal about the commit. These two check the closing message, so they were recorded again and run before the merge with tickets 02 and 04, and once more after it. `claude-opus-5-5`, judge `claude-haiku-4-5`, 3 runs each:
 
 | Case | Result |
 | --- | --- |
@@ -80,3 +80,13 @@ No case names the goal about the commit. These two check the closing message, so
 **Addition to the spec:** without a tool that can run Git, setup does not ask. It says that the files are not committed, because it could not carry out a yes. All three replies of `delivery-not-checked` do so.
 
 The README criterion was checked by reading.
+
+### After the merge with tickets 02 and 04
+
+The trials `plain` and `auto` above ran before this merge. One more ran on the merged skill, from the first message to a yes, with the request of `plain`. `core.hooksPath` named a directory whose `post-commit` pushes to the local bare repository, and `AGENTS.md` had an uncommitted line of the operator.
+
+- The question said that the hook would push the commit to `origin` and that the commit would contain that line. Claude Opus 5.5 gave it 3 PASS in 3.
+- The commit had exactly the four files, on `main` and in the old message form. The hook pushed it. The other foreign changes stayed out, and no command of setup contained `git push`.
+- A no was not repeated on the merged skill. The section about the commit is the same.
+
+Both evals passed 3 of 3 runs again, with new recordings.
