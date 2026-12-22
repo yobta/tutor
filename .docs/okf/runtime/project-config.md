@@ -1,18 +1,18 @@
 ---
 type: Configuration File
 title: Project config
-description: The file .yobta/tutor.json, how the hook finds it anywhere in a project, its one setting, and the rule that leads from a skill's name to its correction.
+description: The file .yobta/tutor.json, how the hook finds it anywhere in a project, its two settings, and the rule that leads from a skill's name to its correction.
 tags: [runtime, configuration]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T18:55:08Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-22T12:43:19Z" }
 sources:
   - id: readme
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/README.md
     title: Plugin README
-    last_modified: "2026-12-14T18:44:50Z"
+    last_modified: "2026-12-22T11:03:11Z"
   - id: hook
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/register.ts
     title: Hook implementation
-    last_modified: "2026-12-14T18:48:15Z"
+    last_modified: "2026-12-22T12:36:26Z"
   - id: evals-spec
     resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/spec.md
     title: Spec for the evals and the mod
@@ -25,11 +25,15 @@ sources:
     resource: https://github.com/yobta/tutor/blob/0e0037fb7c4fc7d058fd1b831ce8bf7f6c92b4f9/.docs/scratch/spec/project-config/spec.md
     title: Project config spec
     last_modified: "2026-12-13T19:11:37Z"
+  - id: math-spec
+    resource: https://github.com/yobta/tutor/blob/1af8a99/.docs/scratch/spec/think-in-math-plugin/spec.md
+    title: Spec for think-in-math in the plugin
+    last_modified: "2026-12-22T12:41:10Z"
 ---
 
 # Overview
 
-The config is a file named `tutor.json` in a directory named `.yobta`. The client chooses where in the project that directory is and commits it, so a clone, a moved checkout or a second machine needs no setup. Without a commit, the config works only in that checkout.[^readme][^evals-spec] The config tells the [injection hook](injection-hook.md) where the [project corrections](../setup/project-correction.md) are.
+The config is a file named `tutor.json` in a directory named `.yobta`. The client chooses where in the project that directory is and commits it, so a clone, a moved checkout or a second machine needs no setup. Without a commit, the config works only in that checkout.[^readme][^evals-spec] The config tells the [injection hook](injection-hook.md) where the [project corrections](../setup/project-correction.md) are, and the [rethink reminder](rethink-reminder.md) which written files to remind the model of.
 
 Plugins of the yobta family can share one `.yobta` directory, each with a file of its own. So far only this plugin has one.[^evals-spec]
 
@@ -57,15 +61,27 @@ git rev-parse --show-toplevel --git-common-dir
 
 The table was checked on real directories with Git 2.39.5.[^delivery] The [hook tests](../playbooks/run-checks.md#hook-tests) answer for Git themselves, so repeat that check after a change of the command.
 
+For the reminder, the same search starts from the directory of the written file and not from the current directory, so a file in another worktree of the same repository follows that worktree's config. For a `Bash` call it starts from the session's current directory.[^math-spec]
+
 # Schema
 
-A JSON object with one optional setting. `{}` is a complete config.
+A JSON object with two optional settings. `{}` is a complete config.
 
 | Key | Value |
 | --- | --- |
 | `corrections` | The path of a directory inside the project, relative to the root of the checkout. `"."` means the root itself. An absolute path, a path with `..`, an empty string and `null` are invalid. Without the key, corrections are in `tutor/` next to the config. |
+| `lintWithMath` | An array of file extensions, such as `[".md"]`. Each element that is a string starting with a dot counts, and it matches the end of a file name, case included. Other elements are skipped. Without the key, or with a value that is not an array, no reminder arrives. See the [rethink reminder](rethink-reminder.md#when-it-is-on). |
 
 Other keys are ignored, so a later setting does not break an older copy of the hook.[^config-spec]
+
+This repository's config, `.docs/.yobta/tutor.json`, is:[^math-spec]
+
+```json
+{
+  "corrections": "plugins/yobta-tutor/skills/setup-tutor-yobta/practices",
+  "lintWithMath": [".md"]
+}
+```
 
 # From a skill name to a file
 
@@ -103,3 +119,4 @@ Both follow from how the hook looks a file up.[^hook]
 [^evals-spec]: Spec for the evals and the mod
 [^delivery]: Ticket on delivery
 [^config-spec]: Project config spec
+[^math-spec]: Spec for think-in-math in the plugin

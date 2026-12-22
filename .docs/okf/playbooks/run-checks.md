@@ -1,15 +1,15 @@
 ---
 type: Playbook
 title: Run the checks
-description: Where the evals, the hook tests and the package validation are, why they are built that way, what they cannot show, and how to validate this knowledge base.
+description: Where the evals of both skills, the hook tests and the package validation are, which checks a change needs, why they are built that way, what they cannot show, and how to validate this knowledge base.
 resource: https://github.com/yobta/tutor/blob/main/evals/README.md
 tags: [testing, evals]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T18:55:08Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-22T12:43:19Z" }
 sources:
   - id: evals-readme
     resource: https://github.com/yobta/tutor/blob/main/evals/README.md
     title: Evals and hook tests
-    last_modified: "2026-12-14T18:16:44Z"
+    last_modified: "2026-12-22T12:32:28Z"
   - id: agents
     resource: https://github.com/yobta/tutor/blob/main/AGENTS.md
     title: Project instructions
@@ -30,6 +30,30 @@ sources:
     resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/06-evals-cover-every-goal.md
     title: Ticket on the remaining evals
     last_modified: "2026-12-14T18:27:10Z"
+  - id: math-spec
+    resource: https://github.com/yobta/tutor/blob/1af8a99/.docs/scratch/spec/think-in-math-plugin/spec.md
+    title: Spec for think-in-math in the plugin
+    last_modified: "2026-12-22T12:41:10Z"
+  - id: bash-ticket
+    resource: https://github.com/yobta/tutor/blob/1af8a99/.docs/scratch/spec/think-in-math-plugin/issues/02-remind-after-bash-writes.md
+    title: Ticket on the reminder after Bash
+    last_modified: "2026-12-22T12:41:10Z"
+  - id: reminder-setup
+    resource: https://github.com/yobta/tutor/blob/1af8a99/.docs/scratch/spec/think-in-math-plugin/issues/03-setup-offers-the-reminder.md
+    title: Ticket on setup and the reminder
+    last_modified: "2026-12-22T12:41:10Z"
+  - id: goal-evals
+    resource: https://github.com/yobta/tutor/blob/1af8a99/.docs/scratch/spec/think-in-math-plugin/issues/04-evals-for-the-goals-of-the-skill.md
+    title: Ticket on the evals for the goals of think-in-math
+    last_modified: "2026-12-22T12:41:10Z"
+  - id: reminder-evals
+    resource: https://github.com/yobta/tutor/blob/1af8a99/.docs/scratch/spec/think-in-math-plugin/issues/05-evals-for-the-reminder.md
+    title: Ticket on the evals for the reminder
+    last_modified: "2026-12-22T12:41:10Z"
+  - id: math-final
+    resource: https://github.com/yobta/tutor/blob/1af8a99/.docs/scratch/spec/think-in-math-plugin/issues/06-check-the-finished-plugin.md
+    title: Ticket on the finished plugin with think-in-math
+    last_modified: "2026-12-22T12:41:10Z"
 ---
 
 # Steps
@@ -37,26 +61,49 @@ sources:
 1. Look up your change in the table of [`evals/README.md`](https://github.com/yobta/tutor/blob/main/evals/README.md#which-checks-a-change-needs). It names the few checks the change needs. Run those and no others.[^agents]
 2. Run them with the commands in the same file. It also says how to read a result, when to repeat a run, when to stop repairing and how to write a new case.[^evals-readme]
 
-A changed practice and a release need no check.[^evals-readme]
+The table leads from a change to its checks:[^evals-readme]
+
+| Change | Checks |
+| --- | --- |
+| The text of a goal of a skill, or a file the goal relies on, such as the correction format, a branching strategy or the worked models of `think-in-math` | The cases of that skill that name the goal |
+| A skill's `description` | The cases of that skill with a goal about when it starts or does not start |
+| A case, or a new one | That case |
+| The [rethink reminder](../runtime/rethink-reminder.md): which calls it watches, which files it names, or its text | The hook tests, package validation and the cases whose name starts with `rethink-reminder-` |
+| Any other part of the hook | The hook tests and package validation |
+| A bundled practice, a release, anything else | None |
+
+A case whose name starts with `think-` or `rethink-` belongs to [`think-in-math`](../thinking/think-in-math.md#goals-and-their-cases), and every other case to the [setup skill](../setup/setup-skill.md). The `description` of each case lists its goals, and `grep '^  - ' evals/cases/*/prompt.md` prints them all. Compare them with the skill by meaning, because a case may word a goal differently.[^evals-readme]
 
 # Evals
 
-The evals measure whether the [setup skill](../setup/setup-skill.md) meets its goals. Every skill the plugin ships needs evals, and the bundled practices get none. The operator decided both.[^evals-spec]
+The evals measure whether each skill of the plugin meets its goals. Every skill the plugin ships needs evals, every goal of it needs at least one case, and the bundled practices get none. The operator decided this.[^evals-spec][^math-spec]
 
 - **A goal counts as met only in three of three runs.** An unstable result is a failure, so that unstable wording gets fixed. Three runs cannot prove stability: a goal that is met in 80% of sessions still passes about half the time. The operator accepts this in exchange for speed.[^evals-spec]
 - **The vendor plugin in the cases is a stand-in.** A new release of somebody else's skill therefore cannot break a case.[^evals-spec] In the recorded runs, the vendor plugin installed on the machine did not appear in the sessions.[^first-evals]
 - **The judge is `claude-haiku-4-5`.** `claude-sonnet-5` rejected a correct reply in three votes out of three.[^first-evals]
 - **`--case` takes a name or a simple pattern.** `{a,b}` finds nothing.[^first-evals]
 - **The reply of a failed run** is the `evidence` of a judge in `cases[].arms.with[]` of `aggregate-result.json`.[^first-evals] For a case without a judge, use `--keep-temp`.
-- **The skill under test gets no shell,** only the tools to read, write and edit files.[^evals-spec]
+- **The cases get `Read`, `Glob`, `Grep`, `Skill`, `Write` and `Edit`:** the tools to read, write and edit files, and `Skill` to start the skill under test. Two cases get the shell, because their goal needs it. `rethink-reminder-bash` gets `Bash` without `Write` and `Edit`, so the file can only be written through the shell, and `rethink-outside-git` gets `Bash` because a real session checks for Git with it.[^reminder-setup][^reminder-evals][^goal-evals]
+- **Graders check files and tool calls by rule.** A judge grades only what the reply says, and its rubric holds every fact it needs. `files` and `file_exists` see only files that Claude created, so a `regex` grader reads a file that the shell wrote.[^evals-readme][^reminder-evals]
+- **A grader on `Skill` counts only in the run with the plugin** when `claude plugin eval` runs a case with and without it, unless the grader sets `arm: both`. The reminder cases and `unrelated-request` set it.[^reminder-evals]
+- **A case that checks that something does not happen** also checks that the file was written, so a run that writes nothing cannot pass it.[^reminder-evals]
+- **A session loads neither `CLAUDE.md` nor `AGENTS.md`,** not even a `CLAUDE.md` that the scaffold writes. A rule there reaches the model only if it reads the file. No case therefore sets a language in the project's instructions. `think-light` asks in English and expects English, the language of the request.[^goal-evals][^math-final]
+- **Every run is inside Git.** `claude plugin eval` keeps a Git repository, with the user `Plugin Eval`, in a parent directory of the case's working directory, so every file of the project is untracked there. A case that needs a project outside Git writes a `.git` file with the line `gitdir: /nonexistent-plugin-eval-repo` in its scaffold, as `rethink-outside-git` does. Git stops its search at that file and answers "not a git repository".[^evals-readme][^goal-evals]
+- **The model learns the changed files** from the Git status that Claude Code gives at the start of a session, so `rethink-changed-files` needs no shell.[^goal-evals]
+- **The config of a reminder case** names a corrections directory that holds a rule, so the hook shows no "corrections directory not found" during a run.[^reminder-evals]
+- **A run that ended with a timeout after 600 seconds,** with no turn or with an API call that hung, says nothing about the skill. Repeat it, one eval process at a time.[^reminder-setup][^goal-evals]
 
-On 2026-12-14 every goal of the skill had a check in at least one of the nine cases, and each case passed in 3 of 3 runs. `repeated-request` and `unrelated-request` scored the same without the skill, because they check that something does not happen.[^all-evals] These steps of the skill are not goals and have no case: proposing practices when the operator gives no goal, moving a misplaced correction, flagging a correction that another hook already injects, and the answer for a skill name that the hook cannot serve.[^all-evals]
+On 2026-12-14 the nine cases of the setup skill covered every goal it had then, and each passed in 3 of 3 runs.[^all-evals] On 2026-12-22, after `think-in-math` joined the plugin, every case of both skills passed in 3 of 3 runs on `claude-opus-5-5`, including the four `reminder-` cases of setup and the reminder cases of `think-in-math`. Before that check, every grader had been made to fail once on a wrong result.[^math-final] The goals of each skill and their cases are listed with the [setup skill](../setup/setup-skill.md#judging-the-result) and with [`think-in-math`](../thinking/think-in-math.md#goals-and-their-cases).
+
+These steps of the setup skill are not goals and have no case: proposing practices when the operator gives no goal, moving a misplaced correction, flagging a correction that another hook already injects, and the answer for a skill name that the hook cannot serve.[^all-evals]
 
 # Hook tests
 
-The tests fire an event of the [hook](../runtime/injection-hook.md) and check what the model receives, what the operator sees and whether the skill ran. They do not look at how the result came about.[^evals-spec]
+The tests fire an event of the [hook](../runtime/injection-hook.md) and check what the model receives, what the operator sees and whether the skill or the tool ran. They do not look at how the result came about.[^evals-spec] They cover the delivery of corrections and the [rethink reminder](../runtime/rethink-reminder.md): a test can type a command, call a skill, write a file with `Write`, `Edit`, `MultiEdit` or `NotebookEdit`, run a `Bash` command or compact the conversation. On 2026-12-22, 181 tests passed.[^evals-readme][^math-final]
 
-`tests/project.ts` answers for Claude Code, Git and the disk, so the tests do not prove that the real ones behave that way. Its answers follow what was seen with Claude Code 2.1.346.[^faults] If a change relies on other behavior, [watch a live session](observe-a-session.md) first. After a change of the search command, repeat the check on real directories that [project config](../runtime/project-config.md#how-it-is-found) describes.
+`tests/project.ts` answers for Claude Code, Git and the disk, so the tests do not prove that the real ones behave that way. Its answers follow what was seen with Claude Code 2.1.346 and, for the reminder, 2.1.354.[^faults][^math-spec] A project in a test describes its files, its last commit, its ignored paths, the modification times, a failing or slow listing, what a `Bash` call writes and what other processes write during any call. A `Bash` call answers `command ran` or `command failed` and writes in both cases, and any other tool answers `file ran` or `file failed`. The stand-in answers the listing in reverse order, and it does not model renames.[^bash-ticket]
+
+If a change relies on other behavior, [watch a live session](observe-a-session.md) first. After a change of the search command, repeat the check on real directories that [project config](../runtime/project-config.md#how-it-is-found) describes, and after a change of the listing command, the one the [rethink reminder](../runtime/rethink-reminder.md#what-to-know-before-changing-it) describes.
 
 Tests of locales, named pipes, deep nesting and literal sentences in Markdown are missing on purpose.[^evals-spec]
 
@@ -65,6 +112,7 @@ Tests of locales, named pipes, deep nesting and literal sentences in Markdown ar
 - **The text of a practice.** Nothing notices a practice that is missing, has a link or lacks the line about the branching strategy.
 - **Links in shipped files.** They must stay inside the package.
 - **Claude Code 2.1.299,** the oldest version the plugin promises. See the [injection hook](../runtime/injection-hook.md#what-to-know-before-changing-it).
+- **The guard of Team and Enterprise plans,** which the rethink reminder is assumed to pass. See the [rethink reminder](../runtime/rethink-reminder.md#what-to-know-before-changing-it).
 
 After changing a practice or a link, read the file through yourself.
 
@@ -84,3 +132,9 @@ The skill `/okf-skills:validate .docs/okf --strict` does the same. If `uv` is mi
 [^faults]: Ticket on faults
 [^first-evals]: Ticket on the config and the first evals
 [^all-evals]: Ticket on the remaining evals
+[^math-spec]: Spec for think-in-math in the plugin
+[^bash-ticket]: Ticket on the reminder after Bash
+[^reminder-setup]: Ticket on setup and the reminder
+[^goal-evals]: Ticket on the evals for the goals of think-in-math
+[^reminder-evals]: Ticket on the evals for the reminder
+[^math-final]: Ticket on the finished plugin with think-in-math

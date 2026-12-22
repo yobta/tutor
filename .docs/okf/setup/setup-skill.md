@@ -1,19 +1,19 @@
 ---
 type: Skill
 title: Setup skill
-description: The plugin's only public skill; turns a plain-language request into project corrections, creates the project config and offers a branching strategy.
+description: The skill that turns a plain-language request into project corrections, creates the project config, and offers a branching strategy and the reminder to rethink written files.
 resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/SKILL.md
 tags: [setup, skill]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T18:55:08Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-22T12:43:19Z" }
 sources:
   - id: readme
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/README.md
     title: Plugin README
-    last_modified: "2026-12-14T18:44:50Z"
+    last_modified: "2026-12-22T11:03:11Z"
   - id: skill
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/SKILL.md
     title: Setup skill
-    last_modified: "2026-12-14T18:27:10Z"
+    last_modified: "2026-12-21T23:14:25Z"
   - id: evals-spec
     resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/spec.md
     title: Spec for the evals and the mod
@@ -58,6 +58,14 @@ sources:
     resource: https://github.com/yobta/tutor/blob/c0158017716f3f99f070cf7e5f8929270c8aa407/.docs/scratch/spec/branching-strategy/issues/09-remote-flow-end-to-end.md
     title: Trial of the remote strategy
     last_modified: "2026-12-14T13:51:49Z"
+  - id: math-spec
+    resource: https://github.com/yobta/tutor/blob/1af8a99/.docs/scratch/spec/think-in-math-plugin/spec.md
+    title: Spec for think-in-math in the plugin
+    last_modified: "2026-12-22T12:41:10Z"
+  - id: reminder-setup
+    resource: https://github.com/yobta/tutor/blob/1af8a99/.docs/scratch/spec/think-in-math-plugin/issues/03-setup-offers-the-reminder.md
+    title: Ticket on setup and the reminder
+    last_modified: "2026-12-22T12:41:10Z"
 ---
 
 # Overview
@@ -70,13 +78,13 @@ The operator runs `/yobta-tutor:setup-tutor-yobta` and describes how a skill sho
 2. Settles the [project config](../runtime/project-config.md) before writing any other file, as shown below.
 3. Searches the project for corrections. For one outside the corrections directory, it proposes a move and waits for the answer. A file with another use stays in place, and setup proposes copying only its rules.
 4. Takes the rules that fit the request from the [practice library](practice-library.md), or derives them from the request when no practice matches.
-5. Offers a [branching strategy](#the-branching-strategy) if the config was missing or the operator asks about branching.
+5. Offers a [branching strategy](#the-branching-strategy) if the config was missing or the operator asks about branching, and the [rethink reminder](#the-rethink-reminder) if the config was missing or the operator asks for it.
 6. Writes the smallest [project correction](project-correction.md) for each affected skill at the path that follows from the skill name.
 
 | Config | Setup |
 | --- | --- |
 | Missing | Creates `{}` at the place the request names, else in a `.yobta` directory that the project already has, even if only another plugin uses it. If there is neither, it proposes places, recommends one and writes nothing until the operator has chosen. |
-| Usable | Keeps the file as it is. |
+| Usable | Keeps the file as it is. The one exception is `lintWithMath`, which changes only when the operator agrees to the reminder or asks for a change. |
 | Broken | Names the problem and the smallest repair, and changes nothing until the operator agrees. |
 
 The operator chooses the place, because it has to fit the layout of the project.[^evals-spec] Three things limit the choice:
@@ -112,6 +120,22 @@ A strategy has limits:[^branching]
 - Nothing enforces it. The operator chose text over hooks that block changes. Continuous integration and branch protection stay with the project.
 - The operator still starts each phase, because `/wayfinder`, `/to-spec`, `/to-tickets`, `/implement` and `/implement-spec` cannot be called by an agent.
 
+# The rethink reminder
+
+The key `lintWithMath` of the [project config](../runtime/project-config.md#schema) turns on the [reminder](../runtime/rethink-reminder.md) to rethink written files with [`think-in-math`](../thinking/think-in-math.md). Setup offers the key, changes it on request and writes it only after the operator agrees.[^math-spec][^skill]
+
+| Situation | Setup |
+| --- | --- |
+| It creates a config | Next to the offer of a branching strategy, it says in one or two sentences what the key does, recommends `[".md"]` and waits. If the operator declines, the config gets no key. |
+| The operator asks to turn the reminder on and names no extension | The same offer as for a new config |
+| The operator asks to turn it on with named extensions, or to change them | Writes `lintWithMath` with those extensions at once |
+| The operator asks to turn it off | Removes the key |
+
+- Each change touches that key and nothing else in the config. It is the one exception to the rule that setup keeps a usable config as it is. A broken config is still repaired only as described [above](#what-it-does).[^math-spec][^reminder-setup]
+- Setup writes only strings that start with a dot.[^reminder-setup]
+- Setup does not explain what the reminder cannot see of a `Bash` call.[^reminder-setup]
+- Setup creates the corrections directory only with the first correction. A config that gets `lintWithMath` before any correction exists, as when the operator only turns the reminder on in a project without a config, therefore has no directory, and the hook shows "corrections directory not found" at every use of a skill. `{}` without a directory does the same, so this is the unchanged behavior of the corrections. Setup does not create an empty directory, because Git does not keep one. A change of the warning belongs to the hook and is left to the operator.[^reminder-setup]
+
 # What it leaves alone
 
 Vendor files, unrelated rules and hand edits stay as they are, and repeating a request changes nothing.[^skill]
@@ -121,7 +145,7 @@ Vendor files, unrelated rules and hand edits stay as they are, and repeating a r
 
 # Judging the result
 
-[Evals](../playbooks/run-checks.md#evals) measure how reliably setup meets the goals in `SKILL.md`. They run on Opus 5.5 in headless sessions.
+[Evals](../playbooks/run-checks.md#evals) measure how reliably setup meets the goals in `SKILL.md`. They run on Opus 5.5 in headless sessions. The cases `reminder-offered`, `reminder-on`, `reminder-changed` and `reminder-off` check the offer and each change of the key. On 2026-12-22 each passed in 3 of 3 runs, and `reminder-changed` scored the same without the plugin, because its request names both extensions and a plain model finds `tutor.json` by itself.[^reminder-setup]
 
 What the evals leave open was tried at most in single sessions:
 
@@ -155,3 +179,5 @@ Sub-agents followed each strategy from a spec to the updated knowledge base, and
 [^spec-flow]: Trial of the local strategy with a spec
 [^map-flow]: Trial of the local strategy with a map
 [^remote-flow]: Trial of the remote strategy
+[^math-spec]: Spec for think-in-math in the plugin
+[^reminder-setup]: Ticket on setup and the reminder

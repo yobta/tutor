@@ -1,15 +1,15 @@
 ---
 type: Component
 title: Injection hook
-description: The mod that hands a project's correction to Claude Code when the matching skill is used, what it guarantees, and which warnings it shows.
+description: The mod that hands a project's correction to Claude Code when the matching skill is used, what it guarantees, and which warnings it shows. The same mod gives the reminder to rethink a written file.
 resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/register.ts
 tags: [runtime, hooks]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T18:55:08Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-22T12:43:19Z" }
 sources:
   - id: hook
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/register.ts
     title: Hook implementation
-    last_modified: "2026-12-14T18:48:15Z"
+    last_modified: "2026-12-22T12:36:26Z"
   - id: hooks-json
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/hooks.json
     title: Hook registration
@@ -17,7 +17,7 @@ sources:
   - id: readme
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/README.md
     title: Plugin README
-    last_modified: "2026-12-14T18:44:50Z"
+    last_modified: "2026-12-22T11:03:11Z"
   - id: evals-spec
     resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/spec.md
     title: Spec for the evals and the mod
@@ -38,6 +38,10 @@ sources:
     resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/08-verify-the-finished-plugin.md
     title: Ticket on the finished plugin
     last_modified: "2026-12-14T18:48:15Z"
+  - id: math-spec
+    resource: https://github.com/yobta/tutor/blob/1af8a99/.docs/scratch/spec/think-in-math-plugin/spec.md
+    title: Spec for think-in-math in the plugin
+    last_modified: "2026-12-22T12:41:10Z"
 ---
 
 # Overview
@@ -46,13 +50,16 @@ When a skill is used, the hook finds the [project config](project-config.md), re
 
 The hook is a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md): `hooks.json` names one module, `register.ts`, and Claude Code runs it itself.[^hooks-json] It has no dependencies, and the only program it starts is Git.[^hook]
 
+The same module gives the [rethink reminder](rethink-reminder.md): after the model writes a file whose extension the config lists under `lintWithMath`, it reminds the model to rethink that file. That page describes its rules, its time limit and its warning, and this one the delivery of corrections, which the reminder left as it was.[^math-spec]
+
 # Events
 
 | Event | Skill name comes from | What the hook does |
 | --- | --- | --- |
-| `prompt.submit` | `e.command.name` | Adds the correction to the prompt when the operator types the command of a skill |
+| `prompt.submit` | `e.command.name` | Adds the correction to the prompt when the operator types the command of a skill. A prompt of the operator also clears the main conversation's list for the [reminder](rethink-reminder.md#once-per-prompt). |
 | `tool.call` for the tool `Skill` | `e.skill` | Lets the skill run first, then adds the correction to its result. A call that fails or is refused gets none. |
 | `session.compact` | The [session record](session-records.md) | Sends the corrections of the current command again |
+| `tool.call` for `Write`, `Edit`, `MultiEdit`, `NotebookEdit` and `Bash` | No skill is involved | Lets the tool run first, then adds the [rethink reminder](rethink-reminder.md#which-calls-it-watches) to its result if a listed file was written |
 
 Each correction is a message of its own, complete, and the skill's text stays as its vendor wrote it.[^evals-spec] After a typed command it reaches the model as a system reminder in the user's turn, and after a Skill call as a message with the role `system`.[^prototype] The operator does not see it.
 
@@ -102,7 +109,7 @@ Further lines concern only [compaction](session-records.md#warnings).
 
 - A line never quotes a file. What Git printed is left out for that reason. The one exception is the directory named in `corrections`, which is the path to fix. Characters that could break the line become `?`.[^faults]
 - If Git is too slow, the operator usually sees the general line about five seconds, which names no directory, because that limit starts a moment before Git's own.[^final]
-- The hook does not remember warnings, so a broken config warns on every skill use.[^hook]
+- The hook does not remember warnings about corrections, so a broken config warns on every skill use. Only the [reminder](rethink-reminder.md#warnings) warns once per session.[^hook]
 - A warning does not withdraw text that was delivered earlier in the conversation.
 
 # What to know before changing it
@@ -124,3 +131,4 @@ Seen with Claude Code 2.1.346. The [stand-ins of the hook tests](../playbooks/ru
 [^delivery]: Ticket on delivery
 [^faults]: Ticket on faults
 [^final]: Ticket on the finished plugin
+[^math-spec]: Spec for think-in-math in the plugin
