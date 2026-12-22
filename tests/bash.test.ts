@@ -247,3 +247,17 @@ test('a session that works in the project through a symlink names the written fi
   open(on, project(it => put(it, 'docs/a.md', 'a'), { cwd: '/link', links: { '/link': '/work' } }))
   expect((await bash($)).context).toEqual([reminder('docs/a.md')])
 })
+
+test('a file written through a symlinked directory and through Bash is named once per prompt, by its spelling', async ($, on) => {
+  // A real Write has created its file before the hook looks, so both files are there.
+  const where = project(it => put(it, 'docs/a.md', `${it.files['docs/a.md']}+`), {
+    cwd: '/link', links: { '/link': '/work' }, files: { 'docs/a.md': 'a', 'docs/b.md': 'b' },
+  })
+  open(on, where)
+  expect((await write($, '/link/docs/a.md')).context).toEqual([reminder('docs/a.md')])
+  expect((await bash($)).context).toBeUndefined()
+  await say($)
+  expect((await bash($)).context).toEqual([reminder('docs/a.md')])
+  expect((await write($, '/link/docs/a.md')).context).toBeUndefined()
+  expect((await write($, '/link/docs/b.md')).context).toEqual([reminder('docs/b.md')])
+})

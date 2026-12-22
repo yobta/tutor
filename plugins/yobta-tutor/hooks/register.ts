@@ -308,7 +308,7 @@ const WRITERS = { Write: 'file_path', Edit: 'file_path', MultiEdit: 'file_path',
 /** The list of the main conversation. A sub-agent's list goes by its ID. */
 const MAIN = ''
 
-/** The files each agent was reminded of since the operator's last prompt. Kept in memory, never on disk. */
+/** The real paths of the files each agent was reminded of since the operator's last prompt. Kept in memory, never on disk. */
 const reminded = new Map<string, Set<string>>()
 
 /** The sessions whose operator was told that a reminder failed. */
@@ -366,13 +366,19 @@ const readReminder = async ($: EngineInterface, agent: string, listed: string[],
   if (!listed.length) return undefined
   const cwd = await $.session.cwd()
   const cwds = [cwd, await follow($, cwd).catch(() => cwd)]
+  // A file counts once, whether its path goes through a symlink or is Git's real one.
+  const real = new Map(await Promise.all(listed.map(async file => [file, await follow($, file).catch(() => file)] as const)))
   // After the time is up, no file counts as reminded.
   if (state.late) return undefined
   const list = reminded.get(agent) ?? new Set<string>()
   reminded.set(agent, list)
   // Checked only now, so that two calls at the same time do not both name a file.
-  const fresh = listed.filter(file => !list.has(file))
-  for (const file of fresh) list.add(file)
+  const fresh: string[] = []
+  for (const file of listed) {
+    const path = real.get(file) ?? file
+    if (!list.has(path)) fresh.push(file)
+    list.add(path)
+  }
   return fresh.length ? reminder(fresh.map(file => nameOf(file, cwds))) : undefined
 }
 
