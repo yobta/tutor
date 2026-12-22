@@ -105,6 +105,17 @@ Check after the last write, before the closing message.
 - **After a failed check,** look for the cause. If a file of an agreed item is not at the path or not in the state that was agreed, put it right and check again. The agreement covers this, even if something else moved or changed the file, so do not ask. If the cause lies elsewhere, or the repair does not help, change nothing more and report it.
 - **If a check is not possible,** for example because you have no shell or the session does not start, report the item as not checked. Never call the skill itself as a check. A skill with `context: fork` in its frontmatter gets no correction from a typed command, so report its correction as not checked.
 
+### Ask about the commit
+
+If the project uses Git and setup changed files, end the closing message with one question, after the state of the items: whether to commit these files. Without Git or without a changed file, ask nothing. If you have no tool that can run Git, say instead that the files are not committed.
+
+- Before you ask, read what a commit sets off here: the Git hooks, in `.git/hooks` or where `core.hooksPath` points, and the project's other hooks. If one of them pushes, the question says that a yes also publishes the commit, and where.
+- The question names the files, the branch and the message. After each file it says in a few words what the file does, for example that `tutor.json` tells the plugin where the rules for the skills are, because the operator may not remember the terms of the plugin. It says that a yes commits only these files and that a no leaves them uncommitted, and recommends an answer. If one of the files already had uncommitted changes before this run, it says that the commit would contain those too.
+- The branch and the message follow the rules that the project had before this run. A strategy that this run wrote applies from the next change on, not to this commit.
+- After a yes, do first what the project requires before a commit. Then commit every file that setup created, changed, moved or deleted, and nothing else: `git add` for the new ones, then `git commit -m "<message>" -- <the files>`. With the files named, other changes stay out, even staged ones. If a hook or a required check refuses, do not go around it, but report it.
+- After a no, leave the files as they are and do not ask again.
+- Never push, and do not offer or ask to.
+
 ## Post
 
 - Every difference that setup found was on the list, and each agreed item is carried out.
@@ -113,4 +124,5 @@ Check after the last write, before the closing message.
 - Setup changed only what the operator agreed to. Repeating setup in a finished project changes nothing.
 - The closing message names each file that setup wrote and gives the state of each agreed item: done, not done with the reason, or not checked with the reason. A correction is done only if its check showed that it arrived.
 - The closing message calls the project ready only if every agreed item is done and checked. Otherwise it says that the project is not ready yet and what is open. "Ready apart from one check" is not allowed either.
+- The question about the commit is the end of the closing message. The commit is not an agreed item, so a project can be ready before the answer.
 - If no corrections directory exists, the closing message says that the plugin shows a warning at each use of a skill until the first correction is written.
