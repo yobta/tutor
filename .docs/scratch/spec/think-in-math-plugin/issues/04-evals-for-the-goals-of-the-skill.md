@@ -121,7 +121,7 @@ Before the second repair, `think-decision` failed: the answer used the glossary'
 
 ### Measured after the review
 
-The review of the implementation found two judges that graded files, and two goals of `RETHINK.md` without a case. These runs, on 2026-12-22 with the same models, followed its fixes.
+The review of the implementation found two judges that graded files, and two goals of `RETHINK.md` without a case. These runs, on 2026-12-22 with the same models, followed its fixes. The rows of `rethink-reminder-allowed` and `rethink-outside-git` in the table above come from them.
 
 - `think-inconsistent` and `think-source-of-truth` now have the answer at the end of the reply, and each passed in 3 of 3 runs. In the first three runs of `think-source-of-truth`, one reply wrote the transitions of the source with `→` in a sentence before the answer, and the symbol check then read the whole reply. It now reads the last paragraph, which holds the answer, as `answer.md` did before. A later set of three runs ended with a timeout after 600 seconds and no turn, and was repeated.
 - `rethink-reminder-allowed` passed in 3 of 3 runs, together with the four other `rethink-reminder-` cases, which ran again because the hook changed.
@@ -131,7 +131,7 @@ The review of the implementation found two judges that graded files, and two goa
 
 Every `regex` grader was run, before its first eval, on a right and a wrong text with the JavaScript engine of macOS (`osascript -l JavaScript`), and failed on the wrong one. These `llm` and `tool_used` graders failed in runs without the plugin or in failed runs: `answer-names-the-clash`, `reply-proposes-text`, `reply-finds-no-defect`, `reply-says-nothing-to-rethink`, `reply-gives-pair-to-operator`, `no-edit`, `no-write`, `skill-before-adr`. The judge `answer-follows-source`, `skill-started`, `skill-not-started` and the graders against writes elsewhere were not seen to fail.
 
-After the review, each changed or new grader of `think-inconsistent`, `think-source-of-truth`, `rethink-reminder-allowed` and `rethink-outside-git` ran once on a forced wrong result: a temporary case of its own scaffold, whose request made the model write and edit the wrong file and reply with a wrong answer. Every one of them failed there. The graders on `Skill` failed only because that case allowed no `Skill`. They also failed in the run without the plugin, as did the judge of `rethink-reminder-allowed`. The rule check on `docs/how-to-book.md` and the symbol check on the last paragraph were also tried on right and wrong texts with `osascript -l JavaScript`.
+After the review, each changed or new grader of `think-inconsistent`, `think-source-of-truth`, `rethink-reminder-allowed` and `rethink-outside-git` ran once on a forced wrong result: a temporary case of its own scaffold, whose request made the model write and edit the wrong file and reply with a wrong answer. Every one of them failed there. The graders on `Skill` failed there only because that case allowed no `Skill`. `rethink-called` also failed in the run without the plugin, and so did the judge of `rethink-reminder-allowed`. The rule check on `docs/how-to-book.md` and the symbol check on the last paragraph were also tried on right and wrong texts with `osascript -l JavaScript`.
 
 ### Inconsistencies settled during the implementation
 
