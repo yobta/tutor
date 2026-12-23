@@ -39,6 +39,7 @@ claude plugin eval . --eval-dir evals/cases --case first-correction \
 ```
 
 - **Passed** means a score of 1.00, so every check held in all three runs. Anything less is a failure, even if only one run of three missed it.
+- **`place-not-named`** needs `--judge-model claude-opus-5-5`. With the same rubrics, Claude Haiku 4.5 rejected replies that meet them. Opus passed two of those replies and rejected six spoiled ones, each in 3 of 3 votes.
 - **After a failed case**, repair the skill once and repeat only that case, again with three runs. If it fails once more, stop working on it and report how many of the three runs met the goal.
 - **A run that ended with an API or usage-limit error** says nothing about the skill. Run the case again. The error is in the output and in `cases[].arms.with[].error` of `aggregate-result.json`.
 - **A new case** is also run once without the plugin, to see whether the skill adds anything: use `--runs 1` and leave out `--ablation none`. Equal scores are worth a note and are no failure. This does not apply to a case with a recorded conversation, because the recording already contains the work of the plugin.

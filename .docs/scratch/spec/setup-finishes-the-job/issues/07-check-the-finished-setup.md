@@ -122,9 +122,22 @@ In trial 4:
 
 - **1.00 in 3 of 3, first batch:** `own-hook-listed`, `skills-unused`, `skill-unused-requested`, `nothing-missing`, `repeated-request`, `strategy-complete`, and with new recordings `merges-linear`, `strategy-chosen`, `strategy-refused`, `bare-project`, `delivery-not-checked`, `rule-replaced`, `first-correction`, `reminder-on`, `reminder-off`, `reminder-changed`, `own-hook-removed`.
 - **`place-ignored`:** 2 of 3, then 3 of 3. The check rejected a correct reply that said the rules "would never be applied" there.
-- **`place-not-named`, open:** 1 of 3, then 2 of 3. The rejected replies are correct. Their checks did not know the heading "Question 1:", "no hooks" of the project, or an explanation of the reminder in the line above, and once the judge missed terms that the reply explains. The checks are corrected and accept all six saved replies, but no third batch ran.
+- **`place-not-named`:** 1 of 3, then 2 of 3. The rejected replies are correct. Their checks did not know the heading "Question 1:", "no hooks" of the project, or an explanation of the reminder in the line above, and once the judge missed terms that the reply explains. The checks are corrected and accept all six saved replies. See below for the batches that followed.
 - **Not repeated,** because the text of their goals did not change: `outside-git`, `strategy-requested`, `reminder-offered`, `broken-config` and `unrelated-request`.
 
 Each changed check was tried on good and bad samples, and those about replies also on real ones.
 
 **`record.py`** refused to save `own-hook-removed` three times, because the run had read a Git log with the made-up addresses `eval@example.com` and `eval@example.invalid`. It now replaces these two, as it does with known paths. Any other address still stops it.
+
+**`place-not-named` after that.** All batches had 3 runs with `claude-opus-5-5`:
+
+| Judge | Result |
+| --- | --- |
+| `claude-haiku-4-5` | 1 of 3. Both rejected replies meet the rubrics. |
+| `claude-opus-5-5`, same rubrics | 2 of 3. The rejection was right: "If you refuse one, it stays as described above" does not say which of the two described states stays. |
+| `claude-opus-5-5`, after a repair of the skill | 3 of 3 |
+| `claude-opus-5-5`, after the rewording below | 3 of 3 |
+
+The judge was tried on nine replies, three votes for each rubric. It rejected six spoiled ones and passed the two that Haiku had rejected. It rejected the ninth, the reply about "described above", each time by the rubric for the questions.
+
+**Last edits of the skill, after trial 4.** The question about the list says in plain words that whatever a refused item would change stays as it is today. "No question repeats information" became "No question asks for something that the project or the conversation already tells", because each question now has to explain its answers itself. `first-correction` names that goal, was recorded again and passed 3 of 3. No trial and no other case was repeated for these edits, so the other ten recordings lack them.
