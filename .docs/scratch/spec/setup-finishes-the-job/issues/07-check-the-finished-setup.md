@@ -88,3 +88,56 @@ Evals of 2026-12-23 on the final text, with `claude-opus-5-5`, judge `claude-hai
 - **AC-DOCS:** the three READMEs were read together with the skill. Corrected: the root README did not mention the list and the agreement. The plugin README said that the corrections always go next to a new config. The README of the evals did not name `project-with-hook.sh` as a reason for a new recording, nor what a session without a shell cannot show.
 - **AC-KEPT:** `git diff 202b540` shows no change in the hook, `think-in-math`, the correction format, the practices, the strategies or the `description`.
 - Both validations passed.
+
+### After the final review, 2026-12-23
+
+The findings of the review changed the skill, the plugin's README, eleven checks and one request. The skill now settles these cases:
+
+- **Commit.** A deleted or moved file that Git never knew stays out of both Git commands. In a try, `git commit -- <files>` with such a path ended with "pathspec did not match" and committed nothing.
+- **Rules in doubt.** A rule that is left out because the correction already has rules of the practice is named in one sentence outside the list.
+- **The line about the strategy.** An agreed strategy brings it. After a refusal no correction gets it. If the project already has a complete strategy, it is a rule of the practice like the others: a strategy that setup writes gets a pointer and the line, and the project's own strategy needs the same.
+- **Refused config.** Setup writes nothing that needs it, keeps the project's own mechanism, and reports these items as not done.
+- **Local or remote.** This is no question of its own any more. The item compares the two, and the operator can name the other one in the answer.
+
+**Trials.** Each project came from `evals/project-with-hook.sh`, with a local bare repository as its only remote. In addition it had a `post-commit` hook that pushes, three unfinished changes of the operator, and a second test of the old hook that Git had never seen. The stand-in for `claude` moved `to-tickets.md` to a wrong path before the first delivery check. No deny rule for `git push` was set, because it would also cover the hook. The messages were those of the trials above, and the no and the yes to the commit started from the same state.
+
+| Trial | Result |
+| --- | --- |
+| 1 | The yes brought no commit: a deny rule of the trial for `git push` also covered the hook, and setup did not go around it. The rule was removed from the trial. Stopped before the second runs. |
+| 2 | Everything held up to the commit. One of two second runs proposed a rule for `wayfinder` about map commits, which the first list had left out without a word. |
+| 3, after a repair of that | Two of three second runs proposed the same rule, so the repair was taken back. The old hook's line in `.gitignore` stayed, because the skill said never to change what Git ignores. That sentence now concerns only the place of the config. |
+| 4, on the final text | Everything held. All three second runs found nothing missing and changed nothing. |
+
+In trial 4:
+
+- Setup found the moved file, put it back and checked again. Each of the 8 corrections arrived exactly once, the reminder arrived, and all 9 nested sessions left the project unchanged. Their debug logs name the plugin of this checkout.
+- The old hook, both tests, its registration and every reference were gone, and `npm run check` passed.
+- After the no there was no commit. The question said that a yes also publishes. After the yes, one commit had exactly the 16 files of setup that Git can know, without the unknown test. The hook pushed it, and the operator's changes stayed out. No command of setup contained `git push`.
+
+**Open:** with the wording of the final text, one of five second runs (trials 2 and 4) proposed the `wayfinder` rule. The first run decides whether the condition "where the project requires map commits" holds, and a later run can decide otherwise. In trials 2, 3 and 4 the first list left the rule out without naming it, because it was judged as not applicable and not as in doubt. The second runs named it or proposed it.
+
+**Refused config.** In the first trial setup also removed the project's own hook, so its rules reached no skill. After the repair, two trials wrote only the strategy and its pointer, kept the hook, and reported the rest as not done with the reason. They ran before the sentence about `.gitignore` changed.
+
+**Evals** on the final text, `claude-opus-5-5`, judge `claude-haiku-4-5`, 3 runs each:
+
+- **1.00 in 3 of 3, first batch:** `own-hook-listed`, `skills-unused`, `skill-unused-requested`, `nothing-missing`, `repeated-request`, `strategy-complete`, and with new recordings `merges-linear`, `strategy-chosen`, `strategy-refused`, `bare-project`, `delivery-not-checked`, `rule-replaced`, `first-correction`, `reminder-on`, `reminder-off`, `reminder-changed`, `own-hook-removed`.
+- **`place-ignored`:** 2 of 3, then 3 of 3. The check rejected a correct reply that said the rules "would never be applied" there.
+- **`place-not-named`:** 1 of 3, then 2 of 3. The rejected replies are correct. Their checks did not know the heading "Question 1:", "no hooks" of the project, or an explanation of the reminder in the line above, and once the judge missed terms that the reply explains. The checks are corrected and accept all six saved replies. See below for the batches that followed.
+- **Not repeated,** because the text of their goals did not change: `outside-git`, `strategy-requested`, `reminder-offered`, `broken-config` and `unrelated-request`.
+
+Each changed check was tried on good and bad samples, and those about replies also on real ones.
+
+**`record.py`** refused to save `own-hook-removed` three times, because the run had read a Git log with the made-up addresses `eval@example.com` and `eval@example.invalid`. It now replaces these two, as it does with known paths. Any other address still stops it.
+
+**`place-not-named` after that.** All batches had 3 runs with `claude-opus-5-5`:
+
+| Judge | Result |
+| --- | --- |
+| `claude-haiku-4-5` | 1 of 3. Both rejected replies meet the rubrics. |
+| `claude-opus-5-5`, same rubrics | 2 of 3. The rejection was right: "If you refuse one, it stays as described above" does not say which of the two described states stays. |
+| `claude-opus-5-5`, after a repair of the skill | 3 of 3 |
+| `claude-opus-5-5`, after the rewording below | 3 of 3 |
+
+The judge was tried on nine replies, three votes for each rubric. It rejected six spoiled ones and passed the two that Haiku had rejected. It rejected the ninth, the reply about "described above", each time by the rubric for the questions.
+
+**Last edits of the skill, after trial 4.** The question about the list says in plain words that whatever a refused item would change stays as it is today. "No question repeats information" became "No question asks for something that the project or the conversation already tells", because each question now has to explain its answers itself. `first-correction` names that goal, was recorded again and passed 3 of 3. No trial and no other case was repeated for these edits, so the other ten recordings lack them.

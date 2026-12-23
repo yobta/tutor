@@ -39,6 +39,7 @@ claude plugin eval . --eval-dir evals/cases --case first-correction \
 ```
 
 - **Passed** means a score of 1.00, so every check held in all three runs. Anything less is a failure, even if only one run of three missed it.
+- **`place-not-named`** needs `--judge-model claude-opus-5-5`. With the same rubrics, Claude Haiku 4.5 rejected replies that meet them. Opus passed two of those replies and rejected six spoiled ones, each in 3 of 3 votes.
 - **After a failed case**, repair the skill once and repeat only that case, again with three runs. If it fails once more, stop working on it and report how many of the three runs met the goal.
 - **A run that ended with an API or usage-limit error** says nothing about the skill. Run the case again. The error is in the output and in `cases[].arms.with[].error` of `aggregate-result.json`.
 - **A new case** is also run once without the plugin, to see whether the skill adds anything: use `--runs 1` and leave out `--ablation none`. Equal scores are worth a note and are no failure. This does not apply to a case with a recorded conversation, because the recording already contains the work of the plugin.
@@ -81,7 +82,7 @@ It runs the first message once with the plugin and saves the conversation. A rec
 - The text of a goal that the case checks, or of a file that this goal relies on. A recording with the older text proves nothing about the new one.
 - `request.md`, `scaffold.sh`, or the script it starts from: `project.sh` or `project-with-hook.sh`.
 
-**Personal data.** The script keeps only the messages and drops everything else in the session file, such as request numbers and the model's encrypted thinking. It replaces the paths of the repository, of the run and of your home directory. If it still finds a home directory, your user name in a path, an email address or an account number, it saves nothing and names what it found. Look through a new recording yourself before you commit it.
+**Personal data.** The script keeps only the messages and drops everything else in the session file, such as request numbers and the model's encrypted thinking. It replaces the paths of the repository, of the run and of your home directory, and the two made-up addresses of the commits in a run. If it still finds a home directory, your user name in a path, an email address or an account number, it saves nothing and names what it found. Look through a new recording yourself before you commit it.
 
 **Limits:**
 

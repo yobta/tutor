@@ -26,6 +26,9 @@ ENTRY_FIELDS = (
 )
 MESSAGE_FIELDS = ("id", "type", "role", "model", "content", "stop_reason", "stop_sequence")
 
+# The made-up authors of the commits in a run: of `project.sh` and of `claude plugin eval`.
+MADE_UP_ADDRESSES = ("eval@example.com", "eval@example.invalid")
+
 PERSONAL = {
     "home directory": r"/(?:Users|home)/(?!cwd\b)[\w.-]+",
     "user name in a path": rf"/{re.escape(getpass.getuser())}/",
@@ -86,6 +89,8 @@ def clean(kept: Path) -> str:
         lines.append(json.dumps({k: entry[k] for k in ENTRY_FIELDS if k in entry}, ensure_ascii=False))
     text = "\n".join(lines) + "\n"
     text = text.replace(str(REPOSITORY), "/repository").replace(str(Path.home()), "/home-directory")
+    for address in MADE_UP_ADDRESSES:
+        text = text.replace(address, "made-up-address")
     return text.replace(str(kept), "/private/tmp/recorded")
 
 
