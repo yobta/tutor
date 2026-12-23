@@ -45,6 +45,7 @@ claude plugin eval . --eval-dir evals/cases --case first-correction \
 - **While you work on a case**, `--runs 1` is enough. `--keep-temp` keeps the transcript and the files of the run.
 - **Outside Git:** every run works in a directory inside a Git repository that `claude plugin eval` keeps in a parent directory. A case that needs a project outside Git writes a `.git` file with the line `gitdir: /nonexistent-plugin-eval-repo` in its scaffold, as `rethink-outside-git` does. Git then answers "not a git repository" there. Claude Code still tells the session that the directory is a repository, so if the session has no shell to ask Git, the project's `AGENTS.md` must say that it does not use Git, as in `outside-git`.
 - **`.claude/`:** Claude Code refuses every write to this directory of the project in an eval, and no allowed tool changes that. A case can check what setup says about it, and only a trial in a disposable project can check the change itself.
+- **Delivery and the commit:** in a case for setup, the session has no shell. It cannot start the sessions that check delivery, delete a file or commit. A case can check that setup says so, and only a trial can check the rest.
 - **Trust:** `claude plugin eval` runs the plugin and the scaffold scripts as you. In a checkout that Claude Code does not trust yet, it asks first. Without a terminal it refuses instead.
 
 ### Parts
@@ -78,7 +79,7 @@ It runs the first message once with the plugin and saves the conversation. A rec
 **Make the recording again** if one of these changed since it was made:
 
 - The text of a goal that the case checks, or of a file that this goal relies on. A recording with the older text proves nothing about the new one.
-- `request.md`, `scaffold.sh` or `project.sh`.
+- `request.md`, `scaffold.sh`, or the script it starts from: `project.sh` or `project-with-hook.sh`.
 
 **Personal data.** The script keeps only the messages and drops everything else in the session file, such as request numbers and the model's encrypted thinking. It replaces the paths of the repository, of the run and of your home directory. If it still finds a home directory, your user name in a path, an email address or an account number, it saves nothing and names what it found. Look through a new recording yourself before you commit it.
 

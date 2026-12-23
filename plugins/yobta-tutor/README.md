@@ -1,6 +1,6 @@
 # yobta-tutor
 
-`yobta-tutor` adapts installed Claude Code skills to the current project. Its [setup skill](skills/setup-tutor-yobta/SKILL.md) turns a request into short project-owned Markdown corrections. The plugin includes practices for Matt Pocock Skills and OKF Skills. Each project chooses which apply. Neither vendor is bundled or required. The plugin's second skill, [think-in-math](skills/think-in-math/SKILL.md), has the model build a formal model before it decides, writes Markdown or replies, and rethinks written files.
+`yobta-tutor` adapts installed Claude Code skills to the current project. Its [setup skill](skills/setup-tutor-yobta/SKILL.md) finds what the project lacks and, once you agree, writes short project-owned Markdown corrections. The plugin includes practices for Matt Pocock Skills and OKF Skills. Each project chooses which apply. Neither vendor is bundled or required. The plugin's second skill, [think-in-math](skills/think-in-math/SKILL.md), has the model build a formal model before it decides, writes Markdown or replies, and rethinks written files.
 
 ## Try a checkout
 
@@ -49,7 +49,7 @@ The directory and the corrections must be inside the checkout, outside `.git` an
 
 ## Use it
 
-Run `/yobta-tutor:setup-tutor-yobta` and describe the behavior to change. For example, ask for ticket breakdown to preserve every dependency from the spec without asking you to approve ticket sizes. Repeat the command with a narrower request to revise an existing correction.
+Run `/yobta-tutor:setup-tutor-yobta`. Without a request, it looks for what the project lacks. To change a behavior, describe it. For example, ask for ticket breakdown to preserve every dependency from the spec without asking you to approve ticket sizes. Repeat the command with a narrower request to revise an existing correction.
 
 Setup changes nothing at first. It reads the project and shows one numbered list of changes: what you asked for and everything else the project lacks, even if your request was narrow or you made none. Each item says what happens now, what will happen and which files change. You can agree to the list, change it or refuse single items. Setup then carries out exactly what you agreed to. If nothing is missing, it says so and stops.
 
@@ -57,7 +57,7 @@ The list can contain these items:
 
 | Item | When it is on the list |
 | --- | --- |
-| The config | It is missing. Setup proposes the place you named, or a `.yobta` directory the project already has. Otherwise it proposes one place that Git does not ignore. Corrections go into `tutor/` next to it. |
+| The config | It is missing. Setup proposes the place you named, or a `.yobta` directory the project already has. Otherwise it proposes one place that Git does not ignore. Corrections go into `tutor/` next to it, unless the project already has a directory of corrections. The config then names that directory. |
 | A repair of the config | It is broken. Setup names the problem and proposes the smallest repair. |
 | A correction for a skill | The plugin has practices for an installed skill, or your request concerns it. Rules that the project or the skill already follows are left out. Matt Pocock's skills get none if the project does not describe its issue tracker, except a skill that your request concerns. Setup then says once that `/setup-matt-pocock-skills` configures them. |
 | A move of a correction | It is not where the hook looks for it. A file with another use, such as a page that people read, stays in place, and setup proposes copying only the rules for the skill. |
