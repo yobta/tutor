@@ -4,7 +4,7 @@ title: Practice library
 description: Vendor-specific starting points that setup adapts into project corrections, what each planning practice is responsible for, and why some rules read as they do.
 resource: https://github.com/yobta/tutor/tree/main/plugins/yobta-tutor/skills/setup-tutor-yobta/practices
 tags: [setup, practices]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T18:55:08Z" }
+generated: { by: claude-code/claude-opus-5-6, at: "2026-12-23T10:40:36Z" }
 sources:
   - id: hook
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/register.ts
@@ -13,7 +13,7 @@ sources:
   - id: skill
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/SKILL.md
     title: Setup skill
-    last_modified: "2026-12-14T18:27:10Z"
+    last_modified: "2026-12-23T10:39:26Z"
   - id: practices
     resource: https://github.com/yobta/tutor/tree/main/plugins/yobta-tutor/skills/setup-tutor-yobta/practices
     title: Bundled practices
@@ -49,12 +49,12 @@ sources:
   - id: readme
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/README.md
     title: Plugin README
-    last_modified: "2026-12-14T18:44:50Z"
+    last_modified: "2026-12-23T10:31:53Z"
 ---
 
 # Overview
 
-A practice is a ready-made [project correction](project-correction.md) without project details. The [setup skill](setup-skill.md) keeps the rules that fit the request and takes paths, checks, tools and delivery rules from the project.[^skill]
+A practice is a ready-made [project correction](project-correction.md) without project details. It is a sample: where it differs from a rule of the project, the project wins. The [setup skill](setup-skill.md#the-change-list) proposes every rule of it that the project lacks, with or without a request, and takes paths, checks, tools and delivery rules from the project.[^skill]
 
 # Layout
 
@@ -120,7 +120,7 @@ Whether agents need a rule about priorities is undecided.[^boundaries]
 - The hook reads only the corrections directory of the project.[^hook] A practice therefore takes effect in a project once setup has adapted it into a file there.[^skill]
 - This repository is the exception. Its config, `.docs/.yobta/tutor.json`, names the library itself, so the hook delivers the bundled practices here unadapted, and an edit to a practice takes effect on the next call in the same checkout.[^config] An edit in a worktree reaches sessions in other checkouts only after the merge.
 - The practices have no evals, and they say nothing about the [checks of this repository](../playbooks/run-checks.md), because clients receive them.[^evals-spec]
-- Updating the plugin does not change corrections already in a project.[^spec] A project that was set up before the line about branching existed gets it by asking setup for a strategy.[^readme]
+- Updating the plugin does not change corrections already in a project.[^spec] Running setup again shows which rules the project lacks.[^readme]
 - A module does not require its vendor to be installed. Each project adopts the practices it wants, and setup for one vendor works without the others.[^spec] A practice brings in another vendor only when the project or the operator asks for it and the integration is available.[^skill]
 
 To extend the library, see [Add a vendor module](../playbooks/add-vendor-module.md).

@@ -1,15 +1,15 @@
 ---
 type: Playbook
 title: Run the checks
-description: Where the evals of both skills, the hook tests and the package validation are, which checks a change needs, why they are built that way, what they cannot show, and how to validate this knowledge base.
+description: Which checks a change needs, how the evals of both skills, the hook tests and the package validation work and what they cannot show, how to try setup in a disposable project, and how to validate this knowledge base.
 resource: https://github.com/yobta/tutor/blob/main/evals/README.md
 tags: [testing, evals]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-22T12:43:19Z" }
+generated: { by: claude-code/claude-opus-5-6, at: "2026-12-23T10:40:36Z" }
 sources:
   - id: evals-readme
     resource: https://github.com/yobta/tutor/blob/main/evals/README.md
     title: Evals and hook tests
-    last_modified: "2026-12-22T12:32:28Z"
+    last_modified: "2026-12-23T10:39:26Z"
   - id: agents
     resource: https://github.com/yobta/tutor/blob/main/AGENTS.md
     title: Project instructions
@@ -54,6 +54,30 @@ sources:
     resource: https://github.com/yobta/tutor/blob/1af8a99/.docs/scratch/spec/think-in-math-plugin/issues/06-check-the-finished-plugin.md
     title: Ticket on the finished plugin with think-in-math
     last_modified: "2026-12-22T12:41:10Z"
+  - id: agree-ticket
+    resource: https://github.com/yobta/tutor/blob/a74fabf3d3305b78132a8b0750a2787436a1a65b/.docs/scratch/spec/setup-finishes-the-job/issues/01-agree-on-a-change-list.md
+    title: Ticket on the change list
+    last_modified: "2026-12-22T17:19:35Z"
+  - id: one-job-ticket
+    resource: https://github.com/yobta/tutor/blob/a74fabf3d3305b78132a8b0750a2787436a1a65b/.docs/scratch/spec/setup-finishes-the-job/issues/02-one-mechanism-per-job.md
+    title: Ticket on duplicate mechanisms
+    last_modified: "2026-12-23T09:33:21Z"
+  - id: remember-ticket
+    resource: https://github.com/yobta/tutor/blob/a74fabf3d3305b78132a8b0750a2787436a1a65b/.docs/scratch/spec/setup-finishes-the-job/issues/04-ask-about-rethinking-and-remember.md
+    title: Ticket on the question about rethinking
+    last_modified: "2026-12-22T17:52:38Z"
+  - id: check-ticket
+    resource: https://github.com/yobta/tutor/blob/a74fabf3d3305b78132a8b0750a2787436a1a65b/.docs/scratch/spec/setup-finishes-the-job/issues/05-check-delivery-and-report.md
+    title: Ticket on the delivery check
+    last_modified: "2026-12-22T17:45:27Z"
+  - id: commit-ticket
+    resource: https://github.com/yobta/tutor/blob/a74fabf3d3305b78132a8b0750a2787436a1a65b/.docs/scratch/spec/setup-finishes-the-job/issues/06-ask-before-committing.md
+    title: Ticket on the commit question
+    last_modified: "2026-12-22T18:06:43Z"
+  - id: finish-ticket
+    resource: https://github.com/yobta/tutor/blob/a74fabf3d3305b78132a8b0750a2787436a1a65b/.docs/scratch/spec/setup-finishes-the-job/issues/07-check-the-finished-setup.md
+    title: Ticket on the finished setup
+    last_modified: "2026-12-23T10:39:26Z"
 ---
 
 # Steps
@@ -80,7 +104,10 @@ The evals measure whether each skill of the plugin meets its goals. Every skill 
 
 - **A goal counts as met only in three of three runs.** An unstable result is a failure, so that unstable wording gets fixed. Three runs cannot prove stability: a goal that is met in 80% of sessions still passes about half the time. The operator accepts this in exchange for speed.[^evals-spec]
 - **The vendor plugin in the cases is a stand-in.** A new release of somebody else's skill therefore cannot break a case.[^evals-spec] In the recorded runs, the vendor plugin installed on the machine did not appear in the sessions.[^first-evals]
-- **The judge is `claude-haiku-4-5`.** `claude-sonnet-5` rejected a correct reply in three votes out of three.[^first-evals]
+- **The judge is `claude-haiku-4-5`,** except for `place-not-named`, which needs `claude-opus-5-5`.[^evals-readme] `claude-sonnet-5` rejected a correct reply in three votes out of three.[^first-evals] Haiku had rejected replies there that meet the rubrics. Before you replace a judge, try the new one on good and spoiled replies with the same rubrics, as was done with Opus.[^finish-ticket]
+- **Setup writes only after an agreement,** so a case about the result continues a recorded conversation. `evals/record.py` makes the recording in a real run and removes personal data. A recording holds the text of the skill of its time and one answer only. The resumed session cannot open files of the plugin.[^evals-readme][^agree-ticket]
+- **Never commit the raw sessions** that such a case leaves next to `history.jsonl`. They hold request numbers and other data that a recording leaves out. Git ignores them.[^evals-readme][^agree-ticket]
+- **Writes to `.claude/` are refused in an eval,** whatever tools are allowed. A trial has to show such a change.[^evals-readme][^one-job-ticket]
 - **`--case` takes a name or a simple pattern.** `{a,b}` finds nothing.[^first-evals]
 - **The reply of a failed run** is the `evidence` of a judge in `cases[].arms.with[]` of `aggregate-result.json`.[^first-evals] For a case without a judge, use `--keep-temp`.
 - **The cases get `Read`, `Glob`, `Grep`, `Skill`, `Write` and `Edit`:** the tools to read, write and edit files, and `Skill` to start the skill under test. Two cases get the shell, because their goal needs it. `rethink-reminder-bash` gets `Bash` without `Write` and `Edit`, so the file can only be written through the shell, and `rethink-outside-git` gets `Bash` because a real session checks for Git with it.[^reminder-setup][^reminder-evals][^goal-evals]
@@ -93,9 +120,20 @@ The evals measure whether each skill of the plugin meets its goals. Every skill 
 - **The config of a reminder case** names a corrections directory that holds a rule, so the hook shows no "corrections directory not found" during a run.[^reminder-evals]
 - **A run that ended with a timeout after 600 seconds,** with no turn or with an API call that hung, says nothing about the skill. Repeat it, one eval process at a time.[^reminder-setup][^goal-evals]
 
-On 2026-12-14 the nine cases of the setup skill covered every goal it had then, and each passed in 3 of 3 runs.[^all-evals] On 2026-12-22, after `think-in-math` joined the plugin, every case of both skills passed in 3 of 3 runs on `claude-opus-5-5`, including the four `reminder-` cases of setup and the reminder cases of `think-in-math`. Before that check, every grader had been made to fail once on a wrong result.[^math-final] The goals of each skill and their cases are listed with the [setup skill](../setup/setup-skill.md#judging-the-result) and with [`think-in-math`](../thinking/think-in-math.md#goals-and-their-cases).
+On 2026-12-14 the nine cases of the setup skill covered every goal it had then, and each passed in 3 of 3 runs.[^all-evals] On 2026-12-22, after `think-in-math` joined the plugin, every case of both skills passed in 3 of 3 runs on `claude-opus-5-5`, including the four `reminder-` cases of setup and the reminder cases of `think-in-math`. Before that check, every grader had been made to fail once on a wrong result.[^math-final] On 2026-12-23, after setup got its change list, its affected cases had all passed in 3 of 3 runs.[^finish-ticket] What remains open is listed with the [setup skill](../setup/setup-skill.md#judging-the-result). The goals of [`think-in-math`](../thinking/think-in-math.md#goals-and-their-cases) and their cases are listed with that skill.
 
-These steps of the setup skill are not goals and have no case: proposing practices when the operator gives no goal, moving a misplaced correction, flagging a correction that another hook already injects, and the answer for a skill name that the hook cannot serve.[^all-evals]
+These steps of the setup skill have no case: moving a misplaced correction, the answer for a skill name that the hook cannot serve, a request to turn the reminder on without naming extensions, and the question about the commit.[^all-evals][^remember-ticket][^commit-ticket]
+
+# Trials
+
+What an eval cannot do needs a trial in a disposable project: the delivery check, a change in `.claude/`, a deletion and a commit. `evals/project-with-hook.sh`, run with `bash` in an empty directory, builds a project with an old hook of its own, a check and an unfinished worktree.[^one-job-ticket]
+
+- **Give it only a local bare repository as remote,** and check `git remote -v` before each run.[^commit-ticket]
+- **Plugins loaded with `--plugin-dir` do not reach the sessions that setup starts.** Put a small script named `claude` first in `PATH` that adds the options, let it log each call, and check that the log is not empty.[^check-ticket][^finish-ticket]
+- **Allow the tools by name and use `--permission-mode auto`.** Allowing `Edit` by name is not enough for `.claude/settings.json`. A deny rule for `git push` also stops a hook of the project that pushes.[^finish-ticket]
+- **Set `ASDF_NODEJS_VERSION` if `node` comes from asdf.** Otherwise the old hook fails silently, and `npm test` fails.[^one-job-ticket][^commit-ticket]
+- **Start again from the first message after a change of the skill,** because a resumed session keeps the old text. To try two answers from one state, resume twice with `--fork-session`.[^check-ticket][^commit-ticket]
+- **Keep the machine awake.** Runs that time out while it sleeps say nothing.[^finish-ticket]
 
 # Hook tests
 
@@ -138,3 +176,9 @@ The skill `/okf-skills:validate .docs/okf --strict` does the same. If `uv` is mi
 [^goal-evals]: Ticket on the evals for the goals of think-in-math
 [^reminder-evals]: Ticket on the evals for the reminder
 [^math-final]: Ticket on the finished plugin with think-in-math
+[^agree-ticket]: Ticket on the change list
+[^one-job-ticket]: Ticket on duplicate mechanisms
+[^remember-ticket]: Ticket on the question about rethinking
+[^check-ticket]: Ticket on the delivery check
+[^commit-ticket]: Ticket on the commit question
+[^finish-ticket]: Ticket on the finished setup

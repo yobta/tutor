@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-23
+* **Update**: Regenerated the concepts on the [setup skill](setup/setup-skill.md) and the [checks](playbooks/run-checks.md), because setup now agrees on a change list, checks the delivery and asks about the commit, and evals continue recorded conversations.
+
 ## 2026-12-22
 * **Update**: Regenerated the concepts on the [injection hook](runtime/injection-hook.md), the [project config](runtime/project-config.md), the [setup skill](setup/setup-skill.md), the [plugin package](packaging/tutor-plugin.md) and the [checks](playbooks/run-checks.md) for the key `lintWithMath`, the second public skill and its evals.
 

@@ -3,12 +3,16 @@ type: Configuration File
 title: Project config
 description: The file .yobta/tutor.json, how the hook finds it anywhere in a project, its two settings, and the rule that leads from a skill's name to its correction.
 tags: [runtime, configuration]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-22T12:43:19Z" }
+generated: { by: claude-code/claude-opus-5-6, at: "2026-12-23T10:40:36Z" }
 sources:
   - id: readme
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/README.md
     title: Plugin README
-    last_modified: "2026-12-22T11:03:11Z"
+    last_modified: "2026-12-23T10:31:53Z"
+  - id: skill
+    resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/SKILL.md
+    title: Setup skill
+    last_modified: "2026-12-23T10:39:26Z"
   - id: hook
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/register.ts
     title: Hook implementation
@@ -70,7 +74,7 @@ A JSON object with two optional settings. `{}` is a complete config.
 | Key | Value |
 | --- | --- |
 | `corrections` | The path of a directory inside the project, relative to the root of the checkout. `"."` means the root itself. An absolute path, a path with `..`, an empty string and `null` are invalid. Without the key, corrections are in `tutor/` next to the config. |
-| `lintWithMath` | An array of file extensions, such as `[".md"]`. Each element that is a string starting with a dot counts, and it matches the end of a file name, case included. Other elements are skipped. Without the key, or with a value that is not an array, no reminder arrives. See the [rethink reminder](rethink-reminder.md#when-it-is-on). |
+| `lintWithMath` | An array of file extensions, such as `[".md"]`. Each element that is a string starting with a dot counts, and it matches the end of a file name, case included. Other elements are skipped. Without the key, with an empty array or with a value that is not an array, no reminder arrives. Setup writes `[]` when the operator declines, and takes any array as a sign not to ask again.[^skill] See the [rethink reminder](rethink-reminder.md#when-it-is-on). |
 
 Other keys are ignored, so a later setting does not break an older copy of the hook.[^config-spec]
 
@@ -115,6 +119,7 @@ These were left out on purpose:
 Both follow from how the hook looks a file up.[^hook]
 
 [^readme]: Plugin README
+[^skill]: Setup skill
 [^hook]: Hook implementation
 [^evals-spec]: Spec for the evals and the mod
 [^delivery]: Ticket on delivery
