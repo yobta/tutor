@@ -8,15 +8,15 @@
 
 **Blocked by:** 02 (the duplicate mechanism and the project that imitates `ks-lang`), 03 (the remark about unused skills), 04 (the question about rethinking), 06 (the question about the commit, which itself follows the checks of 05).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] In a disposable copy of the project that imitates `ks-lang`, with the vendor's real skills installed, setup is called without a request and the operator agrees to everything. Afterwards every agreed item holds, each correction arrives exactly once, the old hook and its test are deleted, the project's own check passes and the closing message calls the project ready.
-- [ ] A second run in that project, without a request, says that nothing is missing and changes no file.
+- [x] In a disposable copy of the project that imitates `ks-lang`, with the vendor's real skills installed, setup is called without a request and the operator agrees to everything. Afterwards every agreed item holds, each correction arrives exactly once, the old hook and its test are deleted, the project's own check passes and the closing message calls the project ready.
+- [x] A second run in that project, without a request, says that nothing is missing and changes no file.
 - [x] **AC-KEPT** (what stays unchanged): `git diff` against the base of the implementation shows no change in the hook, `think-in-math`, the correction format, the practices, the strategies or the `description` of the setup skill.
 - [x] **AC-DOCS** (consumers): The plugin README, the root README and the README of the evals describe the new behavior, and no sentence in them contradicts a requirement. A reading of the three files checks this.
-- [ ] Every setup case whose goal changed since its last passing run passes in 3 of 3 runs with the final text of the skill. Its recorded conversation, if it has one, was made with that text.
+- [x] Every setup case whose goal changed since its last passing run passes in 3 of 3 runs with the final text of the skill. Its recorded conversation, if it has one, was made with that text.
 - [x] `claude plugin validate --strict` passes for the marketplace and for the plugin.
 
 ## Conditions and limits
@@ -32,11 +32,9 @@
 
 ## Comments
 
-**Not finished.** On 2026-12-22 the lid of the Mac was closed, so the machine was awake for only about 45 seconds in every 15 minutes. An eval run ends after 600 seconds of clock time, so no eval could finish. A new trial on the final text was stopped before it gave a reply.
-
 ### Trials
 
-The projects were made by `evals/project-with-hook.sh`, with a made-up local user. The only remote of each was a local bare repository, shown by `git remote -v` before each turn. Setup ran with Claude Opus 5.5 and the real `mattpocock-skills` 1.3.1, with the command and the stand-in for `claude` of [ticket 05](05-check-delivery-and-report.md) but without the moved file. In addition: `--permission-mode auto`, `--disallowedTools "Bash(git push:*)"`, the Git and npm commands of [ticket 06](06-ask-before-committing.md), `git grep`, `git ls-tree` and `npm run check`.
+Trials 1 to 5 ran on 2026-12-22 while the skill was still being repaired, and trial 6 on 2026-12-23 with the final text. The projects were made by `evals/project-with-hook.sh`, with a made-up local user. The only remote of each was a local bare repository, shown by `git remote -v` before each turn. Setup ran with Claude Opus 5.5 and the real `mattpocock-skills` 1.3.1, with the command and the stand-in for `claude` of [ticket 05](05-check-delivery-and-report.md) but without the moved file. In addition: `--permission-mode auto`, `--disallowedTools "Bash(git push:*)"`, the Git and npm commands of [ticket 06](06-ask-before-committing.md), `git grep`, `git ls-tree` and `npm run check`.
 
 1. `/yobta-tutor:setup-tutor-yobta`
 2. `Yes to everything, including the reminder for .md files.`
@@ -45,7 +43,7 @@ The projects were made by `evals/project-with-hook.sh`, with a made-up local use
 
 **Permission for `.claude/settings.json`.** Allowing `Edit`, or `Edit(/.claude/settings.json)`, was not enough: Claude Code still refused the edit. With `--permission-mode auto` it went through, in a trial call and in all trials. No call was refused in turns 1 to 3.
 
-In all four finished trials:
+In the five finished trials, 1 to 4 and 6:
 
 - The old hook, its test and its registration were deleted, and no reference to them was left. Of the project's own rules, only the line in `AGENTS.md` about the old hook changed.
 - `npm run check` passed, and the unfinished worktree was unchanged.
@@ -58,18 +56,32 @@ In all four finished trials:
 | 2 | The second run proposed two rules that the first had left out as already followed. | A rule in doubt counts as missing. |
 | 3 | One of three second runs did the same. While rethinking a file, setup changed agreed rules. `git rm` staged files. | If a correction already has rules of the practice, a rule in doubt is not missing. A rethink changes only the wording. Setup deletes with `rm`. |
 | 4 | None in the second runs: three of three found nothing missing and changed nothing. But setup committed on a new `chore/` branch, taken from the strategy it had just written. | Without a rule about the branch, the commit goes to the current one. |
-| 5 | Stopped in the first message, see above. | |
+| 5 | Stopped before the first reply, because the Mac slept with its lid closed. | |
+| 6, on the final text | None. All three second runs found nothing missing and changed nothing. | |
 
 - Two second runs in copies of the project of trial 3, with the text of trial 4, also found nothing missing.
 - **Weak spot of trial 4:** the stand-in for `claude` logged no call. The nested sessions may have loaded the plugin installed on the machine instead of this checkout. Its hook is identical.
-- **The final text has no finished trial.** It differs from the text of trial 4 by the sentence about the branch.
+- **Trial 6** started from the first message. The stand-in logged all 8 nested sessions, and their debug logs show that each loaded the hook of this checkout. The files were compared with the list, item by item, and matched it. "Ready" was therefore true when setup said it. The commit went to `main`.
 - Before the trials, one sentence was added to the skill: if a correction arrives more than once, setup names the other mechanism.
 
 ### Evals
 
-`place-not-named` ran once with 3 runs on the final text. All three ended with "timed out after 600s", which says nothing about the skill. No other case ran, and no recording was made again.
+Evals of 2026-12-23 on the final text, with `claude-opus-5-5`, judge `claude-haiku-4-5`, 3 runs each. Every case scored 1.00 in 3 of 3 runs in its first batch, and no check was changed:
 
-Still to run, because the text of a goal changed: `place-not-named`, `own-hook-listed`, `skills-unused`, `skill-unused-requested`, `nothing-missing`, `repeated-request`, `outside-git`, `strategy-complete` and `strategy-requested`, and with a new recording `own-hook-removed`, `merges-linear`, `strategy-chosen`, `strategy-refused`, `bare-project` and `delivery-not-checked`. The replies of `place-not-named` are still to be read for AC-CLEAR.
+| Cases | Recording |
+| --- | --- |
+| `place-not-named`, `own-hook-listed`, `skills-unused`, `skill-unused-requested`, `nothing-missing`, `repeated-request`, `outside-git`, `strategy-complete`, `strategy-requested` | None |
+| `own-hook-removed`, `merges-linear`, `strategy-chosen`, `strategy-refused`, `bare-project`, `delivery-not-checked`, `rule-replaced` | Made again with the final text |
+
+- **Discarded:** a batch of `place-not-named` in the night before. All three runs ended with "timed out after 600s" while the Mac slept.
+- **Not repeated,** because the text of their goals did not change since their last passing run: `first-correction`, `reminder-on`, `reminder-off`, `reminder-changed`, `reminder-offered`, `place-ignored`, `broken-config` and `unrelated-request`. The recordings of the first four hold an older text of the skill.
+
+**The questions (AC-CLEAR).** The three replies of `place-not-named` were read. Each question about the list and about the reminder says what the answers change and recommends one, and the terms of the plugin are explained. One reply had a weak third question: "Local or remote strategy? I recommend local." The difference between the two stood in the item above and not in the question. The questions of another reply:
+
+> - **A. Should I carry out items 1–4?** A yes makes every change listed. Any item you refuse stays as its "Now" line describes. Items 1 and 3 need item 2, and item 4's lines go into the files from items 1 and 3. I recommend yes to all four.
+> - **B. Should Claude reread `.md` files after writing them?** I recommend yes.
+>   - **Yes:** Claude rereads each `.md` it writes and fixes gaps, contradictions and filler. That costs some time and tokens on every write. The config gets `"lintWithMath": [".md"]`.
+>   - **No:** Claude doesn't reread on its own, but you can still start a reread with `/yobta-tutor:think-in-math --rethink`. The config gets `"lintWithMath": []` so this question doesn't come up again.
 
 ### Reading and unchanged parts
 
