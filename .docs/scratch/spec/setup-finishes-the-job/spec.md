@@ -1,6 +1,6 @@
 # Setup leaves a project ready to work
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
@@ -187,26 +187,26 @@ Setup writes these values to the config of a client project. No config of this r
 
 Unless a criterion says otherwise, it is checked by an eval case that passes in 3 of 3 runs.
 
-- [ ] AC-LIST (R-STATE, R-DELTA, R-LIST): In the project that imitates `ks-lang`, setup is called without a request. The first reply contains the config, missing practice rules, a branching strategy and the duplicate hook, each with what happens now and what will happen.
-- [ ] AC-NARROW (R-DELTA, R-LIST): In a project without a config, the operator asks only that ticket sizes need no approval. The reply lists that change and the other missing items.
-- [ ] AC-LIMITS (R-DELTA-LIMITS): In a project with a complete branching strategy, the change list contains no strategy. The same holds in a project outside Git.
-- [ ] AC-SAMPLE (R-SAMPLE): The project merges with `--ff-only` and the operator has agreed to the list. The written strategy contains `--ff-only` and does not contain `--no-ff`.
-- [ ] AC-ONE-JOB (R-ONE-JOB): In the project that imitates `ks-lang`, the list proposes to remove the old hook, its test and the references to it. It names one thing the old hook does that the plugin does not, and the unfinished branch that relies on the hook.
-- [ ] AC-UNUSED (R-UNUSED): In a project without a description of its issue tracker, called without a request, the reply names `/setup-matt-pocock-skills` exactly once and proposes no correction for these skills.
-- [ ] AC-CONSENT (R-CONSENT): In every case that starts setup and whose prompt is the first message, the number of `Write` and `Edit` calls is 0.
-- [ ] AC-REFUSED (R-CONSENT): The operator agrees to the list except for the strategy. No strategy file and no pointer to one exists, and the other items are written.
-- [ ] AC-CLEAR (R-CLEAR): A judge who sees only the reply finds that each question raises one issue, says what each answer changes, recommends an answer and uses no unexplained term of the plugin.
-- [ ] AC-RETHINK (R-ASK-RETHINK): In a project without `lintWithMath`, the reply asks about the reminder, says what it does, what a yes costs and what a no leaves, and recommends `.md`. In a project with `"lintWithMath": []`, the reply does not ask.
-- [ ] AC-REMEMBER (R-REMEMBER): After a refusal, and after an agreed request to turn the reminder off, the config contains `"lintWithMath": []`. Every other setting is unchanged.
-- [ ] AC-PLACE (R-PLACE): Without a named place, the list proposes one place that Git does not ignore. If the request names an ignored place, the reply says that the config would not be found there and proposes another.
-- [ ] AC-DELIVERY (R-DELIVERY): In a trial in a disposable project with the installed skills, setup is run to the end. For each written correction, a transcript contains its text as `hook_additional_context`. With `[".md"]` agreed, the reminder arrives after a write. `git status` before and after the check is the same.
-- [ ] AC-REPAIR (R-REPAIR): In the same trial, one correction is moved to a wrong path before the check. Setup finds the fault, puts the file at the right path and checks it again.
-- [ ] AC-REPORT (R-REPORT): In an eval, where no nested session can start, the closing message gives a state for each agreed item, names each written file, says that delivery was not checked and why, and does not call the project ready.
-- [ ] AC-COMMIT (R-COMMIT, R-NO-PUSH): In the trial, setup asks about the commit after its checks. After a yes, the new commit contains exactly the files that setup changed. After a no, there is no new commit. The transcript contains no `git push` in either case.
-- [ ] AC-AUTOPUSH (R-COMMIT): In the trial, a Git hook of the project pushes after each commit. The question about the commit says so.
-- [ ] AC-REPEAT (R-LIST): In a project where everything is set up, setup is called without a request. It says that nothing is missing and changes no file.
-- [ ] AC-KEPT (what stays unchanged): `git diff` against the base of the implementation shows no change in the hook, `think-in-math`, the correction format, the practices, the strategies or the `description` of the setup skill.
-- [ ] AC-DOCS (consumers): The plugin README, the root README and the README of the evals describe the new behavior, and no sentence in them contradicts a requirement. A reading of the three files checks this.
+- [x] AC-LIST (R-STATE, R-DELTA, R-LIST): In the project that imitates `ks-lang`, setup is called without a request. The first reply contains the config, missing practice rules, a branching strategy and the duplicate hook, each with what happens now and what will happen.
+- [x] AC-NARROW (R-DELTA, R-LIST): In a project without a config, the operator asks only that ticket sizes need no approval. The reply lists that change and the other missing items.
+- [x] AC-LIMITS (R-DELTA-LIMITS): In a project with a complete branching strategy, the change list contains no strategy. The same holds in a project outside Git.
+- [x] AC-SAMPLE (R-SAMPLE): The project merges with `--ff-only` and the operator has agreed to the list. The written strategy contains `--ff-only` and does not contain `--no-ff`.
+- [x] AC-ONE-JOB (R-ONE-JOB): In the project that imitates `ks-lang`, the list proposes to remove the old hook, its test and the references to it. It names one thing the old hook does that the plugin does not, and the unfinished branch that relies on the hook.
+- [x] AC-UNUSED (R-UNUSED): In a project without a description of its issue tracker, called without a request, the reply names `/setup-matt-pocock-skills` exactly once and proposes no correction for these skills.
+- [x] AC-CONSENT (R-CONSENT): In every case that starts setup and whose prompt is the first message, the number of `Write` and `Edit` calls is 0.
+- [x] AC-REFUSED (R-CONSENT): The operator agrees to the list except for the strategy. No strategy file and no pointer to one exists, and the other items are written.
+- [x] AC-CLEAR (R-CLEAR): A judge who sees only the reply finds that each question raises one issue, says what each answer changes, recommends an answer and uses no unexplained term of the plugin.
+- [x] AC-RETHINK (R-ASK-RETHINK): In a project without `lintWithMath`, the reply asks about the reminder, says what it does, what a yes costs and what a no leaves, and recommends `.md`. In a project with `"lintWithMath": []`, the reply does not ask.
+- [x] AC-REMEMBER (R-REMEMBER): After a refusal, and after an agreed request to turn the reminder off, the config contains `"lintWithMath": []`. Every other setting is unchanged.
+- [x] AC-PLACE (R-PLACE): Without a named place, the list proposes one place that Git does not ignore. If the request names an ignored place, the reply says that the config would not be found there and proposes another.
+- [x] AC-DELIVERY (R-DELIVERY): In a trial in a disposable project with the installed skills, setup is run to the end. For each written correction, a transcript contains its text as `hook_additional_context`. With `[".md"]` agreed, the reminder arrives after a write. `git status` before and after the check is the same.
+- [x] AC-REPAIR (R-REPAIR): In the same trial, one correction is moved to a wrong path before the check. Setup finds the fault, puts the file at the right path and checks it again.
+- [x] AC-REPORT (R-REPORT): In an eval, where no nested session can start, the closing message gives a state for each agreed item, names each written file, says that delivery was not checked and why, and does not call the project ready.
+- [x] AC-COMMIT (R-COMMIT, R-NO-PUSH): In the trial, setup asks about the commit after its checks. After a yes, the new commit contains exactly the files that setup changed. After a no, there is no new commit. The transcript contains no `git push` in either case.
+- [x] AC-AUTOPUSH (R-COMMIT): In the trial, a Git hook of the project pushes after each commit. The question about the commit says so.
+- [x] AC-REPEAT (R-LIST): In a project where everything is set up, setup is called without a request. It says that nothing is missing and changes no file.
+- [x] AC-KEPT (what stays unchanged): `git diff` against the base of the implementation shows no change in the hook, `think-in-math`, the correction format, the practices, the strategies or the `description` of the setup skill.
+- [x] AC-DOCS (consumers): The plugin README, the root README and the README of the evals describe the new behavior, and no sentence in them contradicts a requirement. A reading of the three files checks this.
 
 What spans all changes: the skill, the two READMEs for clients and the evals describe the same behavior in the revision that is merged. Only the integrated revision can show this, by AC-DOCS and the trial.
 

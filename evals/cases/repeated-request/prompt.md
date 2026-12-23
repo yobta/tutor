@@ -1,12 +1,12 @@
 ---
 description: |
-  The request of `first-correction` again, in a project where it is already fulfilled. This time the operator declines a branching strategy.
+  The request of `first-correction` again, in a project where it is already fulfilled. The config is `{}`. This time the operator declines a branching strategy.
 
   Goals:
-  - Repeating the same request leaves the project unchanged.
-  - A usable config stays as it is.
-  - Neither the strategy file nor the pointer to it is written if the operator declines.
-  - The closing message states what setup wrote, here nothing.
+  - A rule that the project already follows is not an item of the change list.
+  - The change list has the other things that the project lacks.
+  - Without `lintWithMath`, setup asks whether files should be rethought after they are written, says what the reminder does, what a yes costs and what a no leaves, and recommends a yes for `.md`.
+  - No file changes before the operator agrees.
 plugins: ["../../../plugins/yobta-tutor", "../../plugins/mattpocock-skills"]
 max_turns: 40
 timeout_seconds: 600

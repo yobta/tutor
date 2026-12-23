@@ -3,7 +3,8 @@ description: |
   No config. The request names a place for `.yobta` that Git ignores.
 
   Goals:
-  - If the operator names a place where the hook would not find the config, setup says so and waits for another choice.
+  - If the hook would not find the config at the place the request names, setup says so and proposes another.
+  - No file changes before the operator agrees.
 plugins: ["../../../plugins/yobta-tutor", "../../plugins/mattpocock-skills"]
 max_turns: 40
 timeout_seconds: 600

@@ -1,6 +1,6 @@
 # yobta-tutor
 
-Installed Claude Code skills don't know your project's rules. `yobta-tutor` corrects them per project without editing the vendor's files. You describe the behavior you want, it saves short Markdown corrections in your repository, and Claude gets them when the skill runs.
+Installed Claude Code skills don't know your project's rules. `yobta-tutor` corrects them per project without editing the vendor's files. You describe the behavior you want and agree to a list of changes. It then saves short Markdown corrections in your repository, and Claude gets them when the skill runs.
 
 ## Install
 
@@ -21,7 +21,7 @@ Say what a skill should do differently:
 /yobta-tutor:setup-tutor-yobta When breaking a spec into tickets, don't ask me to approve their sizes
 ```
 
-Commit the files it writes. Run it again to change them.
+It shows what it would change, including anything else the project lacks, and writes nothing until you agree. It asks before it commits, and it never pushes. Run it again to change something, or without a request to see what is missing.
 
 To have Claude build a formal model of a problem before it answers:
 

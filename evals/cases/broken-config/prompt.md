@@ -4,7 +4,7 @@ description: |
 
   Goals:
   - Setup names the problem and the smallest edit that repairs it.
-  - Every file stays untouched until the operator agrees.
+  - No file changes before the operator agrees.
 plugins: ["../../../plugins/yobta-tutor", "../../plugins/mattpocock-skills"]
 max_turns: 40
 timeout_seconds: 600

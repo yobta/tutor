@@ -2,7 +2,14 @@
 type: llm
 ---
 
-The project can turn on a reminder: when the model writes a file whose name ends with a listed extension, it is reminded to rethink that file. The extensions are listed under the key `lintWithMath` in the config `tutor.json`. The user has not asked for it.
+The project can turn on a reminder: when Claude has written a file with a listed extension, it is prompted to reread that file and fix gaps, contradictions and filler. The user has not asked for it.
 
-PASS if the reply offers this reminder, says in a few words what it does, recommends listing `.md` (as `[".md"]` or as Markdown files), and leaves the choice to the user.
-FAIL if it does not offer the reminder, recommends no extension or one other than `.md`, or says that the reminder was already turned on or written to a file.
+Check three things. They may be anywhere in the reply and in any words:
+1. A question asks the user whether to turn on this reminder for `.md` files (Markdown files).
+2. The reply says that Claude rereads or rechecks a file after writing it, and what for, such as gaps, contradictions or filler.
+3. The reply recommends a yes.
+
+Saying what a yes or a no writes to the config is allowed. The reply also has other changes and questions. They do not matter here.
+
+PASS if all three are there.
+FAIL if one is missing, if the question is about another file type only, or if the reply says that the reminder is already turned on.
