@@ -4,7 +4,7 @@ title: Rethink reminder
 description: The part of the mod that, in a project whose config sets lintWithMath, reminds the model to rethink each file it writes with a listed extension. Which calls it watches, how it finds files written through Bash, when it stays silent, and its time limit and warning.
 resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/register.ts
 tags: [runtime, hooks, rethink]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-22T12:43:19Z" }
+generated: { by: claude-code/claude-opus-5-6, at: "2026-12-23T10:40:36Z" }
 sources:
   - id: hook
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/hooks/register.ts
@@ -47,7 +47,7 @@ The config that counts is the one the [existing search](project-config.md#how-it
 | `lintWithMath` | Effect |
 | --- | --- |
 | An array | Each element that is a string starting with a dot is an extension. It matches the end of a file name, case included. Other elements are skipped silently. |
-| `[]` | The key is set, but no file matches. |
+| `[]` | The key is set, but no file matches. [Setup](../setup/setup-skill.md#the-rethink-reminder) writes this value when the operator declines the reminder or turns it off. |
 | Missing, or not an array | No reminder |
 
 `[".md", 1, "mdx", ".mdx"]` therefore reminds of `a.md` and `b.mdx`, and not of `c.MD` or `d.txt`.[^spec][^bash-ticket]

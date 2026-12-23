@@ -1,23 +1,19 @@
 ---
 type: Skill
 title: Setup skill
-description: The skill that turns a plain-language request into project corrections, creates the project config, and offers a branching strategy and the reminder to rethink written files.
+description: The skill that finds what a project lacks, shows one list of changes, carries out what the operator agrees to, and checks that the corrections arrive.
 resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/SKILL.md
 tags: [setup, skill]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-22T12:43:19Z" }
+generated: { by: claude-code/claude-opus-5-6, at: "2026-12-23T10:40:36Z" }
 sources:
   - id: readme
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/README.md
     title: Plugin README
-    last_modified: "2026-12-22T11:03:11Z"
+    last_modified: "2026-12-23T10:31:53Z"
   - id: skill
     resource: https://github.com/yobta/tutor/blob/main/plugins/yobta-tutor/skills/setup-tutor-yobta/SKILL.md
     title: Setup skill
-    last_modified: "2026-12-21T23:14:25Z"
-  - id: evals-spec
-    resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/spec.md
-    title: Spec for the evals and the mod
-    last_modified: "2026-12-14T18:48:15Z"
+    last_modified: "2026-12-23T10:39:26Z"
   - id: first-evals
     resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/05-setup-writes-the-new-config.md
     title: Ticket on the config and the first evals
@@ -42,10 +38,6 @@ sources:
     resource: https://github.com/yobta/tutor/blob/c0158017716f3f99f070cf7e5f8929270c8aa407/.docs/scratch/spec/branching-strategy/spec.md
     title: Branching strategy spec
     last_modified: "2026-12-14T14:06:57Z"
-  - id: strategy-sessions
-    resource: https://github.com/yobta/tutor/blob/c0158017716f3f99f070cf7e5f8929270c8aa407/.docs/scratch/spec/branching-strategy/issues/05-setup-offers-a-strategy.md
-    title: Setup sessions with a strategy
-    last_modified: "2026-12-14T14:12:10Z"
   - id: spec-flow
     resource: https://github.com/yobta/tutor/blob/c0158017716f3f99f070cf7e5f8929270c8aa407/.docs/scratch/spec/branching-strategy/issues/07-spec-flow-end-to-end.md
     title: Trial of the local strategy with a spec
@@ -66,46 +58,91 @@ sources:
     resource: https://github.com/yobta/tutor/blob/1af8a99/.docs/scratch/spec/think-in-math-plugin/issues/03-setup-offers-the-reminder.md
     title: Ticket on setup and the reminder
     last_modified: "2026-12-22T12:41:10Z"
+  - id: ready-spec
+    resource: https://github.com/yobta/tutor/blob/a74fabf3d3305b78132a8b0750a2787436a1a65b/.docs/scratch/spec/setup-finishes-the-job/spec.md
+    title: Spec for a setup that finishes the job
+    last_modified: "2026-12-23T10:39:26Z"
+  - id: remember-ticket
+    resource: https://github.com/yobta/tutor/blob/a74fabf3d3305b78132a8b0750a2787436a1a65b/.docs/scratch/spec/setup-finishes-the-job/issues/04-ask-about-rethinking-and-remember.md
+    title: Ticket on the question about rethinking
+    last_modified: "2026-12-22T17:52:38Z"
+  - id: check-ticket
+    resource: https://github.com/yobta/tutor/blob/a74fabf3d3305b78132a8b0750a2787436a1a65b/.docs/scratch/spec/setup-finishes-the-job/issues/05-check-delivery-and-report.md
+    title: Ticket on the delivery check
+    last_modified: "2026-12-22T17:45:27Z"
+  - id: commit-ticket
+    resource: https://github.com/yobta/tutor/blob/a74fabf3d3305b78132a8b0750a2787436a1a65b/.docs/scratch/spec/setup-finishes-the-job/issues/06-ask-before-committing.md
+    title: Ticket on the commit question
+    last_modified: "2026-12-22T18:06:43Z"
+  - id: finish-ticket
+    resource: https://github.com/yobta/tutor/blob/a74fabf3d3305b78132a8b0750a2787436a1a65b/.docs/scratch/spec/setup-finishes-the-job/issues/07-check-the-finished-setup.md
+    title: Ticket on the finished setup
+    last_modified: "2026-12-23T10:39:26Z"
 ---
 
 # Overview
 
-The operator runs `/yobta-tutor:setup-tutor-yobta` and describes how a skill should behave in this project. The same command creates corrections and revises them later.[^readme]
+The operator runs `/yobta-tutor:setup-tutor-yobta`, with or without a request. Setup finds out what the project has and lacks, shows one change list and waits. After the agreement it writes, checks that the corrections arrive, reports each item and asks whether to commit.[^readme][^skill] The aim is a project that is ready to work, and not only a config: an earlier version could end after a few questions, with the strategy and the practices never mentioned and an old hook still delivering every rule a second time.[^ready-spec]
 
-# What it does
+Decisions of the operator behind it:[^ready-spec]
 
-1. Works out which skill controls each requested behavior.
-2. Settles the [project config](../runtime/project-config.md) before writing any other file, as shown below.
-3. Searches the project for corrections. For one outside the corrections directory, it proposes a move and waits for the answer. A file with another use stays in place, and setup proposes copying only its rules.
-4. Takes the rules that fit the request from the [practice library](practice-library.md), or derives them from the request when no practice matches.
-5. Offers a [branching strategy](#the-branching-strategy) if the config was missing or the operator asks about branching, and the [rethink reminder](#the-rethink-reminder) if the config was missing or the operator asks for it.
-6. Writes the smallest [project correction](project-correction.md) for each affected skill at the path that follows from the skill name.
+- Setup works out the state of the project and the difference by itself, and presents what would change. It cannot guess more than that, so the agreed items are the goals.
+- The bundled practices and strategies are samples. A rule of the project wins over them.
+- Each job has one mechanism, so setup proposes to remove a duplicate.
+- No question assumes knowledge of the plugin, and each can be answered from the screen.
+- Matt Pocock's skills are assumed to be configured. If they are not, the project does not use them, and setup mentions that once without pressing.
 
-| Config | Setup |
+# The change list
+
+Until the operator agrees, setup writes nothing. A request is no agreement, however exact it is, because the operator has not seen the list yet. The list holds every difference, even after a narrow request, and each item says what happens now, what will happen and which files change.[^skill]
+
+| Item | When |
 | --- | --- |
-| Missing | Creates `{}` at the place the request names, else in a `.yobta` directory that the project already has, even if only another plugin uses it. If there is neither, it proposes places, recommends one and writes nothing until the operator has chosen. |
-| Usable | Keeps the file as it is. The one exception is `lintWithMath`, which changes only when the operator agrees to the reminder or asks for a change. |
-| Broken | Names the problem and the smallest repair, and changes nothing until the operator agrees. |
+| [Config](../runtime/project-config.md) | It is missing. If the project already keeps corrections at the paths the hook expects, the new config names their directory and no file moves. |
+| Repair of the config | It is broken. Setup proposes the smallest edit. |
+| [Correction](project-correction.md) | An installed skill in use has a [practice](practice-library.md), or the request concerns the skill |
+| Move of a correction | It lies outside the corrections directory. A file with another use stays, and only its rules are copied. |
+| [Branching strategy](#the-branching-strategy) | The project uses Git and has no complete strategy, or the operator asks to change it |
+| Removal of a duplicate mechanism | A hook or script of the project adds rules to skills or reminds Claude to recheck files. The item names every file to change, what is lost with the old mechanism, such as a log, and the unfinished branches that rely on it. |
+| Reminder | The request settles it. Otherwise it is a [question](#the-rethink-reminder). |
 
-The operator chooses the place, because it has to fit the layout of the project.[^evals-spec] Three things limit the choice:
+Rules that need an explanation:
 
-- **Git must not ignore it,** because the hook would not find the config there. Setup reads the ignore rules before it proposes places, and if the operator names an ignored one, it says so and waits. The skill tells it to do so because setup once offered an ignored `.claude` without opening `.gitignore`.[^first-evals]
-- **`.claude` is allowed, but Claude Code protects it.** It may ask the operator before setup writes there, and a session that nobody can answer [refuses the write](../playbooks/observe-a-session.md#watch-out-for).[^first-evals]
+- **When a rule of a practice counts as missing.** If the correction has no rule of the practice yet, a doubtful one is proposed. If it already has some, a doubtful one is left out and named in one sentence. Otherwise a second run judges anew and proposes rules that the first had passed over.[^finish-ticket]
+- **Unused skills.** Without a file that describes the issue tracker, the skills of `mattpocock-skills` count as unused, except one that the request concerns. They get no item and one remark that names `/setup-matt-pocock-skills`.[^skill]
+- **A refused config.** The plugin then delivers nothing, so setup writes no correction and keeps the project's own hook. In a trial it had removed the hook, and the rules reached no skill.[^finish-ticket]
+- **Local or remote is no question of its own.** The item recommends one strategy and compares the two, and the operator can name the other. A bare "Local or remote? I recommend local." did not say what the answer changes.[^finish-ticket]
+
+Three things limit the place of a new config:
+
+- **Git must not ignore it,** because the hook would not find the config there. If the request names such a place, setup says so and proposes another. The skill tells it to do so because setup once offered an ignored `.claude` without opening `.gitignore`.[^first-evals]
+- **`.claude` is allowed, but Claude Code protects it.** It may ask the operator before setup writes there, and a session that nobody can answer [refuses the write](../playbooks/observe-a-session.md#watch-out-for).[^first-evals] The same holds for `.claude/settings.json`, where a project registers the old hook that setup removes.[^finish-ticket]
 - **The corrections get a directory of their own,** `tutor/` next to the config. In a shared one, an ordinary page such as `triage.md` would be delivered to a skill named `triage`.[^sessions]
 
-Setup ends by naming what it wrote and where. It runs no comparison in the client's project and promises none.[^evals-spec]
+# After the agreement
 
-Steps, limits and completion checks are defined in `SKILL.md`.[^skill] Its description has to tell an operator when to use the skill, what it changes and what to type.[^spec]
+1. **Write.** The config comes first, so the reminder already works for the files after it. Setup deletes with `rm` and not with `git rm`, because it stages nothing before a yes to the commit.[^skill]
+2. **Check the delivery.** For each correction, setup starts a separate session without tools that types the skill's command, and looks for the text in the transcript. The exit code and the reply prove nothing. `--strict-mcp-config` is needed, because `--tools ""` leaves the tools of MCP servers in place. Such a session with Haiku cost about 0.001 USD on 2026-12-22.[^check-ticket]
+3. **Check the reminder.** It reaches setup itself after its next write. If the run writes no listed file, setup uses a temporary one.[^skill]
+4. **Repair.** A file of an agreed item in the wrong place is put right without a question, because the agreement covers it.[^check-ticket]
+5. **Report.** Each item is done, not done or not checked. The project is called ready only if every item is done and checked, and "ready apart from one check" is not allowed.[^skill]
+6. **Ask about the commit.** The question names the files, the branch and the message, and says so if a hook of the project would push. Setup itself never pushes. The commit follows the rules in force before the run, so a strategy that the run wrote does not apply to it yet.[^commit-ticket]
+
+Git refuses a whole commit that names a path it never knew. A deleted or moved file that was never tracked is therefore left out of the command.[^finish-ticket]
+
+Setup compares no behavior with and without a correction and promises no such comparison. The check shows only that the text arrives.[^ready-spec] Steps, limits and completion checks are defined in `SKILL.md`.[^skill] Its description has to tell an operator when to use the skill, what it changes and what to type.[^spec]
 
 # The branching strategy
 
-A branching strategy is one file, `branching-strategy.md`, that tells every agent in a project how work moves through branches, worktrees and merges. Two starting points ship with the skill. In the local one the agent merges finished work, and in the remote one it opens a pull request that a person merges.[^strategies] Setup recommends one, adapts it with the operator and writes nothing about branching before the operator chooses. It skips the offer without Git, or if the project has a strategy and the operator did not ask to change it.[^skill]
+A branching strategy is one file, `branching-strategy.md`, that tells every agent in a project how work moves through branches, worktrees and merges. Two starting points ship with the skill. In the local one the agent merges finished work, and in the remote one it opens a pull request that a person merges.[^strategies] Setup proposes one as an item of the change list, adapted to the project. Without Git there is no such item, nor if the project has a complete strategy and the operator did not ask to change it. Complete means that the instructions say where each branch starts, who merges and how, and when a branch is removed.[^skill]
 
-| Written after the choice | Why it is needed |
+| Written after the agreement | Why it is needed |
 | --- | --- |
 | The strategy, next to the project's other instructions for agents | The project owns its way of working, so the [practices](practice-library.md#why-some-rules-read-as-they-do) can stay neutral. |
 | A pointer in `AGENTS.md` or `CLAUDE.md` | An agent that works without a skill receives no practice. |
 | The line that sends a skill to the strategy, in the correction of each installed skill whose practice has it. A missing correction is created. | Without the line, the skill would not look for the file. Setup copies it word for word, because a wording of its own tended to name the path of the file, which becomes wrong when the file moves.[^all-evals] |
+
+A project with a complete strategy of its own still gets the line, as a rule of the practice like any other. A refused strategy brings neither file, pointer nor line.[^skill]
 
 The starting points leave some reasons out:[^branching]
 
@@ -122,42 +159,42 @@ A strategy has limits:[^branching]
 
 # The rethink reminder
 
-The key `lintWithMath` of the [project config](../runtime/project-config.md#schema) turns on the [reminder](../runtime/rethink-reminder.md) to rethink written files with [`think-in-math`](../thinking/think-in-math.md). Setup offers the key, changes it on request and writes it only after the operator agrees.[^math-spec][^skill]
+The key `lintWithMath` of the [project config](../runtime/project-config.md#schema) turns on the [reminder](../runtime/rethink-reminder.md) to rethink written files with [`think-in-math`](../thinking/think-in-math.md). Setup asks about it together with the change list, as long as `lintWithMath` is not an array and the request does not settle it. The question says what a yes gives and costs and what a no leaves, and recommends a yes for `.md`.[^skill]
 
-| Situation | Setup |
+| Answer or request | The config gets |
 | --- | --- |
-| It creates a config | Next to the offer of a branching strategy, it says in one or two sentences what the key does, recommends `[".md"]` and waits. If the operator declines, the config gets no key. |
-| The operator asks to turn the reminder on and names no extension | The same offer as for a new config |
-| The operator asks to turn it on with named extensions, or to change them | Writes `lintWithMath` with those extensions at once |
-| The operator asks to turn it off | Removes the key |
+| Yes | `"lintWithMath": [".md"]` |
+| No, or a request to turn the reminder off | `"lintWithMath": []`, so that setup does not ask again |
+| A request that names extensions | Those extensions, as an item of the list |
 
-- Each change touches that key and nothing else in the config. It is the one exception to the rule that setup keeps a usable config as it is. A broken config is still repaired only as described [above](#what-it-does).[^math-spec][^reminder-setup]
+The operator decided that a no is remembered. The empty array was the LLM's choice, because the hook already treated it as off. The operator has not confirmed that exact value.[^ready-spec][^remember-ticket] "Leave out everything else" is not taken as a no, so setup then writes no key and asks again next time.[^remember-ticket]
+
+- Each change touches that key and nothing else in the config. It is the one exception to the rule that setup keeps a usable config as it is.[^math-spec][^reminder-setup]
 - Setup writes only strings that start with a dot.[^reminder-setup]
 - Setup does not explain what the reminder cannot see of a `Bash` call.[^reminder-setup]
-- Setup creates the corrections directory only with the first correction. A config that gets `lintWithMath` before any correction exists, as when the operator only turns the reminder on in a project without a config, therefore has no directory, and the hook shows "corrections directory not found" at every use of a skill. `{}` without a directory does the same, so this is the unchanged behavior of the corrections. Setup does not create an empty directory, because Git does not keep one. A change of the warning belongs to the hook and is left to the operator.[^reminder-setup]
+- Setup creates the corrections directory only with the first correction. A config that gets `lintWithMath` before any correction exists, as when the operator only turns the reminder on in a project without a config, therefore has no directory, and the hook shows "corrections directory not found" at every use of a skill. `{}` without a directory does the same, so this is the unchanged behavior of the corrections. Setup does not create an empty directory, because Git does not keep one. The closing message names the warning.[^skill] A change of it belongs to the hook and is left to the operator.[^reminder-setup]
 
 # What it leaves alone
 
-Vendor files, unrelated rules and hand edits stay as they are, and repeating a request changes nothing.[^skill]
-
-- **Existing hooks:** if the project already injects a correction in its own way, setup names the overlap and leaves the hook settings alone. It migrates them only on request.[^spec]
-- **The repository and its settings:** setup commits and publishes nothing, installs no plugins and changes no repository settings.[^spec] It grants no permissions, except those in a strategy that the operator chose. Such a strategy states what agents may merge, push and delete without asking.[^skill][^readme]
+Vendor files, unrelated rules and hand edits stay as they are, and so do unfinished branches and other worktrees.[^skill] Setup installs no plugins.[^spec] It grants no permissions, except those in a strategy that the operator chose. Such a strategy states what agents may merge, push and delete without asking.[^skill][^readme]
 
 # Judging the result
 
-[Evals](../playbooks/run-checks.md#evals) measure how reliably setup meets the goals in `SKILL.md`. They run on Opus 5.5 in headless sessions. The cases `reminder-offered`, `reminder-on`, `reminder-changed` and `reminder-off` check the offer and each change of the key. On 2026-12-22 each passed in 3 of 3 runs, and `reminder-changed` scored the same without the plugin, because its request names both extensions and a plain model finds `tutor.json` by itself.[^reminder-setup]
+[Evals](../playbooks/run-checks.md#evals) measure how reliably setup meets the goals in `SKILL.md`. Every case affected by the change list passed in 3 of 3 runs in its last batch, on 2026-12-22 or 2026-12-23. An eval has no shell and cannot write to `.claude`, so trials in disposable projects cover the rest.[^finish-ticket]
 
-What the evals leave open was tried at most in single sessions:
+The last whole trial ran on 2026-12-23 in the project of `evals/project-with-hook.sh`, with the real `mattpocock-skills` 1.3.1. Setup removed the old hook with its tests and references, and each of 8 corrections arrived once. It found a correction that the trial had moved, and it committed exactly its own files. Three second runs found nothing missing.[^finish-ticket]
 
-- **Moving a misplaced correction** worked on 2026-12-13 with Sonnet 5.5. A headless session cannot approve a command, so setup could move a file only after `git mv` and `mv` were allowed.[^sessions]
-- **A `.yobta` directory of another plugin in `.claude`** was used without a question, and its other file stayed as it was.[^first-evals]
-- **A repeated request in a project with a strategy** changed no file, but setup asked again whether to keep the strategy.[^strategy-sessions]
+Known weaknesses:[^finish-ticket]
+
+- **A second run may still propose a rule.** One of five did, for the `wayfinder` rule that starts with "Where the project requires map commits". Each run decides anew whether that condition holds. One repair did not help and was taken back.
+- **Two sentences changed after the last trial:** what a refusal leaves, and what a question may not ask for. `place-not-named` and `first-correction` cover them. The other recordings hold the text from before.
 
 Some cases have not been tried:
 
-- interactive sessions
-- a project without Git
+- interactive sessions, and plugins that are installed and not loaded with `--plugin-dir`
+- the present text in a project without Git, where an earlier one ran up to the closing message and rightly asked nothing about a commit[^commit-ticket]
 - the repair of a broken `tutor.json` after the operator agrees
+- the move of a misplaced correction as an item of the list; an earlier version moved one on 2026-12-13[^sessions]
 - a skill whose name has no plugin prefix
 
 Sub-agents followed each strategy from a spec to the updated knowledge base, and the local one also from a map to its spec. They read the skills and practices from files, and each flow was judged on one run. These cases have not been tried:[^spec-flow][^map-flow][^remote-flow]
@@ -168,16 +205,19 @@ Sub-agents followed each strategy from a spec to the updated knowledge base, and
 
 [^readme]: Plugin README
 [^skill]: Setup skill
-[^evals-spec]: Spec for the evals and the mod
 [^first-evals]: Ticket on the config and the first evals
 [^all-evals]: Ticket on the remaining evals
 [^sessions]: Setup in real sessions
 [^spec]: Tutor spec
 [^strategies]: Starting points for a branching strategy
 [^branching]: Branching strategy spec
-[^strategy-sessions]: Setup sessions with a strategy
 [^spec-flow]: Trial of the local strategy with a spec
 [^map-flow]: Trial of the local strategy with a map
 [^remote-flow]: Trial of the remote strategy
 [^math-spec]: Spec for think-in-math in the plugin
 [^reminder-setup]: Ticket on setup and the reminder
+[^ready-spec]: Spec for a setup that finishes the job
+[^remember-ticket]: Ticket on the question about rethinking
+[^check-ticket]: Ticket on the delivery check
+[^commit-ticket]: Ticket on the commit question
+[^finish-ticket]: Ticket on the finished setup

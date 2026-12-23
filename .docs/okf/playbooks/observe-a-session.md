@@ -3,7 +3,7 @@ type: Playbook
 title: Watch what reaches the model
 description: How to run a disposable session with a checkout of the plugin and read in its output and transcript which corrections and warnings arrived.
 tags: [testing, troubleshooting, hooks]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-14T18:55:08Z" }
+generated: { by: claude-code/claude-opus-5-6, at: "2026-12-23T10:40:36Z" }
 sources:
   - id: prototype
     resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/01-prototype-the-mod.md
@@ -21,6 +21,10 @@ sources:
     resource: https://github.com/yobta/tutor/blob/103f650f92ba9e0068d3a831773b9e3540ee859a/.docs/scratch/spec/skill-evals/issues/05-setup-writes-the-new-config.md
     title: Ticket on the config and the first evals
     last_modified: "2026-12-14T18:14:08Z"
+  - id: check-ticket
+    resource: https://github.com/yobta/tutor/blob/a74fabf3d3305b78132a8b0750a2787436a1a65b/.docs/scratch/spec/setup-finishes-the-job/issues/05-check-delivery-and-report.md
+    title: Ticket on the delivery check
+    last_modified: "2026-12-22T17:45:27Z"
 ---
 
 # When
@@ -55,6 +59,7 @@ The transcript is `~/.claude/projects/<project>/<session>.jsonl`, with the `sess
 # Watch out for
 
 - **In this repository, use `--setting-sources project`.** With `local`, Claude Code records the installed plugin for the worktree in `~/.claude/plugins/installed_plugins.json`.[^delivery] The copy given with `--plugin-dir` replaces the installed one.[^delivery] A vendor plugin needs a `--plugin-dir` of its own.
+- **`--tools ""` leaves the tools of MCP servers in the session.** Add `--strict-mcp-config` for one without any tool.[^check-ticket]
 - **`/compact`** works in an interactive session, in `claude -p` with several prompts through `--input-format stream-json`, and as `claude -p --resume <session> /compact`. Only in the last way does the process end before the corrections are sent.[^prototype]
 - **Writing to `.claude`:** Claude Code protects this directory. `claude -p` refuses the write even with a matching `--allowedTools`, because nobody can answer the question. With `--permission-mode auto` it worked.[^first-evals]
 - **How Claude Code words an error** can be seen with a throwaway mod that makes the call and drops the prompt, so that no model is asked.[^faults]
@@ -65,3 +70,4 @@ Seen with Claude Code 2.1.346.
 [^delivery]: Ticket on delivery
 [^faults]: Ticket on faults
 [^first-evals]: Ticket on the config and the first evals
+[^check-ticket]: Ticket on the delivery check
