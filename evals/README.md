@@ -81,7 +81,7 @@ It runs the first message once with the plugin and saves the conversation. A rec
 - The text of a goal that the case checks, or of a file that this goal relies on. A recording with the older text proves nothing about the new one.
 - `request.md`, `scaffold.sh`, or the script it starts from: `project.sh` or `project-with-hook.sh`.
 
-**Personal data.** The script keeps only the messages and drops everything else in the session file, such as request numbers and the model's encrypted thinking. It replaces the paths of the repository, of the run and of your home directory. If it still finds a home directory, your user name in a path, an email address or an account number, it saves nothing and names what it found. Look through a new recording yourself before you commit it.
+**Personal data.** The script keeps only the messages and drops everything else in the session file, such as request numbers and the model's encrypted thinking. It replaces the paths of the repository, of the run and of your home directory, and the two made-up addresses of the commits in a run. If it still finds a home directory, your user name in a path, an email address or an account number, it saves nothing and names what it found. Look through a new recording yourself before you commit it.
 
 **Limits:**
 
